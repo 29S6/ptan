@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
-<meta name="games-version" content="2026.11.30.3">
+<meta name="games-version" content="2026.12.01.1">
 <title>Love Story • Games</title><style>
 /* Love Story · Kho Game — theme hồng đồng bộ với index.html (nền hồng nhạt, thẻ trắng, nút hồng đặc, không kính mờ) */
   :root{
@@ -3963,6 +3963,19 @@
 
         this.progress = this._loadProgress();
         this.boosters = this.progress.boosters;
+        // Khi tiến trình trên tài khoản được gộp về (có mạng trở lại), lấy giá trị cao hơn thay vì để bản cũ trong bộ nhớ ghi đè
+        this._onProgressMerged = () => {
+          if (!this.levelData || __candyDestroyed) return;
+          const p = this._loadProgress(), cur = this.progress;
+          cur.maxUnlocked = Math.max(cur.maxUnlocked, p.maxUnlocked);
+          for (const k in p.stars) cur.stars[k] = Math.max(cur.stars[k] || 0, p.stars[k] | 0);
+          for (const k in p.bestScores) cur.bestScores[k] = Math.max(cur.bestScores[k] || 0, p.bestScores[k] | 0);
+          ['hammer', 'switch', 'brush', 'wheel', 'bomb', 'ufo'].forEach(k => { this.boosters[k] = Math.max(this.boosters[k] | 0, (p.boosters && p.boosters[k]) | 0); });
+          const onMenu = !this.paused && this.movesLeft === this.levelData.moves && this.score === 0;
+          if (onMenu && p.current > this.currentLevelNum) this.loadLevel(p.current); // chưa đi nước nào => nhảy tới màn đã lưu trên tài khoản
+          else this._persistProgress();
+        };
+        window.addEventListener('game-progress-merged', this._onProgressMerged);
         this._bindUI();
         this._bindInput();
         this._onResize = () => this._handleResize();
@@ -10351,13 +10364,15 @@
       return (auth.currentUser ? Promise.resolve() : auth.signInAnonymously()).then(function () {
         var ref = db.collection('config').doc(id);
         return ref.get().then(function (doc) {
-          var remote = (doc.exists && doc.data().data) || {}, push = {}, changed = false;
+          var remote = (doc.exists && doc.data().data) || {}, push = {}, changed = false, pulled = false;
           KEYS.forEach(function (k) {
             var l = localStorage.getItem(k), rv = remote[k], m = merge(k, l, rv);
             if (m == null) return;
-            if (m !== l) rawSet.call(localStorage, k, m);
+            if (m !== l) { rawSet.call(localStorage, k, m); pulled = true; }
             if (m !== rv) { push[k] = m; changed = true; }
           });
+          // Báo cho game đang mở nạp lại tiến trình vừa gộp (tránh game ghi đè bằng bản cũ trong bộ nhớ)
+          if (pulled) { try { window.dispatchEvent(new Event('game-progress-merged')); } catch (e) {} }
           if (!changed && doc.exists) return;
           return ref.set({ data: push, updated: Date.now(), v: 1 }, { merge: true });
         });
@@ -10372,8 +10387,8 @@
     if (this === localStorage && KEYS.indexOf(k) >= 0) schedule(4000);
   };
   window.addEventListener('online', function () { schedule(500); });
-  document.addEventListener('visibilitychange', function () { if (document.hidden) schedule(0); });
-  schedule(1500);
+  document.addEventListener('visibilitychange', function () { schedule(document.hidden ? 0 : 800); });
+  schedule(600);
 })();
 </script>
 </body>
