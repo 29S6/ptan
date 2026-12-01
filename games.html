@@ -4,8 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
 <meta name="games-version" content="2026.11.30.3">
-<title>Love Story • Games</title>
-<style>
+<title>Love Story • Games</title><style>
 /* Love Story · Kho Game — theme hồng đồng bộ với index.html (nền hồng nhạt, thẻ trắng, nút hồng đặc, không kính mờ) */
   :root{
     --bg:#fdf0f4;--card-bg:#ffffff;--ink:#1c1e21;--muted:#65676b;
@@ -143,7 +142,7 @@
   body.in-game header#app-hdr{padding-top:8px;padding-bottom:8px}
   @media (max-width:480px){
     body.in-game #btn-menu span{display:none}
-    body.in-game #app-hdr #btn-menu{width:38px;padding:0;border-radius:50%}
+    body.in-game #app-hdr #btn-menu{width:44px;height:44px;min-width:44px;min-height:44px;max-width:44px;padding:0;border-radius:50%;aspect-ratio:1/1;flex:none;gap:0;justify-content:center}
   }
 
   /* ===== HEADER ===== */
@@ -272,6 +271,7 @@
       user-select:none; -webkit-user-select:none; touch-action:none;
       font-variant-numeric:tabular-nums; -webkit-tap-highlight-color:transparent;
     }
+    #candy-root #score-text{text-align:right}
     #candy-root *{box-sizing:border-box}
     #candy-root button{font-family:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;overflow:visible}
     #candy-root button::after,#candy-root button::before{display:none}
@@ -295,7 +295,6 @@
       display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:2px 12px;
       padding:9px 13px 10px; border-radius:20px;
       background:linear-gradient(180deg, rgba(255,232,240,.95) 0%, rgba(255,194,217,.96) 100%);
-      backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
       border:2px solid rgba(255,255,255,.92);
       box-shadow:0 8px 20px -8px rgba(216,79,111,.42), 0 0 0 2px rgba(255,153,187,.55), inset 0 2px 0 rgba(255,255,255,.78);
     }
@@ -404,14 +403,13 @@
     /* ---------- BOARD ---------- */
     #candy-root #board-container{
       position:relative; flex:0 1 auto; width:100%; aspect-ratio:1/1; min-height:0;
-      filter:drop-shadow(0 14px 26px rgba(170,40,85,.18));
     }
     #candy-root #game-canvas{position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none}
     #candy-root #booster-banner{
       position:absolute; z-index:4; left:50%; top:2px; max-width:94%;
       transform:translate(-50%,-6px); opacity:0; pointer-events:none;
       padding:8px 15px; border-radius:999px;
-      background:rgba(255,255,255,.95); backdrop-filter:blur(8px);
+      background:rgba(255,255,255,.97);
       border:1.5px solid var(--cr-line-2); color:#e11d48;
       font-size:12.5px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
       box-shadow:0 10px 24px -10px rgba(255,59,111,.5); transition:opacity .25s,transform .25s;
@@ -420,18 +418,17 @@
 
     /* ---------- BOOSTERS (Pastel Pink Kawaii) ---------- */
     #candy-root #booster-bar{
-      flex:none; display:flex; justify-content:center; gap:8px; padding:8px 12px; margin:0 auto; border-radius:22px; max-width:100%;
+      flex:none; display:flex; justify-content:center; gap:clamp(2px,1.6vw,8px); padding:8px clamp(4px,2.2vw,12px); margin:0 auto; border-radius:22px; width:100%; max-width:100%; overflow:hidden;
       background:linear-gradient(180deg, rgba(255,232,240,.95) 0%, rgba(255,194,217,.96) 100%);
       backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
       border:2px solid rgba(255,255,255,.92);
       box-shadow:0 8px 20px -8px rgba(216,79,111,.42), 0 0 0 2px rgba(255,153,187,.55), inset 0 2px 0 rgba(255,255,255,.78);
     }
-    #candy-root .booster-btn{position:relative; width:54px; display:flex; flex-direction:column; align-items:center; gap:5px; color:#fff}
+    #candy-root .booster-btn{position:relative; flex:1 1 0; min-width:0; max-width:56px; display:flex; flex-direction:column; align-items:center; gap:5px; color:#fff}
     #candy-root .booster-ic{
-      position:relative; width:48px; height:48px; border-radius:50%; display:grid; place-items:center;
+      position:relative; width:min(48px,100%); aspect-ratio:1/1; flex:none; border-radius:50%; display:grid; place-items:center;
       border:3px solid #ffffff;
       transition:transform .18s cubic-bezier(.34,1.56,.64,1), box-shadow .2s ease, filter .2s ease;
-      animation:crBoosterBreath 3.2s ease-in-out infinite;
     }
     @keyframes crBoosterBreath{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
     #candy-root .booster-ic::before{
@@ -465,14 +462,14 @@
     #candy-root .booster-btn:not(.empty):hover .booster-ic{transform:translateY(-3px) scale(1.05); filter:brightness(1.04)}
     #candy-root .booster-icon{width:28px; height:28px; display:block; position:relative; z-index:1; filter:drop-shadow(0 2px 2px rgba(157,23,77,.18))}
     #candy-root .booster-name{
-      font-size:9.5px; font-weight:800; white-space:nowrap; color:#9d174d;
-      padding:2px 7px; border-radius:999px;
+      font-size:clamp(7.5px,2.4vw,9.5px); font-weight:800; white-space:nowrap; color:#9d174d; max-width:100%; overflow:hidden; text-overflow:ellipsis;
+      padding:2px clamp(3px,1.2vw,7px); border-radius:999px;
       background:rgba(255,255,255,.88);
       border:1.5px solid rgba(255,140,180,.75);
       box-shadow:0 2px 5px -2px rgba(216,79,111,.25);
     }
     #candy-root .booster-count{
-      position:absolute; top:-4px; right:2px; min-width:24px; height:24px; padding:0 5px; border-radius:50%;
+      position:absolute; top:-4px; right:-2px; min-width:22px; height:22px; padding:0 5px; border-radius:50%;
       display:grid; place-items:center; font-size:11.5px; font-weight:900; color:#9d174d; z-index:2;
       background:linear-gradient(145deg,#fff6bf,#ffe082);
       border:2px solid #fff; box-shadow:0 2px 6px rgba(216,79,111,.28);
@@ -690,7 +687,7 @@
             <rect x="144" y="64" width="44" height="30" rx="6" fill="#edcf72"/><text x="166" y="85" font-size="15" fill="#f9f6f2">128</text>
           </g>
         </svg></div>
-        <div class="name">2048 Cổ Điển</div>
+        <div class="name">Gộp Số 2048</div>
         <div class="desc">Vuốt để gộp các ô số bằng nhau cho tới 2048.</div>
         <span class="tag">Số học • Vô tận</span>
       </button>
@@ -710,7 +707,7 @@
       </button>
       <button class="gcard" data-game="onet">
         <div class="cover" data-canvas="onet"></div>
-        <div class="name">Onet Nối Hình</div>
+        <div class="name">Nối Thú Cưng</div>
         <div class="desc">Nối hai hình giống nhau bằng đường tối đa 2 góc cua, hết giờ là thua.</div>
         <span class="tag">Hình ảnh • Trọng lực</span>
       </button>
@@ -753,7 +750,7 @@
       </button>
       <button class="gcard" data-game="tapmatch">
         <div class="cover" data-canvas="tapmatch"></div>
-        <div class="name">Tap Match Ba Thẻ</div>
+        <div class="name">Chạm Ghép Ba Thẻ</div>
         <div class="desc">Chạm chọn thẻ vào khay, đủ 3 thẻ giống nhau thì biến mất.</div>
         <span class="tag">Xếp tầng • Hoàn tác</span>
       </button>
@@ -1818,6 +1815,202 @@
         "................"
       ], { O:"#0369a1", B:"#7dd3fc", W:"#ffffff", A:"#fbbf24", C:K_CHK, K:"#0f172a", E:"#0f172a" });
     };
+
+    /* ===== MASCOT VECTOR (thay pixel-art): mỗi con 1 màu chủ đạo + 1 hình dáng riêng, mắt bóng, viền đậm cùng tông ===== */
+    var INK = "#3a2433";
+    var VPIX = false; /* true khi đang "pixel hóa" mascot: nét dày hơn, mắt có highlight to để còn thấy sau khi chia lưới */
+    function vLw(w) { return VPIX ? Math.max(w, 4.4) : w; }
+    function vEll(g, x, y, rx, ry, fill, stroke, lw, rot) {
+      g.beginPath(); g.ellipse(x, y, rx, ry, rot || 0, 0, Math.PI * 2);
+      if (fill) { g.fillStyle = fill; g.fill(); }
+      if (stroke) { g.lineWidth = vLw(lw || 3); g.strokeStyle = stroke; g.stroke(); }
+    }
+    function vGrad(g, y0, y1, c0, c1) { var q = g.createLinearGradient(0, y0, 0, y1); q.addColorStop(0, c0); q.addColorStop(1, c1); return q; }
+    function vPoly(g, pts, fill, stroke, lw) {
+      g.beginPath(); g.moveTo(pts[0][0], pts[0][1]);
+      for (var i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]);
+      g.closePath();
+      if (fill) { g.fillStyle = fill; g.fill(); }
+      if (stroke) { g.lineWidth = vLw(lw || 3); g.strokeStyle = stroke; g.stroke(); }
+    }
+    function vEyes(g, x1, x2, y, r) {
+      if (VPIX) {
+        [x1, x2].forEach(function(x) { vEll(g, x, y, r * 1.05, r * 1.3, INK); vEll(g, x - r * 0.35, y - r * 0.5, 2.4, 2.4, "#fff"); });
+        return;
+      }
+      [x1, x2].forEach(function(x) {
+        vEll(g, x, y, r, r * 1.2, INK);
+        vEll(g, x - r * 0.32, y - r * 0.45, r * 0.42, r * 0.42, "#fff");
+        vEll(g, x + r * 0.35, y + r * 0.5, r * 0.2, r * 0.2, "rgba(255,255,255,.85)");
+      });
+    }
+    function vBlush(g, x1, x2, y, c) { c = c || "rgba(255,105,140,.42)"; vEll(g, x1, y, 5.5, 3.4, c); vEll(g, x2, y, 5.5, 3.4, c); }
+    function vSmile(g, x, y, w) {
+      g.beginPath(); g.moveTo(x - w, y); g.quadraticCurveTo(x - w / 2, y + w * 0.9, x, y); g.quadraticCurveTo(x + w / 2, y + w * 0.9, x + w, y);
+      g.lineWidth = vLw(2.4); g.strokeStyle = INK; g.stroke();
+    }
+    function vShine(g, x, y) { if (VPIX) return; vEll(g, x || 33, y || 36, 10, 5, "rgba(255,255,255,.32)", null, 0, -0.5); }
+
+    T.vec_cat = function(g) {
+      var S = "#b85a12";
+      vPoly(g, [[16,44],[20,10],[44,27]], "#f59a3c", S); vPoly(g, [[84,44],[80,10],[56,27]], "#f59a3c", S);
+      vPoly(g, [[24,36],[25,21],[36,29]], "#ffb3c1"); vPoly(g, [[76,36],[75,21],[64,29]], "#ffb3c1");
+      vEll(g, 50, 57, 38, 32, vGrad(g, 25, 89, "#ffbd5e", "#f58a2a"), S);
+      g.lineWidth = vLw(3); g.strokeStyle = "#c96a1a"; g.beginPath();
+      g.moveTo(50,28); g.lineTo(50,37); g.moveTo(40,30); g.lineTo(42,37); g.moveTo(60,30); g.lineTo(58,37); g.stroke();
+      vEll(g, 50, 68, 14, 10, "#fff4e6");
+      vEyes(g, 35, 65, 55, 5.4);
+      vPoly(g, [[46,62],[54,62],[50,67]], "#ff7f9c");
+      vSmile(g, 50, 69, 7);
+      g.lineWidth = vLw(1.7); g.strokeStyle = S; g.beginPath();
+      g.moveTo(30,64); g.lineTo(14,61); g.moveTo(30,68); g.lineTo(14,71); g.moveTo(70,64); g.lineTo(86,61); g.moveTo(70,68); g.lineTo(86,71); g.stroke();
+      vBlush(g, 27, 73, 66); vShine(g);
+    };
+    T.vec_bunny = function(g) {
+      var S = "#c9a6be";
+      [[36,-0.12],[64,0.12]].forEach(function(e) { vEll(g, e[0], 24, 10, 22, "#ffffff", S, 3, e[1]); vEll(g, e[0], 26, 5, 15, "#ffc0d6", null, 0, e[1]); });
+      vEll(g, 50, 63, 35, 29, vGrad(g, 34, 92, "#ffffff", "#f3e8f1"), S);
+      vEyes(g, 37, 63, 60, 5.2);
+      vEll(g, 50, 68, 4.5, 3.2, "#ff8fb0");
+      vSmile(g, 50, 71, 5);
+      g.fillStyle = "#fff"; g.strokeStyle = S; g.lineWidth = 1.6; g.beginPath(); g.roundRect(46.5, 74, 7, 7, 2); g.fill(); g.stroke();
+      vBlush(g, 26, 74, 68);
+    };
+    T.vec_bear = function(g) {
+      var S = "#6b3d1f";
+      vEll(g, 24, 29, 11, 11, "#b0713f", S); vEll(g, 76, 29, 11, 11, "#b0713f", S);
+      vEll(g, 24, 30, 5.5, 5.5, "#e8b98a"); vEll(g, 76, 30, 5.5, 5.5, "#e8b98a");
+      vEll(g, 50, 57, 37, 32, vGrad(g, 25, 89, "#cf9460", "#a5683a"), S);
+      vEyes(g, 36, 64, 52, 4.8);
+      vEll(g, 50, 68, 15, 11, "#f2d3a8");
+      vEll(g, 50, 63, 5.5, 3.8, INK); vEll(g, 48.5, 62, 1.6, 1.1, "#fff");
+      g.lineWidth = 2.2; g.strokeStyle = INK; g.beginPath(); g.moveTo(50, 66); g.lineTo(50, 70); g.stroke();
+      vSmile(g, 50, 70, 5);
+      vBlush(g, 26, 74, 64); vShine(g);
+    };
+    T.vec_panda = function(g) {
+      var S = "#2d2430";
+      vEll(g, 22, 27, 11, 11, S); vEll(g, 78, 27, 11, 11, S);
+      vEll(g, 50, 57, 38, 33, vGrad(g, 24, 90, "#ffffff", "#ebe8f0"), S);
+      vEll(g, 34, 52, 9, 12, S, null, 0, -0.35); vEll(g, 66, 52, 9, 12, S, null, 0, 0.35);
+      [35, 65].forEach(function(x) { vEll(g, x, 51, 3.8, 4.4, "#fff"); vEll(g, x + 0.4, 51.6, 2.3, 2.8, S); vEll(g, x - 0.6, 50.2, 1, 1, "#fff"); });
+      vEll(g, 50, 65, 5, 3.6, S); vSmile(g, 50, 69.5, 5);
+      vBlush(g, 24, 76, 68); vShine(g);
+    };
+    T.vec_frog = function(g) {
+      var S = "#2f7a2f";
+      vEll(g, 50, 63, 40, 27, vGrad(g, 36, 90, "#92e67e", "#52b84a"), S);
+      [30, 70].forEach(function(x) {
+        var d = x < 50 ? 1 : -1;
+        vEll(g, x, 33, 14, 14, vGrad(g, 19, 47, "#9aec86", "#62c457"), S);
+        vEll(g, x, 34, 9, 9.5, "#fff"); vEll(g, x + d, 35, 5, 5.5, INK); vEll(g, x + d - 1.6, 32.6, 1.8, 1.8, "#fff");
+      });
+      g.lineWidth = vLw(3); g.strokeStyle = S; g.beginPath(); g.moveTo(26, 66); g.quadraticCurveTo(50, 86, 74, 66); g.stroke();
+      vEll(g, 44, 55, 1.6, 1.2, S); vEll(g, 56, 55, 1.6, 1.2, S);
+      vBlush(g, 24, 76, 70, "rgba(255,120,150,.4)");
+    };
+    T.vec_chick = function(g) {
+      var S = "#c98d0a";
+      vEll(g, 13, 62, 7, 11, "#ffd84a", S, 2.5, 0.3); vEll(g, 87, 62, 7, 11, "#ffd84a", S, 2.5, -0.3);
+      vEll(g, 50, 57, 37, 36, vGrad(g, 21, 93, "#fff08a", "#ffc928"), S);
+      vEll(g, 43, 21, 3.6, 7.5, "#ffd84a", S, 2, -0.4); vEll(g, 50, 18, 3.6, 8.5, "#ffd84a", S, 2, 0); vEll(g, 57, 21, 3.6, 7.5, "#ffd84a", S, 2, 0.4);
+      vEyes(g, 37, 63, 52, 5);
+      vPoly(g, [[43,60],[57,60],[50,70]], "#ff8a2a", "#c75a0a", 2.2);
+      vBlush(g, 27, 73, 63); vShine(g);
+    };
+    T.vec_fox = function(g) {
+      var S = "#a53a10";
+      vPoly(g, [[14,46],[18,6],[45,26]], "#f0662b", S); vPoly(g, [[86,46],[82,6],[55,26]], "#f0662b", S);
+      vPoly(g, [[21,36],[22,17],[35,27]], "#4a2a2a"); vPoly(g, [[79,36],[78,17],[65,27]], "#4a2a2a");
+      vEll(g, 50, 55, 39, 30, vGrad(g, 25, 85, "#ff8f48", "#ee5e24"));
+      g.beginPath(); g.moveTo(13, 58); g.quadraticCurveTo(32, 64, 50, 54); g.quadraticCurveTo(68, 64, 87, 58); g.quadraticCurveTo(78, 84, 50, 85); g.quadraticCurveTo(22, 84, 13, 58); g.closePath();
+      g.fillStyle = "#fff6ec"; g.fill();
+      vEll(g, 50, 55, 39, 30, null, S);
+      vEyes(g, 35, 65, 50, 4.8);
+      vEll(g, 50, 71, 5.2, 3.8, INK); vEll(g, 48.6, 70, 1.4, 1, "#fff");
+      vSmile(g, 50, 75, 4.5);
+    };
+    T.vec_pig = function(g) {
+      var S = "#c2476b";
+      vPoly(g, [[18,36],[12,10],[42,22]], "#ff9db5", S); vPoly(g, [[82,36],[88,10],[58,22]], "#ff9db5", S);
+      vEll(g, 50, 56, 38, 32, vGrad(g, 24, 88, "#ffc8d6", "#ff93ae"), S);
+      vEyes(g, 33, 67, 48, 4.8);
+      vEll(g, 50, 65, 16, 12, "#ff7f9f", S, 2.5);
+      vEll(g, 44, 65, 2.6, 4, S); vEll(g, 56, 65, 2.6, 4, S);
+      vBlush(g, 22, 78, 60, "rgba(255,70,110,.32)"); vShine(g);
+    };
+    T.vec_penguin = function(g) {
+      var S = "#1a2660";
+      vEll(g, 12, 62, 6, 16, "#3d5ac8", S, 2.5, 0.25); vEll(g, 88, 62, 6, 16, "#3d5ac8", S, 2.5, -0.25);
+      vEll(g, 36, 93, 9, 4, "#ffa726", "#c46a00", 2); vEll(g, 64, 93, 9, 4, "#ffa726", "#c46a00", 2);
+      vEll(g, 50, 54, 37, 39, vGrad(g, 15, 93, "#5d7de0", "#2f46a8"), S);
+      vEll(g, 38, 50, 15, 15, "#fff"); vEll(g, 62, 50, 15, 15, "#fff"); vEll(g, 50, 68, 24, 20, "#fff");
+      vEyes(g, 39, 61, 52, 4.6);
+      vPoly(g, [[43,60],[57,60],[50,69]], "#ffa726", "#c46a00", 2.2);
+      vBlush(g, 30, 70, 63);
+    };
+    T.vec_koala = function(g) {
+      var S = "#6b7686";
+      vEll(g, 20, 33, 16, 16, "#b9c2cf", S); vEll(g, 80, 33, 16, 16, "#b9c2cf", S);
+      vEll(g, 20, 34, 9, 9, "#f6e9f0"); vEll(g, 80, 34, 9, 9, "#f6e9f0");
+      vEll(g, 50, 58, 34, 31, vGrad(g, 27, 89, "#d8dee8", "#a9b4c3"), S);
+      vEyes(g, 38, 62, 52, 4.4);
+      vEll(g, 50, 64, 8, 10.5, INK); vEll(g, 47.4, 59.5, 2.4, 3, "rgba(255,255,255,.55)");
+      vSmile(g, 50, 78, 4);
+      vBlush(g, 27, 73, 66, "rgba(255,120,150,.35)"); vShine(g);
+    };
+    T.vec_octopus = function(g) {
+      var S = "#5b2bb0";
+      [[20,76,0.45],[35,84,0.15],[50,87,0],[65,84,-0.15],[80,76,-0.45]].forEach(function(t) { vEll(g, t[0], t[1], 8, 14, vGrad(g, 60, 98, "#b886fa", "#8a4fe0"), S, 2.6, t[2]); });
+      vEll(g, 50, 44, 35, 33, vGrad(g, 11, 77, "#cfa6ff", "#9a5cf0"), S);
+      vEll(g, 31, 24, 3.2, 3.2, "rgba(255,255,255,.55)"); vEll(g, 68, 22, 2.4, 2.4, "rgba(255,255,255,.5)"); vEll(g, 73, 30, 1.8, 1.8, "rgba(255,255,255,.45)");
+      vEyes(g, 37, 63, 48, 5.6);
+      vSmile(g, 50, 60, 6);
+      vBlush(g, 25, 75, 58);
+    };
+    T.vec_whale = function(g) {
+      var S = "#1f6fb5";
+      g.lineWidth = 3.6; g.lineCap = "round"; g.strokeStyle = "#7ccaff"; g.beginPath();
+      g.moveTo(50, 27); g.lineTo(50, 13); g.moveTo(50, 15); g.quadraticCurveTo(44, 8, 37, 12); g.moveTo(50, 15); g.quadraticCurveTo(56, 8, 63, 12); g.stroke();
+      vEll(g, 10, 66, 6, 9, "#6cc0f5", S, 2.5, 0.4); vEll(g, 90, 66, 6, 9, "#6cc0f5", S, 2.5, -0.4);
+      vEll(g, 50, 60, 39, 32, vGrad(g, 28, 92, "#9adbff", "#46a8ee"), S);
+      vEll(g, 50, 77, 27, 12, "#eaf8ff");
+      vEyes(g, 34, 66, 55, 5.2);
+      vSmile(g, 50, 67, 6);
+      vBlush(g, 24, 76, 65); vShine(g);
+    };
+
+    /* ===== PIXEL HÓA: vẽ mascot ở độ phân giải cao rồi chia lưới NxN, mỗi ô lấy màu chiếm nhiều nhất => pixel-art sắc nét, đủ màu riêng từng con ===== */
+    var PIX_N = 24;
+    function pixelize(fn) {
+      var cells = null, N = PIX_N, SS = 4;
+      return function(g) {
+        if (!cells) {
+          var R = N * SS, c = document.createElement("canvas"); c.width = c.height = R;
+          var x = c.getContext("2d", { willReadFrequently: true });
+          x.scale(R / 100, R / 100); x.lineJoin = "round"; x.lineCap = "round";
+          VPIX = true; try { fn(x); } finally { VPIX = false; }
+          var d = x.getImageData(0, 0, R, R).data; cells = [];
+          for (var cy = 0; cy < N; cy++) for (var cx = 0; cx < N; cx++) {
+            var bins = {}, best = null, bestN = 0, clear = 0;
+            for (var j = 0; j < SS; j++) for (var i = 0; i < SS; i++) {
+              var p = ((cy * SS + j) * R + cx * SS + i) * 4;
+              if (d[p + 3] < 128) { clear++; continue; }
+              var k = (d[p] >> 4) + "," + (d[p + 1] >> 4) + "," + (d[p + 2] >> 4), b = bins[k] || (bins[k] = { n: 0, r: 0, g: 0, b: 0 });
+              b.n++; b.r += d[p]; b.g += d[p + 1]; b.b += d[p + 2];
+              if (b.n > bestN) { bestN = b.n; best = b; }
+            }
+            if (best && bestN >= clear) cells.push([cx, cy, "rgb(" + Math.round(best.r / best.n) + "," + Math.round(best.g / best.n) + "," + Math.round(best.b / best.n) + ")"]);
+          }
+        }
+        var s = 100 / N;
+        for (var q = 0; q < cells.length; q++) {
+          g.fillStyle = cells[q][2];
+          g.fillRect(cells[q][0] * s, cells[q][1] * s, s + 0.35, s + 0.35);
+        }
+      };
+    }
+    ["cat","bunny","bear","panda","frog","chick","fox","pig","penguin","koala","octopus","whale"].forEach(function(n) { T["px_" + n] = pixelize(T["vec_" + n]); });
   })(ICON_T);
   function drawIcon(ctx, name, x, y, size) {
     var f = ICON_T[name]; if (!f) return;
@@ -1835,14 +2028,14 @@
       _icCache[key] = c;
     }
     var prevSmooth = ctx.imageSmoothingEnabled;
-    if (name && name.indexOf("ani_") === 0) ctx.imageSmoothingEnabled = false;
+    if (name && (name.indexOf("ani_") === 0 || name.indexOf("px_") === 0)) ctx.imageSmoothingEnabled = false;
     ctx.drawImage(c, x - size / 2, y - size / 2, size, size);
     ctx.imageSmoothingEnabled = prevSmooth;
   }
   var EMO = {};
   ["cherry","strawberry","grape","orange","tomato","apple","peach","pineapple","melon","watermelon","lemon","banana"].forEach(function(n){ EMO[n] = n; });
-  var ONET_EMO = ["ani_cat","ani_bunny","ani_bear","ani_panda","ani_frog","ani_chick","ani_fox","ani_puppy","ani_pig","ani_koala","ani_lion","ani_tiger","ani_hamster","ani_duck","ani_monkey","ani_cow","ani_sheep","ani_penguin"];
-  var TAP_EMO = ["ani_cat","ani_chick","ani_frog","ani_penguin","ani_fox","ani_panda","ani_bear","ani_pig","ani_koala","ani_lion"];
+  var ONET_EMO = ["px_cat","px_bunny","px_bear","px_panda","px_frog","px_chick","px_fox","px_pig","px_penguin","px_koala","px_octopus","px_whale"];
+  var TAP_EMO = ["px_cat","px_chick","px_frog","px_penguin","px_fox","px_panda","px_bear","px_pig","px_octopus","px_whale"];
 
   /* Anh bia menu ve bang canvas tu chinh bo icon tren */
   function paintCovers() {
@@ -1850,7 +2043,7 @@
       onet: function(g, W, H) {
         var bg = g.createLinearGradient(0, 0, W, H); bg.addColorStop(0, "#fff0f5"); bg.addColorStop(1, "#ffd2e2"); g.fillStyle = bg; g.fillRect(0, 0, W, H);
         var cols = ["#ff5c88", "#22b07d", "#f59e0b", "#ff5c88", "#38a8ee", "#a855f7", "#22b07d"];
-        var names = ["ani_cat", "ani_frog", "ani_chick", "ani_bunny", "ani_penguin", "ani_panda", "ani_fox"];
+        var names = ["px_cat", "px_frog", "px_chick", "px_bunny", "px_penguin", "px_panda", "px_fox"];
         var P = [[14, 14], [62, 14], [110, 14], [14, 60], [62, 60], [110, 60], [158, 37]];
         for (var i = 0; i < P.length; i++) {
           var x = P[i][0] * 2, y = P[i][1] * 2, w = i === 6 ? 72 : 84, h = 84;
@@ -1873,7 +2066,7 @@
           g.restore();
         }
         tile(40, 38, 90, 104, -0.1, "#ffe6f0"); tile(152, 24, 90, 104, 0.07, "#fff5f9"); tile(268, 40, 90, 104, 0.14, "#ffe6f0");
-        tile(90, 64, 96, 112, 0, "#fff", "ani_bunny"); tile(206, 68, 96, 112, 0, "#fff", "ani_cat");
+        tile(90, 64, 96, 112, 0, "#fff", "px_bunny"); tile(206, 68, 96, 112, 0, "#fff", "px_cat");
         for (var i = 0; i < 3; i++) { g.fillStyle = "#fff"; g.strokeStyle = "#ff9ebb"; g.lineWidth = 5; g.beginPath(); g.roundRect(44 + i * 52, 176, 44, 24, 8); g.fill(); g.stroke(); }
       }
     };
@@ -3587,6 +3780,25 @@
         const bombCount = hasBombs ? (L >= 40 ? 2 : 1) : 0;
         const bombTimerInit = hasBombs ? Math.max(8, Math.round(13 - d * 3)) : 0;
 
+        // Băng dưới kem/socola không tồn tại khi chơi -> bỏ đi và đếm lại mục tiêu cho khớp bàn cờ thật
+        let realJelly = 0, realLocks = 0;
+        for (let r = 0; r < GRID_SIZE; r++) {
+          for (let c = 0; c < GRID_SIZE; c++) {
+            if (!mask[r][c]) { jelly[r][c] = 0; locks[r][c] = 0; choco[r][c] = false; continue; }
+            if (locks[r][c] || choco[r][c]) jelly[r][c] = 0;
+            if (jelly[r][c] > 0) realJelly++;
+            if (locks[r][c] > 0) realLocks++;
+          }
+        }
+        for (const g of goals) {
+          if (g.type === 'jelly') g.target = realJelly;
+          else if (g.type === 'locks') g.target = realLocks;
+        }
+        for (let gi = goals.length - 1; gi >= 0; gi--) {
+          if ((goals[gi].type === 'jelly' || goals[gi].type === 'locks') && goals[gi].target <= 0) goals.splice(gi, 1);
+        }
+        if (goals.length === 0) goals.push({ type: 'score', target: starThresholds[0], current: 0 });
+
         return {
           level: L,
           shapeIndex,
@@ -4422,6 +4634,25 @@
           this.grid.push(row);
         }
 
+        // Đồng bộ mục tiêu băng/kem với bàn cờ THẬT (băng nằm dưới kem/socola bị bỏ => trước đây mục tiêu đếm dư, không bao giờ xong)
+        {
+          let jellyLeft = 0, lockLeft = 0;
+          for (let r = 0; r < GRID_SIZE; r++) for (let c = 0; c < GRID_SIZE; c++) {
+            const cl = this.grid[r][c];
+            if (cl.jelly > 0) jellyLeft++;
+            if (cl.icing > 0) lockLeft++;
+          }
+          const goals = this.levelData.goals;
+          for (const g of goals) {
+            if (g.type === 'jelly') g.target = jellyLeft;
+            else if (g.type === 'locks') g.target = lockLeft;
+          }
+          this.levelData.goals = goals.filter(g => !((g.type === 'jelly' || g.type === 'locks') && g.target <= 0));
+          if (this.levelData.goals.length === 0) {
+            this.levelData.goals.push({ type: 'score', target: this.levelData.starThresholds[0], current: 0 });
+          }
+        }
+
         // Fill initial candies with zero auto-matches (skip icing blocker cells)
         for (let r = 0; r < GRID_SIZE; r++) {
           for (let c = 0; c < GRID_SIZE; c++) {
@@ -4645,7 +4876,14 @@
             delay: 0.22 + i * 0.12,
             parallel: false,
             fn: () => {
-              this._activateWrapped(pick.r, pick.c, pick.candy.color, chain, false);
+              // (trước đây gọi hàm _activateWrapped không tồn tại => TypeError làm đứng/lag game)
+              const ufoCell = this.grid[pick.r][pick.c];
+              const ufoCandy = ufoCell.candy;
+              if (ufoCandy && ufoCandy.special === SPECIAL.WRAPPED) {
+                ufoCell.candy = null;
+                if (ufoCell.jelly > 0) this._damageJelly(pick.r, pick.c);
+                this._triggerSpecialObject(pick.r, pick.c, ufoCandy, chain, true);
+              }
               if (chain.length > 0) this._processTriggeredSpecials(chain.splice(0));
             }
           });
@@ -6465,7 +6703,24 @@
         if (changed) this._renderTargetBox();
       }
 
+      _syncBoardGoals() {
+        let jl = 0, ll = 0;
+        for (let r = 0; r < GRID_SIZE; r++) for (let c = 0; c < GRID_SIZE; c++) {
+          const cl = this.grid[r][c];
+          if (cl.active && cl.jelly > 0) jl++;
+          if (cl.active && cl.icing > 0) ll++;
+        }
+        let changed = false;
+        for (const g of this.levelData.goals) {
+          if (g.type !== 'jelly' && g.type !== 'locks') continue;
+          const rem = g.type === 'jelly' ? jl : ll;
+          if (rem === 0 && g.current < g.target) { g.current = g.target; changed = true; }
+        }
+        if (changed) this._renderTargetBox();
+      }
+
       _areAllGoalsMet() {
+        this._syncBoardGoals();
         return this.levelData.goals.every(g => g.current >= g.target);
       }
 
@@ -6740,26 +6995,32 @@
          60 FPS UPDATE & RENDER LOOP
          ------------------------------------------------------------------------ */
       _loop(now) {
-        const isTouch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+        // Đặt lịch khung kế TRƯỚC để một lỗi trong update/render không bao giờ làm chết vòng lặp (gây đứng/lag)
+        if (!__candyDestroyed) requestAnimationFrame((t) => this._loop(t));
         const elapsed = now - this.lastFrameTime;
-        if (isTouch && elapsed < 15.2) {
-          if (!__candyDestroyed) requestAnimationFrame((t) => this._loop(t));
-          return;
-        }
+        if (this._isTouch === undefined) this._isTouch = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+        if (this._isTouch && elapsed < 15.2) return;
         const dt = Math.min(elapsed / 1000, 0.05);
         this.lastFrameTime = now;
         this.time += dt;
 
-        if (!this.paused) {
-          this._update(dt);
+        try {
+          if (!this.paused) this._update(dt);
+        } catch (err) {
+          console.error('[candy] update error', err);
+          // tự phục hồi: bỏ hàng đợi hiệu ứng hỏng để game không kẹt
+          this.specialQueue = [];
+          if (this.state === STATES.SPECIAL_ANIM) { this.state = STATES.FALLING; try { this._applyGravityAndSpawn(); } catch (e2) { this.state = STATES.IDLE; } }
         }
-        this._render();
-        this.mascot.update(dt, this.movesLeft <= 5);
-
-        if (!__candyDestroyed) requestAnimationFrame((t) => this._loop(t));
+        try {
+          this._render();
+          this.mascot.update(dt, this.movesLeft <= 5);
+        } catch (err) { console.error('[candy] render error', err); }
       }
 
       _update(dt) {
+        // Điểm/thanh sao luôn bám sát điểm thật (booster như UFO cộng điểm mà không qua lượt đi)
+        if (this.score !== this.scoreAnimTo) this._updateHUD();
         if (this.screenShake > 0) {
           this.screenShake = this.reducedMotion ? 0 : Math.max(0, this.screenShake - dt * 36);
         }
@@ -7458,9 +7719,6 @@
               const p = ts * 0.04, w = ts - p * 2;
               const chSpr = this.renderer.images.chocolate;
               ctx.save();
-              ctx.shadowColor = 'rgba(40, 18, 8, 0.34)';
-              ctx.shadowBlur = ts * 0.08;
-              ctx.shadowOffsetY = ts * 0.04;
               if (chSpr && chSpr.complete && chSpr.naturalWidth > 0) {
                 ctx.drawImage(chSpr, x + p, y + p, w, w);
               } else {
@@ -7481,9 +7739,6 @@
             const icSpr = this.renderer.images[icKey] || this.renderer.images.icing;
 
             ctx.save();
-            ctx.shadowColor = 'rgba(130, 25, 70, 0.26)';
-            ctx.shadowBlur = ts * 0.08;
-            ctx.shadowOffsetY = ts * 0.04;
             if (icSpr && icSpr.complete && icSpr.naturalWidth > 0) {
               ctx.drawImage(icSpr, x + p, y + p, w, w);
             } else {
@@ -8092,7 +8347,7 @@
 
   /* ==================== 5. 2048 VƯỜN HOA 3D (HOA TIẾN HÓA PHÁT SÁNG • 60FPS) ==================== */
   function start2048() {
-    hdrTitle.textContent = "2048 Cổ Điển";
+    hdrTitle.textContent = "Gộp Số 2048";
     var cv = makeCanvas(1), ctx = cv.ctx, W = cv.w, pad = 10, cell = (W - pad*2)/4;
     var MAP = {
       2:{bg:"#eee4da",fg:"#776e65"}, 4:{bg:"#ede0c8",fg:"#776e65"},
@@ -8508,18 +8763,16 @@
 
   /* ==================== 7. ONET VƯỜN HOA 3D (HOA PHÁT SÁNG • VÔ HẠN MÀN) ==================== */
   function startOnet() {
-    hdrTitle.textContent = "Onet Nối Hình";
-    var cv = makeCanvas(1.22), ctx = cv.ctx, W = cv.w, H = cv.h, DPR = cv.c.width / W;
+    hdrTitle.textContent = "Nối Thú Cưng";
+    var cv = makeCanvas(window.innerWidth <= 640 ? 1.5 : 1.22), ctx = cv.ctx, W = cv.w, H = cv.h, DPR = cv.c.width / W;
+    // 12 con vật: mỗi con 1 màu chủ đạo + 1 màu ô riêng (cat cam, bunny trắng-hồng, bear nâu, panda đen-trắng, frog lá, chick vàng, fox đỏ, pig hồng, penguin navy, koala xám-xanh, octopus tím, whale xanh dương)
     var ICONS = [
-      { sp:0, bg:"#ffe4ea", bd:"#ff5c88" }, { sp:1, bg:"#fff3d6", bd:"#f59e0b" },
-      { sp:2, bg:"#ffe3f0", bd:"#f472b6" }, { sp:3, bg:"#f1e6ff", bd:"#a855f7" },
-      { sp:4, bg:"#e0f2ff", bd:"#38a8ee" }, { sp:5, bg:"#dcf8ec", bd:"#22b07d" },
-      { sp:6, bg:"#ffe9d6", bd:"#f97316" }, { sp:7, bg:"#f6eef2", bd:"#b8a2ad" },
-      { sp:8, bg:"#e6e8ff", bd:"#6366f1" }, { sp:9, bg:"#ffe0f5", bd:"#d946ef" },
-      { sp:0, bg:"#ffffff", bd:"#ff5c88", ring:true }, { sp:1, bg:"#ffffff", bd:"#f59e0b", ring:true },
-      { sp:2, bg:"#ffffff", bd:"#f472b6", ring:true }, { sp:4, bg:"#ffffff", bd:"#38a8ee", ring:true },
-      { sp:5, bg:"#ffffff", bd:"#22b07d", ring:true }, { sp:6, bg:"#ffffff", bd:"#f97316", ring:true },
-      { sp:3, bg:"#ffffff", bd:"#a855f7", ring:true }, { sp:7, bg:"#ffffff", bd:"#b8a2ad", ring:true }
+      { bg:"#ffe9d2", bd:"#f59a3c" }, { bg:"#fff4fa", bd:"#e2a4cc" },
+      { bg:"#f3e1d0", bd:"#a8693a" }, { bg:"#f1f1f6", bd:"#3a3340" },
+      { bg:"#e1f7dc", bd:"#52b84a" }, { bg:"#fff6c9", bd:"#f2b705" },
+      { bg:"#ffe0d3", bd:"#ee5e24" }, { bg:"#ffd9e4", bd:"#ff6f95" },
+      { bg:"#e4e6ff", bd:"#3a4fb5" }, { bg:"#e3eef0", bd:"#6f93a3" },
+      { bg:"#efe0ff", bd:"#8a4fe0" }, { bg:"#dff3ff", bd:"#3aa0e8" }
     ];    var SHIFT_NAMES = ["Tĩnh", "Trượt Xuống ↓", "Trượt Lên ↑", "Trượt Trái ←", "Trượt Phải →", "Dồn Tâm ⇅", "Xoay Trọng Lực ⟳"];
     var level = 1, maxLv = 1;
     try {
@@ -8553,7 +8806,15 @@
     // Dien thoai: toi da 8x8 de moi o gach du to cham duoc
     function dims() {
       var d = dimsRaw();
-      if (W < 460 && (d.c > 8 || d.r > 8)) { d.c = Math.min(d.c, 8); d.r = Math.min(d.r, 8); d.k = Math.min(d.k, 16); d.secs = Math.round(d.secs * 0.85); }
+      if (W < 460) {
+        // Điện thoại: ít cột hơn, nhiều hàng hơn => ô to, icon dễ nhìn (màn 1: 5x6, còn lại tối đa 6x8)
+        var tot = d.r * d.c, cc = level === 1 ? 5 : Math.min(d.c, 6);
+        var rr = Math.min(8, Math.max(6, Math.round(tot / cc)));
+        if ((cc * rr) % 2) rr--;
+        if (tot > cc * rr) d.secs = Math.round(d.secs * 0.85);
+        d.c = cc; d.r = rr;
+      }
+      d.k = Math.min(d.k, ICONS.length, (d.r * d.c) / 2);
       return d;
     }
     function cellBox() {
@@ -8712,7 +8973,14 @@
         sfx(680 + Math.min(6, onetCombo) * 35, 0.1, "triangle"); vib(10);
         pathFx.push({ pts: path, col: ic.bd, life: 1 });
         [p1, p2].forEach(function(ctr){ spawnKawaiiBurst(kFx, ctr.x, ctr.y, ic.bd, 9); });
-        addKawaiiFloater(kFx, p2.x, p2.y - 12, onetCombo > 1 ? ("Combo x" + onetCombo + "! +" + pts) : ("+" + pts), ic.bd);
+        var ONET_PRAISE = [
+          ["Ngon nè!", "Xịn xò!", "Chuẩn luôn!", "Gét gô!"],
+          ["Đỉnh quá!", "Slay luôn!", "Cháy quá!", "Phê pha!"],
+          ["Căng đét!", "Hết nước chấm!", "Ảo thật đấy!", "Bay màu!"],
+          ["Đỉnh của chóp!", "Quá đỉnh!", "Cực phẩm!", "Xỉu ngang!"]
+        ];
+        var op = ONET_PRAISE[Math.min(ONET_PRAISE.length, onetCombo) - 1] || ONET_PRAISE[0];
+        addKawaiiFloater(kFx, p2.x, p2.y - 12, op[(Math.random() * op.length) | 0], ic.bd);
         applyGravity();
         if (remainingCount() === 0) {
           ended = true; sfx(860, 0.22, "triangle"); vib(25);
@@ -8745,11 +9013,12 @@
         c.width = Math.ceil((s + 4)*DPR); c.height = Math.ceil((s + 6)*DPR);
         var b = c.getContext("2d"); b.setTransform(DPR, 0, 0, DPR, 0, 0);
         var x = 2, y = 2;
-        b.fillStyle = "rgba(92,71,78,.22)"; b.beginPath(); b.roundRect(x + 1, y + 2.5, s, s, rad); b.fill();
-        b.fillStyle = ic.bg; b.beginPath(); b.roundRect(x, y, s, s, rad); b.fill();
-        b.strokeStyle = "#5c474e"; b.lineWidth = 1.6; b.beginPath(); b.roundRect(x, y, s, s, rad); b.stroke();
-        b.strokeStyle = ic.bd; b.lineWidth = 1.2; b.beginPath(); b.roundRect(x + 2, y + 2, s - 4, s - 4, Math.max(4, rad - 2)); b.stroke();
-        drawEmojiOn(b, ONET_EMO[i], x + s/2, y + s/2, s*0.76);
+        // Ô sáng, đổ bóng mềm, viền mảnh cùng tông với con vật, đáy dày nhẹ cho cảm giác nút bấm
+        b.fillStyle = ic.bd; b.globalAlpha = 0.45; b.beginPath(); b.roundRect(x, y + 3, s, s, rad); b.fill(); b.globalAlpha = 1;
+        var tg = b.createLinearGradient(0, y, 0, y + s); tg.addColorStop(0, "#ffffff"); tg.addColorStop(1, ic.bg);
+        b.fillStyle = tg; b.beginPath(); b.roundRect(x, y, s, s, rad); b.fill();
+        b.strokeStyle = ic.bd; b.lineWidth = 1.6; b.beginPath(); b.roundRect(x + 0.8, y + 0.8, s - 1.6, s - 1.6, rad); b.stroke();
+        drawEmojiOn(b, ONET_EMO[i], x + s/2, y + s/2 + 0.5, s*0.84);
         tileSp.push(c);
       }
     }
@@ -9637,7 +9906,7 @@
 
   /* ==================== 11. TAP MATCH HOA 3D (iOS 3-TILE TRIPLE MATCH) ==================== */
   function startTapMatch() {
-    hdrTitle.textContent = "Tap Match Ba Thẻ";
+    hdrTitle.textContent = "Chạm Ghép Ba Thẻ";
     var cv = makeCanvas(phoneRatio(1.4, 1.75)), ctx = cv.ctx, W = cv.w, H = cv.h, DPR = cv.c.width / W;
     var level = 1;
     try { level = Math.max(1, parseInt(localStorage.getItem("off_tapmatch_level") || "1", 10) || 1); } catch (e) {}
@@ -9736,7 +10005,14 @@
         history = history.filter(function(h){ return removed.indexOf(h) < 0; });
         var pts = 30 + level * 5 + (tapCombo > 1 ? tapCombo * 10 : 0);
         score += pts;
-        addKawaiiFloater(tapFx, midX, dockY - 12, tapCombo > 1 ? ("Combo x" + tapCombo + "! +" + pts) : ("+" + pts), pal.bd);
+        var TAP_PRAISE = [
+          ["Ngon nè!", "Xịn xò!", "Chuẩn luôn!", "Gét gô!"],
+          ["Đỉnh quá!", "Slay luôn!", "Cháy quá!", "Phê pha!"],
+          ["Căng đét!", "Hết nước chấm!", "Ảo thật đấy!", "Bay màu!"],
+          ["Đỉnh của chóp!", "Quá đỉnh!", "Cực phẩm!", "Xỉu ngang!"]
+        ];
+        var tp = TAP_PRAISE[Math.min(TAP_PRAISE.length, tapCombo) - 1] || TAP_PRAISE[0];
+        addKawaiiFloater(tapFx, midX, dockY - 12, tp[(Math.random() * tp.length) | 0], pal.bd);
         sfx(780 + Math.min(6, tapCombo) * 35, 0.14, "triangle"); vib(14);
         updHud();
       } else if (tray.length >= 7 && flying.length === 0 && !ended) {
@@ -9830,16 +10106,16 @@
     });
 
     var TAP_CARD_PAL = [
-      { bg:"#ffd6e4", bd:"#e86b94" }, // 0: cat - strawberry pink
-      { bg:"#fff3b0", bd:"#d99b1e" }, // 1: chick - butter yellow
-      { bg:"#d4f5df", bd:"#48a86b" }, // 2: frog - mint green
-      { bg:"#d6f0ff", bd:"#3d98d4" }, // 3: penguin - sky blue
-      { bg:"#ffe2c4", bd:"#e07830" }, // 4: fox - apricot orange
-      { bg:"#ece0ff", bd:"#8c66c9" }, // 5: panda - lavender lilac
-      { bg:"#f5e4d3", bd:"#a66d3b" }, // 6: bear - caramel cream
-      { bg:"#ffd6cc", bd:"#e06358" }, // 7: pig - coral peach
-      { bg:"#e2e8f0", bd:"#64748b" }, // 8: koala - cool slate
-      { bg:"#ffe89e", bd:"#c98512" }  // 9: lion - sunny gold
+      { bg:"#ffe9d2", bd:"#f59a3c" }, // 0: cat
+      { bg:"#fff6c9", bd:"#f2b705" }, // 1: chick
+      { bg:"#e1f7dc", bd:"#52b84a" }, // 2: frog
+      { bg:"#e4e6ff", bd:"#3a4fb5" }, // 3: penguin
+      { bg:"#ffe0d3", bd:"#ee5e24" }, // 4: fox
+      { bg:"#f1f1f6", bd:"#3a3340" }, // 5: panda
+      { bg:"#f3e1d0", bd:"#a8693a" }, // 6: bear
+      { bg:"#ffd9e4", bd:"#ff6f95" }, // 7: pig
+      { bg:"#efe0ff", bd:"#8a4fe0" }, // 8: octopus
+      { bg:"#dff3ff", bd:"#3aa0e8" }  // 9: whale
     ];
 
     function drawTileCard(t, x, y, w, h, covered, glowAlpha) {
@@ -9865,7 +10141,7 @@
         ctx.beginPath(); ctx.roundRect(x, y, w, h - 2, 8); ctx.stroke();
       }
       ctx.globalAlpha = covered ? 0.42 : 1;
-      drawEmojiOn(ctx, TAP_EMO[t.sp % TAP_EMO.length], x + w * 0.5, y + (h - 2) * 0.5, Math.min(w, h) * 0.68);
+      drawEmojiOn(ctx, TAP_EMO[t.sp % TAP_EMO.length], x + w * 0.5, y + (h - 2) * 0.5, Math.min(w, h) * 0.78);
       ctx.restore();
     }
 
