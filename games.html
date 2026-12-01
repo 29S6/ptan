@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
-<meta name="games-version" content="2026.12.01.1">
+<meta name="games-version" content="2026.12.01.4">
 <title>Love Story • Games</title><style>
 /* Love Story · Kho Game — theme hồng đồng bộ với index.html (nền hồng nhạt, thẻ trắng, nút hồng đặc, không kính mờ) */
   :root{
@@ -238,6 +238,10 @@
   .game-wrap.candy-full .hud{display:none}
   .game-wrap.candy-full .board{flex:1;padding:0;border:none;border-radius:0;background:transparent;box-shadow:none;height:100%}
 
+  /* iOS Safari bỏ qua user-scalable=no: chặn zoom chạm 2 lần bằng touch-action, chặn chụm 2 ngón bằng gesturestart (JS bên dưới) */
+  html,body,*{touch-action:manipulation;-webkit-touch-callout:none!important;-webkit-user-select:none!important;user-select:none!important}
+  input,textarea,[contenteditable="true"]{-webkit-user-select:text!important;user-select:text!important;-webkit-touch-callout:default!important}
+  button,.gcard,canvas{-webkit-tap-highlight-color:transparent}
   @keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
   @keyframes popIn{from{opacity:0;transform:scale(.86) translateY(14px)}to{opacity:1;transform:scale(1) translateY(0)}}
   @keyframes floatY{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
@@ -462,8 +466,8 @@
     #candy-root .booster-btn:not(.empty):hover .booster-ic{transform:translateY(-3px) scale(1.05); filter:brightness(1.04)}
     #candy-root .booster-icon{width:28px; height:28px; display:block; position:relative; z-index:1; filter:drop-shadow(0 2px 2px rgba(157,23,77,.18))}
     #candy-root .booster-name{
-      font-size:clamp(7.5px,2.4vw,9.5px); font-weight:800; white-space:nowrap; color:#9d174d; max-width:100%; overflow:hidden; text-overflow:ellipsis;
-      padding:2px clamp(3px,1.2vw,7px); border-radius:999px;
+      font-size:clamp(7px,2.2vw,9.5px); font-weight:800; white-space:nowrap; color:#9d174d; max-width:100%; overflow:visible;
+      padding:2px clamp(2px,.9vw,6px); border-radius:999px; letter-spacing:-.01em;
       background:rgba(255,255,255,.88);
       border:1.5px solid rgba(255,140,180,.75);
       box-shadow:0 2px 5px -2px rgba(216,79,111,.25);
@@ -7664,13 +7668,21 @@
             if (candy.bombTimer > 0) {
               const urgent = candy.bombTimer <= 3;
               const pulse = urgent ? (1 + 0.14 * Math.sin(this.time * 12)) : 1;
-              const br = ts * 0.21 * pulse;
-              const bx = ts * 0.26, by = -ts * 0.26;
+              const br = ts * 0.23 * pulse;
+              const bx = ts * 0.25, by = -ts * 0.25;
+              // Ngòi nổ + tia lửa => nhìn là biết đây là BOM
+              ctx.strokeStyle = '#7c4a1e'; ctx.lineWidth = Math.max(1.6, ts * 0.04); ctx.lineCap = 'round';
+              ctx.beginPath(); ctx.moveTo(bx + br * 0.3, by - br * 0.85); ctx.quadraticCurveTo(bx + br * 0.8, by - br * 1.5, bx + br * 1.25, by - br * 1.15); ctx.stroke();
+              const flick = 0.75 + 0.25 * Math.sin(this.time * 18);
+              ctx.fillStyle = urgent ? '#ffffff' : '#fde047';
+              ctx.beginPath(); ctx.arc(bx + br * 1.25, by - br * 1.15, br * 0.26 * flick, 0, Math.PI * 2); ctx.fill();
               ctx.fillStyle = urgent ? '#e11d48' : '#1f2937';
               ctx.beginPath(); ctx.arc(bx, by, br, 0, Math.PI * 2); ctx.fill();
               ctx.lineWidth = Math.max(1.5, ts * 0.03);
               ctx.strokeStyle = '#fde047';
               ctx.stroke();
+              ctx.fillStyle = 'rgba(255,255,255,0.28)';
+              ctx.beginPath(); ctx.arc(bx - br * 0.4, by - br * 0.4, br * 0.22, 0, Math.PI * 2); ctx.fill();
               ctx.fillStyle = '#ffffff';
               ctx.font = `900 ${Math.max(10, Math.round(ts * 0.24))}px 'Segoe UI',sans-serif`;
               ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -10291,6 +10303,14 @@
       if (window.handleAppBack()) e.preventDefault();
     }
   });
+  // Khóa zoom trên iOS Safari: chụm 2 ngón (gesture*) không được phóng to trang game
+  ["gesturestart", "gesturechange", "gestureend"].forEach(function (ev) {
+    document.addEventListener(ev, function (e) { e.preventDefault(); }, { passive: false });
+  });
+  // Chặn menu "Sao chép / Chọn" khi nhấn giữ và chặn bôi đen chữ (trừ ô nhập liệu)
+  function isTextField(t) { return !!(t && t.closest && t.closest('input,textarea,[contenteditable="true"]')); }
+  document.addEventListener("contextmenu", function (e) { if (!isTextField(e.target)) e.preventDefault(); });
+  document.addEventListener("selectstart", function (e) { if (!isTextField(e.target)) e.preventDefault(); });
   if (!window.AndroidBridge && window.history && window.history.pushState) {
     window.history.pushState({ gamesGuard: 1 }, "");
     window.addEventListener("popstate", function(){
