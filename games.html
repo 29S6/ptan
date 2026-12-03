@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
-<meta name="games-version" content="2026.12.03.5">
+<meta name="games-version" content="2026.12.03.6">
 <title>Love Story • Games</title><style>
 /* Love Story · Kho Game — theme hồng đồng bộ với index.html (nền hồng nhạt, thẻ trắng, nút hồng đặc, không kính mờ) */
   :root{
@@ -1736,6 +1736,8 @@
     var usedH = (hdr ? hdr.offsetHeight : 54) + (hudEl ? hudEl.offsetHeight : 58) + (window.innerWidth <= 640 ? 44 : 58);
     var vh = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
     var maxByH = Math.floor((vh - Math.max(window.innerWidth <= 640 ? 190 : 210, usedH + 56)) / r);
+    var mainEl = document.getElementById("app-main"), mainH = mainEl ? mainEl.clientHeight : 0;
+    if (mainH > 200) maxByH = Math.min(maxByH, Math.floor((mainH - 170) / r));
     var maxByW = window.innerWidth >= 640 ? 620 : 700;
     var padX = window.innerWidth <= 640 ? 14 : 22;
     var w = Math.max(240, Math.min(maxByW, maxByH, board.clientWidth - padX)) || 340;
