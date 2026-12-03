@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
-<meta name="games-version" content="2026.12.03.6">
+<meta name="games-version" content="2026.12.03.8">
 <title>Love Story • Games</title><style>
 /* Love Story · Kho Game — theme hồng đồng bộ với index.html (nền hồng nhạt, thẻ trắng, nút hồng đặc, không kính mờ) */
   :root{
@@ -680,6 +680,16 @@
   .res-title{color:var(--pxink);font-weight:900;text-transform:uppercase;letter-spacing:.03em}
   .res-desc{color:#7a5a6c}
   .lv-cell{font-family:inherit}
+  .htitle:empty{display:none}
+  /* Bo cuc thanh dieu khien co dinh: dong trang thai tren, hang nut duoi chia deu, khong tu xuong dong nen khung khong nhay */
+  .hud{flex-direction:column;align-items:stretch;flex-wrap:nowrap;gap:8px;min-height:92px;justify-content:center}
+  .hud-st{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;min-height:20px;line-height:20px;font-size:13.5px}
+  .hud-bt{flex-wrap:nowrap;width:100%;justify-content:center;gap:6px}
+  .hud-bt .btn-pill,.controls-bar .btn-pill{flex:1 1 0;min-width:0;max-width:170px;padding:0 6px;font-size:12.5px;gap:4px}
+  .hud-bt .btn-pill span,.controls-bar .btn-pill span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+  .hud-bt .btn-ico,.controls-bar .btn-ico{flex:0 0 auto}
+  .controls-bar{flex-wrap:nowrap;gap:6px}
+  @media (max-width:640px){ .hud{min-height:88px;padding:8px 10px} .hud-bt .btn-pill,.controls-bar .btn-pill{font-size:12px;padding:0 4px} }
   #candy-root{font-family:'Segoe UI','Roboto',-apple-system,BlinkMacSystemFont,Helvetica,Arial,sans-serif}
   @media (max-width:640px){ .menu-wrap{gap:12px} }
   </style>
@@ -691,7 +701,7 @@
   <header id="app-hdr">
     <div class="brand">
       <span class="pill"><svg viewBox="0 0 32 32" width="13" height="13" aria-hidden="true" style="vertical-align:-2px;margin-right:3px"><g transform="translate(16 16) scale(2.2)"><circle cx="0" cy="-3.5" r="2.6" fill="#fff" transform="rotate(0)"/><circle cx="0" cy="-3.5" r="2.6" fill="#fff" transform="rotate(72)"/><circle cx="0" cy="-3.5" r="2.6" fill="#fff" transform="rotate(144)"/><circle cx="0" cy="-3.5" r="2.6" fill="#fff" transform="rotate(216)"/><circle cx="0" cy="-3.5" r="2.6" fill="#fff" transform="rotate(288)"/><circle r="2" fill="#ffd0de"/></g></svg>Love Story</span>
-      <span class="htitle" id="hdr-title">Kho Game Love Story</span>
+      <span class="htitle" id="hdr-title"></span>
     </div>
     <div class="hbtns">
       <button class="btn-ico hidden" id="btn-pause" title="Tạm dừng" aria-label="Tạm dừng"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5" width="3.8" height="14" rx="1.6" fill="currentColor" stroke="none"/><rect x="13.7" y="5" width="3.8" height="14" rx="1.6" fill="currentColor" stroke="none"/></svg></button>
@@ -1043,7 +1053,7 @@
     btnMenu.classList.add("hidden"); btnPause.classList.add("hidden");
     document.body.classList.remove("in-game");
     main.scrollTop = 0;
-    hdrTitle.textContent = "Kho Game Love Story";
+    hdrTitle.textContent = "";
     board.innerHTML = ""; hudBt.innerHTML = "";
   }
   btnMenu.addEventListener("click", function(){
@@ -8509,7 +8519,9 @@
       return -1;
     }
     function commit(q) {
-      if (rects.some(function(x) { return overlap(x, q); })) { sfx(220, 0.05, "sawtooth"); vib(10); return; }
+      var hit = rects.filter(function(x) { return overlap(x, q); });
+      if (hit.some(function(x) { return rectInfo(x).ok; })) { sfx(220, 0.05, "sawtooth"); vib(10); return; }
+      if (hit.length) rects = rects.filter(function(x) { return hit.indexOf(x) < 0; });
       rects.push(q); sfx(480, 0.05, "triangle"); vib(6);
       if (checkWin()) {
         ended = true; flash = 1; sfx(860, 0.24, "triangle"); vib(25);
