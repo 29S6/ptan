@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
-<meta name="games-version" content="2026.12.03.10">
+<meta name="games-version" content="2026.12.03.11">
 <title>Love Story • Games</title><style>
 /* Love Story · Kho Game — theme hồng đồng bộ với index.html (nền hồng nhạt, thẻ trắng, nút hồng đặc, không kính mờ) */
   :root{
@@ -629,7 +629,7 @@
   }
   .btn-pill:hover,.btn-ico:hover{background:#fff3b0;border-color:var(--pxink)}
   .btn-pill:active,.btn-ico:active{transform:translateY(3px);box-shadow:0 1px 0 var(--pxink);filter:none}
-  .btn-pill.pri{background:#ff8fb3;color:#fff;border-color:var(--pxink);text-shadow:0 2px 0 var(--pxink);box-shadow:0 4px 0 var(--pxink)}
+  .btn-pill.pri{background:#ff8fb3;color:#fff;border-color:var(--pxink);color:var(--pxink);box-shadow:0 4px 0 var(--pxink)}
   .btn-pill.pri:hover{background:#ff7aa4;filter:none}
   .btn-pill.vio{background:#bfe3ff;color:var(--pxink);border-color:var(--pxink)}
   .btn-pill.vio:hover{background:#a9d6fb}
@@ -646,7 +646,7 @@
   #hub-menu-modal #btn-sound.is-muted,#hub-menu-modal #btn-music.is-muted{background:#e6dfe4;color:#8a6a7c;border:3px solid var(--pxink);box-shadow:0 4px 0 var(--pxink)}
   #hub-menu-modal #btn-exit-app{background:#ffd9d9;color:var(--pxink);border:3px solid var(--pxink);box-shadow:0 4px 0 var(--pxink)}
   header#app-hdr{background:#fff;border-bottom:4px solid var(--pxink);box-shadow:none}
-  .pill{border-radius:3px;background:#ff8fb3;border:2px solid var(--pxink);color:#fff;text-shadow:0 1px 0 var(--pxink)}
+  .pill{border-radius:3px;background:#ff8fb3;border:2px solid var(--pxink);color:var(--pxink)}
   .htitle{color:var(--pxink);font-weight:900;text-transform:uppercase;letter-spacing:.04em}
 
   .gcard{
@@ -1507,7 +1507,20 @@
   var PX_STAR = ["...#...", "...#...", "..###..", "#######", "..###..", ".#...#.", "#.....#"];
   var PX_HEART = [".##.##.", "#######", "#######", ".#####.", "..###..", "...#..."];
   /* Nen man choi: o ban co 8px sieu nhat + sao/tim pixel rai rac */
+  var _bgCache = {};
   function pxBg(ctx, W, H, c1, c2, deco) {
+    // Cache nen vao canvas phu: truoc day moi frame ve ~5000 o vuong -> gay lag toan bo game
+    var sc = (ctx.getTransform ? ctx.getTransform().a : 1) || 1, key = [W, H, c1, c2, deco, sc].join("|"), bc = _bgCache[key];
+    if (!bc) {
+      var keys = Object.keys(_bgCache); if (keys.length > 6) delete _bgCache[keys[0]];
+      bc = document.createElement("canvas"); bc.width = Math.ceil(W * sc); bc.height = Math.ceil(H * sc);
+      var bg = bc.getContext("2d"); bg.scale(sc, sc);
+      pxBgDraw(bg, W, H, c1, c2, deco);
+      _bgCache[key] = bc;
+    }
+    ctx.drawImage(bc, 0, 0, W, H);
+  }
+  function pxBgDraw(ctx, W, H, c1, c2, deco) {
     ctx.save();
     ctx.fillStyle = c1; pxPath(ctx, 0, 0, W, H, 4); ctx.fill();
     ctx.clip();
@@ -1567,19 +1580,17 @@
     "6": ["111","100","111","101","111"], "7": ["111","001","010","010","010"], "8": ["111","101","111","101","111"],
     "9": ["111","101","111","001","111"], "?": ["111","001","011","000","010"]
   };
-  function pxNumSize(str, u) { return { w: str.length * 4 * u - u, h: 5 * u }; }
+  function pxNumSize(str, u) { return { w: String(str).length * 3.6 * u, h: 5 * u }; }
   function pxNum(ctx, str, cx, cy, u, col, outline) {
-    str = String(str); var sz = pxNumSize(str, u), x0 = Math.round(cx - sz.w / 2), y0 = Math.round(cy - sz.h / 2);
-    function paint(c, dx, dy) {
-      ctx.fillStyle = c;
-      for (var i = 0; i < str.length; i++) {
-        var g = PX_DIG[str[i]]; if (!g) continue;
-        for (var r = 0; r < 5; r++) for (var cc = 0; cc < 3; cc++) if (g[r][cc] === "1") ctx.fillRect(x0 + i * 4 * u + cc * u + dx, y0 + r * u + dy, u, u);
-      }
-    }
-    var o = Math.max(1, Math.round(u / 2));
-    if (outline) for (var dy = -o; dy <= o; dy += o) for (var dx = -o; dx <= o; dx += o) if (dx || dy) paint(outline, dx, dy);
-    paint(col || PX.ink, 0, 0);
+    // Chữ số dùng font hệ thống đậm + viền: sắc nét hơn font pixel 3x5 cũ
+    str = String(str);
+    ctx.save();
+    ctx.font = "800 " + Math.round(u * 6.4) + "px 'Segoe UI',Roboto,Arial,sans-serif";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.lineJoin = "round";
+    var ty = Math.round(cy) + Math.round(u * 0.3);
+    if (outline) { ctx.lineWidth = Math.max(2, u * 1.4); ctx.strokeStyle = outline; ctx.strokeText(str, Math.round(cx), ty); }
+    ctx.fillStyle = col || PX.ink; ctx.fillText(str, Math.round(cx), ty);
+    ctx.restore();
   }
 
   /* Anh bia menu: ve pixel-art bang canvas, cung phong cach voi trong game */
@@ -1826,9 +1837,10 @@
     // Procedural Infinite Orthogonal 100%-cover Flow Puzzle Generator (Backbite Hamiltonian Decomposition)
     function genFlowLevel(lvNum) {
       // Do kho tang deu: ban 6 -> 9 theo tung chang ~24 man, so mau tang nua chang sau; man chia het cho 10 (thu thach) to hon 1 bac
-      var stage = Math.min(4, Math.floor((lvNum - 1) / 30)), within = ((lvNum - 1) - stage * 20) / 20;
-      var n = Math.min(10, 8 + stage + (lvNum % 10 === 0 && lvNum > 5 ? 1 : 0));
-      var wantColors = Math.min(8, n - 1 + (within > 0.5 ? 1 : 0) + (lvNum > 20 ? 1 : 0));
+      // Màn 1-20: 5x5, 21-40: 6x6, ... 81-100: 9x9; trong mỗi chặng số màu tăng dần
+      var stage = Math.min(4, Math.floor((lvNum - 1) / 20)), within = ((lvNum - 1) % 20) / 20;
+      var n = Math.min(10, 5 + stage + (lvNum % 10 === 0 && lvNum > 10 ? 1 : 0));
+      var wantColors = Math.min(8, n - 1 + (within > 0.5 ? 1 : 0));
       var maxLen = Math.max(9, Math.ceil(n * n / wantColors) + 2);
       var seed = (lvNum * 2654435761) >>> 0;
       function rand() { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }
@@ -2127,9 +2139,9 @@
 
     /* Do kho tang dan deu: so mau 3 -> 10, 4 -> 5 tang, so buoc tron tang theo man; man chia het cho 10 la thu thach (lop duoi bi che) */
     function params(lv) {
-      var n = lv <= 5 ? [7, 7, 8, 8, 9][lv - 1] : 9 + Math.floor((lv - 6) / 30);
+      var n = 3 + Math.floor((lv - 1) / 14); // màn 1: 3 màu ... màn 100: 10 màu
       n = Math.min(10, n + (isBoss(lv) && lv > 10 ? 1 : 0));
-      var cap = lv > 40 ? 6 : (lv > 3 ? 5 : 4), mix = (lv - 1) / 99;
+      var cap = lv > 60 ? 6 : (lv > 30 ? 5 : 4), mix = (lv - 1) / 99;
       return { n: n, cap: cap, steps: Math.round(n * cap * (12 + mix * 14)) };
     }
     /* Sinh man bang cach tron nguoc tu trang thai da xep: chac chan giai duoc */
@@ -8105,7 +8117,7 @@
   /* ==================== 7. ONET VƯỜN HOA 3D (HOA PHÁT SÁNG • VÔ HẠN MÀN) ==================== */
   function startOnet() {
     hdrTitle.textContent = "Nối Thú Cưng";
-    var cv = makeCanvas(1.02), ctx = cv.ctx, W = cv.w, H = cv.h, DPR = cv.c.width / W;
+    var cv = makeCanvas(1.32), ctx = cv.ctx, W = cv.w, H = cv.h, DPR = cv.c.width / W;
     // 12 con vật: mỗi con 1 màu chủ đạo + 1 màu ô riêng (cat cam, bunny trắng-hồng, bear nâu, panda đen-trắng, frog lá, chick vàng, fox đỏ, pig hồng, penguin navy, koala xám-xanh, octopus tím, whale xanh dương)
     var ICONS = [
       { bg:"#ffe9d2", bd:"#f59a3c" }, { bg:"#fff4fa", bd:"#e2a4cc" },
@@ -8118,11 +8130,12 @@
     // 20 màn, khó dần: bàn to hơn, nhiều loại thú hơn, có hiệu ứng trượt/trọng lực; thời gian mỗi cặp ngày càng ít, KHÔNG cộng giờ khi nối.
     var ONET_LV = [];
     for (var ol = 1; ol <= 20; ol++) {
-      var od = (ol - 1) / 19, osz = ol <= 1 ? [8, 10] : [10, 10];
+      // Bàn dọc (cột ≤ 8) để ô to, dễ nhìn trên điện thoại; ít loại thú hơn, nhiều thời gian hơn
+      var od = (ol - 1) / 19, osz = ol <= 3 ? [8, 6] : (ol <= 8 ? [10, 7] : [10, 8]);
       ONET_LV.push({
-        r: osz[0], c: osz[1], k: Math.min(16, 13 + Math.floor(ol * 0.2)),
-        secs: Math.round(osz[0] * osz[1] / 2 * (2.2 - od * 1.1)),
-        mode: ol <= 1 ? 0 : (ol >= 8 ? 6 : ((ol - 2) % 6) + 1)
+        r: osz[0], c: osz[1], k: Math.min(12, 6 + Math.floor(ol * 0.45)),
+        secs: Math.round(osz[0] * osz[1] / 2 * (6 - od * 2)),
+        mode: ol <= 1 ? 0 : ((ol - 2) % 5) + 1
       });
     }
     var ONET_MAX = ONET_LV.length;
@@ -8159,7 +8172,7 @@
       return d;
     }
     function cellBox() {
-      var pad = 6, topBar = 28, cw = (W - pad*2) / (cols + 0.2), ch = (H - pad*2 - topBar) / (rows + 0.2);
+      var pad = 3, topBar = 28, cw = (W - pad*2) / (cols + 0.2), ch = (H - pad*2 - topBar) / (rows + 0.2);
       var sz = Math.min(cw, ch), ox = (W - cols*sz)/2, oy = topBar + (H - topBar - rows*sz)/2;
       return { sz: sz, ox: ox, oy: oy };
     }
@@ -8311,6 +8324,7 @@
         onetComboT = 3.2;
         var pts = 20 + level * 5 + (onetCombo > 1 ? onetCombo * 5 : 0);
         score += pts;
+        timeLeft = Math.min(timeMax, timeLeft + 2); // thưởng 2 giây mỗi cặp nối đúng
         sfx(680 + Math.min(6, onetCombo) * 35, 0.1, "triangle"); vib(10);
         pathFx.push({ pts: path, col: ic.bd, life: 1 });
         [p1, p2].forEach(function(ctr){ spawnKawaiiBurst(kFx, ctr.x, ctr.y, ic.bd, 9); });
@@ -8470,7 +8484,7 @@
 
     /* Chia ban thanh cac hinh chu nhat bang cach cat doi de quy: moi manh >= 2 o nen KHONG bao gio co so 1 */
     function genPuzzle(lv) {
-      N = Math.min(10, 8 + Math.floor((lv - 1) / 30));
+      N = Math.min(10, 4 + Math.floor((lv - 1) / 17)); // màn 1: 4x4 ... màn 100: 9x9
       var boss = isBoss(lv), leafMax = Math.max(4, Math.min(Math.floor(N * N / 3), 9 + Math.floor(lv / 3) + (boss ? 5 : 0)));
       sol = [];
       function split(r1, c1, r2, c2) {
@@ -8485,7 +8499,7 @@
       split(0, 0, N - 1, N - 1);
       clue = Array.from({ length: N }, function() { return new Array(N).fill(0); });
       hide = Array.from({ length: N }, function() { return new Array(N).fill(false); });
-      var hiddenShare = boss ? 0.85 : (lv >= 50 ? 0.6 : (lv >= 3 ? 0.4 : 0));
+      var hiddenShare = boss ? 0.85 : (lv >= 80 ? 0.6 : (lv >= 50 ? 0.4 : (lv >= 20 ? 0.2 : 0)));
       sol.forEach(function(s) {
         var area = (s.r2 - s.r1 + 1) * (s.c2 - s.c1 + 1), rr = s.r1 + rnd(s.r2 - s.r1 + 1), cc = s.c1 + rnd(s.c2 - s.c1 + 1);
         clue[rr][cc] = area; hide[rr][cc] = Math.random() < hiddenShare;
@@ -8681,15 +8695,15 @@
       hintsLeft = 3; shufflesLeft = 3; undosLeft = 3; ended = false;
       var areaH = dockY - 26;
       // Do kho tang dan theo man (1..100): ban to hon, nhieu tang hon, nhieu loai the hon, nhieu the hon
-      var d = 0.65 + 0.35 * (lv - 1) / (TAP_MAX_LV - 1);
-      var C = 7 + (d > 0.85 ? 1 : 0), R = C; // ban vuong
+      var d = (lv - 1) / (TAP_MAX_LV - 1); // 0 (màn 1) -> 1 (màn 100): tăng đều
+      var C = 6 + (d > 0.4 ? 1 : 0) + (d > 0.8 ? 1 : 0), R = C; // ban vuong
       tw = Math.min(62, Math.floor((W - 24) / (C + 0.6)), Math.floor((areaH - 20) / ((R + 0.6) * 1.1)));
       th = Math.round(tw * 1.1);
-      var maxLayers = 3 + Math.round(d * 4);
-      var numSpecies = Math.min(10, 7 + Math.floor(d * 3.99));
+      var maxLayers = 2 + Math.round(d * 5);
+      var numSpecies = Math.min(10, 4 + Math.floor(d * 6.99));
       curSpecies = numSpecies;
       var openMax = d < 0.25 ? 2 : 3;
-      var cap = 70 + Math.floor(d * 100);
+      var cap = 30 + Math.floor(d * 130);
       var boss = lv % 10 === 0;
       var shapeIdx = boss ? 0 : (lv * 7 + 3) % TAP_SHAPES;
       var ox0 = (W - C * tw) / 2, oy0 = 14 + (areaH - R * th) / 2;
@@ -8776,19 +8790,30 @@
         spOf[order[k]] = g.sp;
       }
       for (i = 0; i < n; i++) {
-        tiles.push({ id: i + 1, x: pos[i].x, y: pos[i].y, z: pos[i].z, sp: spOf[i], onBoard: true, scale: 1, spawnT: -pos[i].z * 0.08 - (i % 7) * 0.025, shake: 0, trayPop: 0, rx: null });
+        tiles.push({ id: i + 1, x: pos[i].x, y: pos[i].y, z: pos[i].z, sp: spOf[i], onBoard: true, scale: 1, spawnT: -pos[i].z * 0.08 - (i % 7) * 0.025, shake: 0, trayPop: 0, rx: null, cov: false });
       }
+      tapSpCache = {};
+      recomputeCover();
       updHud();
     }
 
+    // Cache trạng thái bị che + thứ tự vẽ: chỉ tính lại khi có thẻ biến mất/quay lại (trước đây tính O(n²) MỖI FRAME)
+    var drawOrder = [];
+    function recomputeCover() {
+      drawOrder = tiles.filter(function(t){ return t.onBoard; }).sort(function(a, b){ return a.z - b.z || a.id - b.id; });
+      for (var i = 0; i < drawOrder.length; i++) {
+        var tile = drawOrder[i], cov = false;
+        for (var j = i + 1; j < drawOrder.length; j++) {
+          var o = drawOrder[j];
+          if (o.z <= tile.z) continue;
+          if (Math.abs(o.x - tile.x) < tw * 0.85 && Math.abs(o.y - tile.y) < th * 0.85) { cov = true; break; }
+        }
+        tile.cov = cov;
+      }
+    }
     function isCovered(tile) {
       if (!tile.onBoard) return true;
-      for (var i = 0; i < tiles.length; i++) {
-        var o = tiles[i];
-        if (!o.onBoard || o.z <= tile.z) continue;
-        if (Math.abs(o.x - tile.x) < tw * 0.85 && Math.abs(o.y - tile.y) < th * 0.85) return true;
-      }
-      return false;
+      return !!tile.cov;
     }
 
     function slotTarget(idx) {
@@ -8877,6 +8902,7 @@
       if (ended || isGamePaused || tray.length + flying.length >= 7) return;
       if (isCovered(tile)) { tile.shake = 1; sfx(210, 0.05); return; }
       tile.onBoard = false;
+      recomputeCover();
       history.push(tile);
       sfx(520, 0.06); vib(6);
       var dstIdx = tray.length + flying.length;
@@ -8894,7 +8920,7 @@
       if (ended || undosLeft <= 0 || !history.length || flying.length) { sfx(180, 0.06, "sawtooth"); return; }
       var last = history.pop();
       var idx = tray.indexOf(last);
-      if (idx >= 0) { tray.splice(idx, 1); last.onBoard = true; undosLeft--; sfx(380, 0.06); updHud(); }
+      if (idx >= 0) { tray.splice(idx, 1); last.onBoard = true; recomputeCover(); undosLeft--; sfx(380, 0.06); updHud(); }
     });
     var btnHint = mkBtn("💡 " + hintsLeft, "btn-pill vio", function(){
       if (ended || hintsLeft <= 0) { sfx(180, 0.06, "sawtooth"); return; }
@@ -8995,18 +9021,28 @@
       { bg:"#dff3ff", bd:"#3aa0e8" }  // 9: whale
     ];
 
+    // Vẽ thẻ 1 lần vào canvas phụ rồi dán lại (trước đây mỗi thẻ vẽ lại pxBox + icon mỗi frame -> lag)
+    var tapSpCache = {};
+    function tapSprite(sp, covered, w, h) {
+      var key = sp + "_" + (covered ? 1 : 0) + "_" + w + "_" + h, c = tapSpCache[key];
+      if (c) return c;
+      var pal = TAP_CARD_PAL[sp % TAP_CARD_PAL.length];
+      c = document.createElement("canvas"); c.width = Math.ceil((w + 4) * DPR); c.height = Math.ceil((h + 4) * DPR);
+      var g = c.getContext("2d"); g.setTransform(DPR, 0, 0, DPR, 0, 0);
+      pxBox(g, 2, 2, w, h - 3, covered ? "#e3d9df" : pal.bg, { k: w > 34 ? 3 : 2, lift: 3 });
+      g.globalAlpha = covered ? 0.42 : 1;
+      drawEmojiOn(g, TAP_EMO[sp % TAP_EMO.length], 2 + w * 0.5, 2 + (h - 3) * 0.5, Math.min(w, h) * 0.76);
+      tapSpCache[key] = c;
+      return c;
+    }
     function drawTileCard(t, x, y, w, h, covered, glowAlpha) {
-      var pal = TAP_CARD_PAL[t.sp % TAP_CARD_PAL.length];
-      ctx.save();
-      // The keo bo tron: day dam cung tong, mat pastel, vien trang day; the bi che thi nhat mau
-      pxBox(ctx, x, y, w, h - 3, covered ? "#e3d9df" : pal.bg, { k: w > 34 ? 3 : 2, lift: 3 });
+      var big = Math.abs(w - tw) <= Math.abs(w - dtw);
+      var bw = big ? Math.round(tw) : Math.round(dtw), bh = big ? Math.round(th) : Math.round(dth);
+      ctx.drawImage(tapSprite(t.sp, covered, bw, bh), x - 2 * (w / bw), y - 2 * (h / bh), (bw + 4) * (w / bw), (bh + 4) * (h / bh));
       if (glowAlpha) {
         ctx.strokeStyle = "rgba(255,107,157," + glowAlpha + ")"; ctx.lineWidth = 3;
         ctx.strokeRect(Math.round(x) - 1.5, Math.round(y) - 1.5, Math.round(w) + 3, Math.round(h) - 1);
       }
-      ctx.globalAlpha = covered ? 0.42 : 1;
-      drawEmojiOn(ctx, TAP_EMO[t.sp % TAP_EMO.length], x + w * 0.5, y + (h - 3) * 0.5, Math.min(w, h) * 0.76);
-      ctx.restore();
     }
 
     function loop(now) {
@@ -9029,7 +9065,6 @@
       ctx.clearRect(0, 0, W, H);
       pxBg(ctx, W, H, "#f4fff8", "#ffe3ef");
 
-      var drawOrder = tiles.filter(function(t){ return t.onBoard; }).sort(function(a, b){ return a.z - b.z || a.id - b.id; });
       for (var i = 0; i < drawOrder.length; i++) {
         var t = drawOrder[i];
         if (t.spawnT < 1) t.spawnT = Math.min(1, t.spawnT + dt * 3.6);
