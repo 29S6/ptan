@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
-<meta name="games-version" content="2026.12.03.4">
+<meta name="games-version" content="2026.12.03.5">
 <title>Love Story • Games</title><style>
 /* Love Story · Kho Game — theme hồng đồng bộ với index.html (nền hồng nhạt, thẻ trắng, nút hồng đặc, không kính mờ) */
   :root{
@@ -1734,7 +1734,8 @@
     var r = heightRatio || 1;
     var hudEl = document.querySelector(".hud");
     var usedH = (hdr ? hdr.offsetHeight : 54) + (hudEl ? hudEl.offsetHeight : 58) + (window.innerWidth <= 640 ? 44 : 58);
-    var maxByH = Math.floor((window.innerHeight - Math.max(window.innerWidth <= 640 ? 170 : 190, usedH)) / r);
+    var vh = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
+    var maxByH = Math.floor((vh - Math.max(window.innerWidth <= 640 ? 190 : 210, usedH + 56)) / r);
     var maxByW = window.innerWidth >= 640 ? 620 : 700;
     var padX = window.innerWidth <= 640 ? 14 : 22;
     var w = Math.max(240, Math.min(maxByW, maxByH, board.clientWidth - padX)) || 340;
@@ -8624,7 +8625,7 @@
 /* ==================== 11. TAP MATCH HOA 3D (iOS 3-TILE TRIPLE MATCH) ==================== */
   function startTapMatch() {
     hdrTitle.textContent = "Chạm Ghép Ba Thẻ";
-    var cv = makeCanvas(phoneRatio(1.2, 1.45)), ctx = cv.ctx, W = cv.w, H = cv.h, DPR = cv.c.width / W;
+    var cv = makeCanvas(phoneRatio(1.1, 1.3)), ctx = cv.ctx, W = cv.w, H = cv.h, DPR = cv.c.width / W;
     var level = 1;
     var TAP_MAX_LV = 100;
     level = lvLoad("off_tapmatch_level", TAP_MAX_LV);
@@ -9120,6 +9121,16 @@
   // Khóa zoom mọi nền tảng: chụm 2 ngón, chạm đúp, Ctrl+lăn chuột, Ctrl +/-
   document.addEventListener("touchstart", function (e) { if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive: false });
   document.addEventListener("touchmove", function (e) { if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive: false });
+  var _lastTap = 0;
+  document.addEventListener("touchend", function (e) {
+    var n = Date.now();
+    if (n - _lastTap < 350 && !isTextField(e.target)) {
+      e.preventDefault();
+      var bt = e.target.closest && e.target.closest("button");
+      if (bt) bt.click();
+    }
+    _lastTap = n;
+  }, { passive: false });
   document.addEventListener("wheel", function (e) { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
   document.addEventListener("keydown", function (e) {
     if ((e.ctrlKey || e.metaKey) && (e.key === "+" || e.key === "-" || e.key === "=" || e.key === "0")) e.preventDefault();
