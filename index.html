@@ -409,7 +409,7 @@ html.dark .u252-pl::after{background:linear-gradient(100deg,transparent,rgba(255
 /* ===== REDESIGNED SETTINGS MODAL (#044 + #021 + #039 + #013 + #050) ===== */
 .lux-settings-box{
   max-width:436px!important;width:calc(100vw - 24px)!important;max-height:88dvh!important;
-  padding:0!important;border-radius:28px!important;overflow:hidden!important;display:flex!important;flex-direction:column!important;
+  padding:0!important;border-radius:12px!important;overflow:hidden!important;display:flex!important;flex-direction:column!important;
   background:var(--ux-page)!important;box-shadow:0 0 0 1px var(--ux-line),0 30px 70px -24px var(--ux-shadow-strong)!important;
 }
 .lux-set-head{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;background:var(--ux-glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--ux-line);flex:none}
@@ -890,7 +890,7 @@ html.dark .u379-recap-card .duo-flame-wrap{background:rgba(255,122,26,.16)!impor
 
 /* ===== Lucian #061 · Post Detail Modal UX/UI & Lightbox Zoom ===== */
 #post-overlay{backdrop-filter:blur(16px) saturate(175%)!important;-webkit-backdrop-filter:blur(16px) saturate(175%)!important;transition:opacity .28s var(--ux-ease)!important}
-#post-overlay .pd-modal{border-radius:28px!important;background:var(--ux-surface)!important;box-shadow:0 0 0 1px var(--ux-line),0 32px 72px -24px var(--ux-shadow-strong)!important;overflow:hidden;position:relative;transition:transform .38s var(--ux-spring),opacity .26s var(--ux-ease)}
+#post-overlay .pd-modal{border-radius:12px!important;background:var(--ux-surface)!important;box-shadow:0 0 0 1px var(--ux-line),0 32px 72px -24px var(--ux-shadow-strong)!important;overflow:hidden;position:relative;transition:transform .38s var(--ux-spring),opacity .26s var(--ux-ease)}
 @media (max-width:767px){#post-overlay .pd-modal{border-radius:26px 26px 0 0!important}}
 #post-overlay .pd-header{background:var(--ux-glass)!important;backdrop-filter:blur(16px)!important;-webkit-backdrop-filter:blur(16px)!important;border-bottom:1px solid var(--ux-line)!important}
 #post-overlay .pd-back,#post-overlay .pd-menu-btn,#post-overlay .pd-img-btn{border-radius:50%!important;transition:transform .28s var(--ux-spring),background-color .2s!important}
@@ -927,7 +927,7 @@ html.dark .u379-recap-card .duo-flame-wrap{background:rgba(255,122,26,.16)!impor
 /* ===== Lucian #100 · Anniversary & D-Day Modal Redesign ===== */
 #modal-ann .fba-modal-box{
   max-width:480px!important;width:calc(100vw - 24px)!important;max-height:88dvh!important;
-  border-radius:28px!important;background:var(--ux-page)!important;
+  border-radius:12px!important;background:var(--ux-page)!important;
   box-shadow:0 0 0 1px var(--ux-line),0 32px 72px -22px var(--ux-shadow-strong)!important;
 }
 #modal-ann .fba-head{
@@ -1034,7 +1034,7 @@ html.dark #modal-ann .fba-hero{background:radial-gradient(circle at 82% 15%,rgba
 .story-avatar:not(.seen){box-shadow:0 0 0 2.5px rgba(255,59,111,.28)}
 #story-viewer-overlay{background:radial-gradient(circle at 50% 35%,rgba(52,12,28,.9),rgba(8,5,8,.98))!important;backdrop-filter:blur(18px)!important;-webkit-backdrop-filter:blur(18px)!important;perspective:1200px;-webkit-perspective:1200px}
 #story-viewer-overlay.open #sv-frame{animation:luxModalIn .36s var(--ux-spring) both}
-#sv-frame{border-radius:28px!important;box-shadow:0 32px 84px rgba(0,0,0,.72),0 0 0 1px rgba(255,255,255,.14)!important;transition:transform .34s var(--ux-spring),opacity .26s;transform-style:preserve-3d;will-change:transform,opacity;backface-visibility:hidden}
+#sv-frame{border-radius:12px!important;box-shadow:0 32px 84px rgba(0,0,0,.72),0 0 0 1px rgba(255,255,255,.14)!important;transition:transform .34s var(--ux-spring),opacity .26s;transform-style:preserve-3d;will-change:transform,opacity;backface-visibility:hidden}
 #sv-stage{touch-action:none;overflow:hidden}
 #sv-bg-blur{transition:background-image .45s ease,opacity .4s ease}
 #sv-main-img{transform-origin:center center;transition:opacity .2s ease;will-change:transform,opacity}
@@ -1122,7 +1122,7 @@ html.dark #modal-ann .fba-hero{background:radial-gradient(circle at 82% 15%,rgba
 html.dark #create-page{background:radial-gradient(70% 60% at 50% 25%,rgba(255,59,111,.22),rgba(6,3,8,.82))!important}
 #create-page .fb-create-card{
   max-width:600px!important;height:auto!important;max-height:90dvh!important;min-height:min(540px,86dvh)!important;
-  border-radius:28px!important;background:color-mix(in srgb,var(--ux-surface) 94%,transparent)!important;
+  border-radius:12px!important;background:color-mix(in srgb,var(--ux-surface) 94%,transparent)!important;
   border:1px solid var(--ux-line)!important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 32px 72px -20px rgba(0,0,0,.42)!important;
   transform:translateY(24px) scale(.94)!important;opacity:.4;
@@ -4557,6 +4557,20 @@ button:not(:disabled):active,.nav-item:active,.story-item:active,[onclick]:activ
       return _ocp2.apply(this, arguments);
     };
   }
+  /* Chat điện thoại: lùi ra từ danh sách -> trượt ra phải 210ms rồi mới đóng thật */
+  var _odb = window.onDmBackClick;
+  if (typeof _odb === "function") {
+    window.onDmBackClick = function(){
+      var cs = $("chat-shell"), self = this, args = arguments;
+      if (window.innerWidth < 1024 && cs && cs.classList.contains("mobile-in-chat") && !cs.classList.contains("dm-leaving")
+          && !(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) {
+        cs.classList.add("dm-leaving");
+        setTimeout(function(){ cs.classList.remove("dm-leaving"); _odb.apply(self, args); }, 210);
+        return;
+      }
+      return _odb.apply(this, args);
+    };
+  }
 })();
 </script>
 <style id="ux-motion-20261202">
@@ -4655,6 +4669,20 @@ button:not(:disabled):active,.nav-item:active,.story-item:active,[onclick]:activ
   #post-overlay.open{transition:opacity .22s var(--mo-out),visibility 0s!important}
 }
 /* Đăng bài: nền mờ đi cùng lúc với thẻ khi đóng */
-#create-page.open.closing{opacity:0!important;transition:opacity .16s var(--mo-in)!important}</style>
+#create-page.open.closing{opacity:0!important;transition:opacity .16s var(--mo-in)!important}/* Trang trượt toàn màn hình (điện thoại): không bo góc, không phóng thêm, chỉ trượt */
+@media (max-width:767px){
+  #post-overlay .pd-modal{border-radius:0!important;box-shadow:none!important}
+  #post-overlay.open .pd-modal{animation:none!important;transform:none!important}
+}
+/* Tin nhắn điện thoại: mở cuộc trò chuyện trượt vào từ phải, quay lại trượt ra phải */
+@keyframes dmChatIn{from{transform:translateX(100%)}to{transform:none}}
+@keyframes dmChatOut{from{transform:none}to{transform:translateX(100%)}}
+@media (max-width:1023px){
+  #chat-shell.mobile-in-chat .chat-main{animation:dmChatIn .28s var(--mo-out) both}
+  #chat-shell.mobile-in-chat.dm-leaving .chat-main{animation:dmChatOut .21s var(--mo-in) both}
+  #chat-shell:not(.mobile-in-chat) .dm-inbox-sidebar{animation:luxPageIn .2s var(--mo-out) both}
+}
+@media (prefers-reduced-motion:reduce){#chat-shell .chat-main,#chat-shell .dm-inbox-sidebar{animation:none!important}}
+</style>
 </body>
 </html>
