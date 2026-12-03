@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
-<meta name="games-version" content="2026.12.03.9">
+<meta name="games-version" content="2026.12.03.10">
 <title>Love Story • Games</title><style>
 /* Love Story · Kho Game — theme hồng đồng bộ với index.html (nền hồng nhạt, thẻ trắng, nút hồng đặc, không kính mờ) */
   :root{
@@ -1826,9 +1826,9 @@
     // Procedural Infinite Orthogonal 100%-cover Flow Puzzle Generator (Backbite Hamiltonian Decomposition)
     function genFlowLevel(lvNum) {
       // Do kho tang deu: ban 6 -> 9 theo tung chang ~24 man, so mau tang nua chang sau; man chia het cho 10 (thu thach) to hon 1 bac
-      var stage = Math.min(4, Math.floor((lvNum - 1) / 20)), within = ((lvNum - 1) - stage * 20) / 20;
-      var n = Math.min(10, 7 + stage + (lvNum % 10 === 0 && lvNum > 5 ? 1 : 0));
-      var wantColors = Math.min(9, n + (within > 0.5 ? 1 : 0));
+      var stage = Math.min(4, Math.floor((lvNum - 1) / 30)), within = ((lvNum - 1) - stage * 20) / 20;
+      var n = Math.min(10, 8 + stage + (lvNum % 10 === 0 && lvNum > 5 ? 1 : 0));
+      var wantColors = Math.min(8, n - 1 + (within > 0.5 ? 1 : 0) + (lvNum > 20 ? 1 : 0));
       var maxLen = Math.max(9, Math.ceil(n * n / wantColors) + 2);
       var seed = (lvNum * 2654435761) >>> 0;
       function rand() { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }
@@ -2127,10 +2127,10 @@
 
     /* Do kho tang dan deu: so mau 3 -> 10, 4 -> 5 tang, so buoc tron tang theo man; man chia het cho 10 la thu thach (lop duoi bi che) */
     function params(lv) {
-      var n = lv <= 5 ? [5, 5, 6, 6, 7][lv - 1] : 8 + Math.floor((lv - 6) / 16);
+      var n = lv <= 5 ? [7, 7, 8, 8, 9][lv - 1] : 9 + Math.floor((lv - 6) / 30);
       n = Math.min(10, n + (isBoss(lv) && lv > 10 ? 1 : 0));
-      var cap = lv > 10 ? 5 : 4, mix = (lv - 1) / 99;
-      return { n: n, cap: cap, steps: Math.round(n * cap * (7 + mix * 9)) };
+      var cap = lv > 40 ? 6 : (lv > 3 ? 5 : 4), mix = (lv - 1) / 99;
+      return { n: n, cap: cap, steps: Math.round(n * cap * (12 + mix * 14)) };
     }
     /* Sinh man bang cach tron nguoc tu trang thai da xep: chac chan giai duoc */
     function gen(n, cap, steps) {
@@ -2408,13 +2408,13 @@
     function init() {
       hideResultModal();
       var pr = params(level), boss0 = isBoss(level);
-      CAP = pr.cap; boss = boss0;
+      CAP = pr.cap; boss = boss0 || (level >= 25 && level % 3 === 0) || level >= 60;
       var st = gen(pr.n, CAP, pr.steps), pick = shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8, 9].slice(0, pr.n));
       tubes = st.map(function(a) { return a.map(function(c) { return pick[c]; }); });
       sel = -1; history = []; extraLeft = 2; if (addBtn) setBtnLabel(addBtn, "➕ Thêm ống 2"); ended = false; pendingCheck = false; pour = null;
       particles = []; doneFx = {}; shake = {}; lift = [];
       computeLayout();
-      hudSt.textContent = "Màn " + level + (boss ? " • Thử thách" : "");
+      hudSt.textContent = "Màn " + level + (boss0 ? " • Thử thách" : (boss ? " • Che màu" : ""));
       sfx(500, 0.06);
     }
     function loop(now) {
@@ -8118,11 +8118,11 @@
     // 20 màn, khó dần: bàn to hơn, nhiều loại thú hơn, có hiệu ứng trượt/trọng lực; thời gian mỗi cặp ngày càng ít, KHÔNG cộng giờ khi nối.
     var ONET_LV = [];
     for (var ol = 1; ol <= 20; ol++) {
-      var od = (ol - 1) / 19, osz = ol <= 2 ? [8, 8] : (ol <= 6 ? [8, 10] : [10, 10]);
+      var od = (ol - 1) / 19, osz = ol <= 1 ? [8, 10] : [10, 10];
       ONET_LV.push({
-        r: osz[0], c: osz[1], k: Math.min(14, 12 + Math.floor(ol * 0.15)),
-        secs: Math.round(osz[0] * osz[1] / 2 * (3.0 - od * 1.4)),
-        mode: ol <= 1 ? 0 : (ol >= 12 ? 6 : ((ol - 2) % 6) + 1)
+        r: osz[0], c: osz[1], k: Math.min(16, 13 + Math.floor(ol * 0.2)),
+        secs: Math.round(osz[0] * osz[1] / 2 * (2.2 - od * 1.1)),
+        mode: ol <= 1 ? 0 : (ol >= 8 ? 6 : ((ol - 2) % 6) + 1)
       });
     }
     var ONET_MAX = ONET_LV.length;
@@ -8470,8 +8470,8 @@
 
     /* Chia ban thanh cac hinh chu nhat bang cach cat doi de quy: moi manh >= 2 o nen KHONG bao gio co so 1 */
     function genPuzzle(lv) {
-      N = Math.min(10, 7 + Math.floor((lv - 1) / 25));
-      var boss = isBoss(lv), leafMax = Math.max(4, Math.min(Math.floor(N * N / 3), 7 + Math.floor(lv / 4) + (boss ? 4 : 0)));
+      N = Math.min(10, 8 + Math.floor((lv - 1) / 30));
+      var boss = isBoss(lv), leafMax = Math.max(4, Math.min(Math.floor(N * N / 3), 9 + Math.floor(lv / 3) + (boss ? 5 : 0)));
       sol = [];
       function split(r1, c1, r2, c2) {
         var h = r2 - r1 + 1, w = c2 - c1 + 1, area = h * w, opts = [], k;
@@ -8485,7 +8485,7 @@
       split(0, 0, N - 1, N - 1);
       clue = Array.from({ length: N }, function() { return new Array(N).fill(0); });
       hide = Array.from({ length: N }, function() { return new Array(N).fill(false); });
-      var hiddenShare = boss ? 0.65 : (lv >= 6 ? 0.25 : 0);
+      var hiddenShare = boss ? 0.85 : (lv >= 50 ? 0.6 : (lv >= 3 ? 0.4 : 0));
       sol.forEach(function(s) {
         var area = (s.r2 - s.r1 + 1) * (s.c2 - s.c1 + 1), rr = s.r1 + rnd(s.r2 - s.r1 + 1), cc = s.c1 + rnd(s.c2 - s.c1 + 1);
         clue[rr][cc] = area; hide[rr][cc] = Math.random() < hiddenShare;
@@ -8681,15 +8681,15 @@
       hintsLeft = 3; shufflesLeft = 3; undosLeft = 3; ended = false;
       var areaH = dockY - 26;
       // Do kho tang dan theo man (1..100): ban to hon, nhieu tang hon, nhieu loai the hon, nhieu the hon
-      var d = 0.4 + 0.6 * (lv - 1) / (TAP_MAX_LV - 1);
-      var C = 5 + (d > 0.3 ? 1 : 0) + (d > 0.65 ? 1 : 0), R = C; // ban vuong
+      var d = 0.65 + 0.35 * (lv - 1) / (TAP_MAX_LV - 1);
+      var C = 7 + (d > 0.85 ? 1 : 0), R = C; // ban vuong
       tw = Math.min(62, Math.floor((W - 24) / (C + 0.6)), Math.floor((areaH - 20) / ((R + 0.6) * 1.1)));
       th = Math.round(tw * 1.1);
-      var maxLayers = 2 + Math.round(d * 3.4);
-      var numSpecies = Math.min(10, 4 + Math.floor(d * 6.99));
+      var maxLayers = 3 + Math.round(d * 4);
+      var numSpecies = Math.min(10, 7 + Math.floor(d * 3.99));
       curSpecies = numSpecies;
       var openMax = d < 0.25 ? 2 : 3;
-      var cap = 30 + Math.floor(d * 72);
+      var cap = 70 + Math.floor(d * 100);
       var boss = lv % 10 === 0;
       var shapeIdx = boss ? 0 : (lv * 7 + 3) % TAP_SHAPES;
       var ox0 = (W - C * tw) / 2, oy0 = 14 + (areaH - R * th) / 2;
