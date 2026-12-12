@@ -1406,8 +1406,10 @@ input,textarea,[contenteditable="true"]{-webkit-user-select:text!important;user-
         <img data-logo="1" alt="Love Story" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">
       </div>
     </div>
+    <i class="fas fa-heart lock-heart" aria-hidden="true"></i>
     <div class="lock-logo">Love Story</div>
     <p class="lock-sub">Nhập 4 số kỷ niệm để mở khóa</p>
+    <div class="lock-sheet">
     <div class="pin-dots" id="pin-dots">
       <div class="pin-dot" id="dot-0"></div>
       <div class="pin-dot" id="dot-1"></div>
@@ -1429,6 +1431,7 @@ input,textarea,[contenteditable="true"]{-webkit-user-select:text!important;user-
       <button class="pin-key delete" data-digit="del" onclick="handlePinDelete()"><i class="fas fa-delete-left"></i></button>
     </div>
     <div class="lock-error" id="lock-error"></div>
+    </div>
   </div>
 </div>
 
@@ -4774,6 +4777,110 @@ img.img-wait{opacity:0!important}
   };
 })();
 </script>
+<!-- ===== Icon Solar Linear (2026-12-12), chỉ thay icon, giao diện giữ nguyên.
+     Icon tải 1 lần từ api.iconify.design rồi lưu trong máy; chưa tải được thì dùng tạm icon Phosphor ở trên.
+     Xoá khối này để về icon Phosphor ===== -->
+<script id="solar-icons">
+(function(){
+  var KEY="ls_solar_v2";
+  /* class fa-* -> tên icon Solar (bỏ đuôi -linear / -bold) */
+  var MAP={"angle-left":"alt-arrow-left","arrow-down":"arrow-down","arrow-left":"arrow-left","arrows-rotate":"refresh","arrows-up-down-left-right":"maximize","backspace":"backspace","bars":"hamburger-menu","bell":"bell","bell-slash":"bell-off","bookmark":"bookmark","cake-candles":"gift","calendar":"calendar","calendar-alt":"calendar","calendar-day":"calendar-date","calendar-days":"calendar","camera":"camera","caret-down":"alt-arrow-down","chart-bar":"chart-2","check-circle":"check-circle","check-double":"check-read","chevron-down":"alt-arrow-down","chevron-left":"alt-arrow-left","chevron-right":"alt-arrow-right","circle-half-stroke":"monitor","clock":"clock-circle","clock-rotate-left":"history","clone":"copy","cloud-arrow-down":"cloud-download","cog":"settings","comment":"chat-round","comments":"chat-round-line","compress":"quit-full-screen","compress-alt":"quit-full-screen","copy":"copy","crop-alt":"crop","delete-left":"backspace","download":"download-minimalistic","ellipsis":"menu-dots","ellipsis-h":"menu-dots","ellipsis-v":"menu-dots","ellipsis-vertical":"menu-dots","exclamation":"danger","exclamation-triangle":"danger-triangle","expand":"full-screen","expand-alt":"maximize","eye":"eye","facebook-messenger":"chat-round-dots","face-smile":"smile-circle","file-lines":"document-text","gamepad":"gamepad","gear":"settings","gem":"crown","gift":"gift","graduation-cap":"square-academic-cap","handshake":"hand-shake","heart":"heart","home":"home-smile","house":"home-smile","image":"gallery","images":"gallery-wide","info-circle":"info-circle","lock":"lock-keyhole","magnifying-glass":"magnifer","microchip":"cpu","microphone":"microphone","microphone-slash":"muted","moon":"moon","newspaper":"notebook","paper-plane":"plain","pause":"pause","pen":"pen","pencil":"pen","pen-nib":"pen-new-square","play":"play","plus-circle":"add-circle","redo-alt":"restart","reply":"reply","right-from-bracket":"logout-2","ring":"crown","rotate":"refresh","save":"diskette","search":"magnifer","search-minus":"magnifer-zoom-out","search-plus":"magnifer-zoom-in","share":"share","sliders":"tuning-2","smile":"smile-circle","square-plus":"add-square","sun":"sun","sync":"refresh","thumbs-up":"like","times-circle":"close-circle","trash":"trash-bin-minimalistic","trash-alt":"trash-bin-minimalistic","trophy":"cup-star","user":"user-rounded","user-circle":"user-circle","user-friends":"users-group-rounded","wifi":"wi-fi-router"};
+  /* mấy dấu đơn giản Solar không có: tự vẽ cùng kiểu nét */
+  function line(d){return '<path fill="none" stroke="#000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="'+d+'"/>'}
+  var OWN={"plus":line("M12 5v14M5 12h14"),"minus":line("M5 12h14"),"check":line("M5 12.5l4.5 4.5L19 7.5"),"times":line("M6 6l12 12M18 6L6 18"),"xmark":line("M6 6l12 12M18 6L6 18"),"spinner":line("M12 3a9 9 0 1 0 9 9"),"triangle":line("M12 5l8 14H4z")};
+  /* icon cần thêm bản tô đặc */
+  var SOLID=["heart","bookmark","check-circle","house","home","calendar-days","facebook-messenger","user"];
+  function uri(body){return 'url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">'+body.replace(/currentColor/g,"#000")+'</svg>')+'")'}
+  function apply(css){var s=document.createElement("style");s.id="solar-map";s.textContent=css;document.head.appendChild(s);document.documentElement.classList.add("solar")}
+  try{var c=localStorage.getItem(KEY);if(c){apply(c);return}}catch(e){}
+  var names={};Object.keys(MAP).forEach(function(k){names[MAP[k]+"-linear"]=1});SOLID.forEach(function(k){names[MAP[k]+"-bold"]=1});
+  function get(host){return fetch(host+"/solar.json?icons="+Object.keys(names).join(",")).then(function(r){if(!r.ok)throw r.status;return r.json()})}
+  get("https://api.iconify.design").catch(function(){return get("https://api.simplesvg.com")}).then(function(j){
+    function body(n){var x=j.icons[n]||(j.aliases&&j.aliases[n]&&j.icons[j.aliases[n].parent]);return x&&x.body}
+    var css="",miss=[];
+    Object.keys(MAP).forEach(function(k){var b=body(MAP[k]+"-linear");if(b)css+="html.solar .fa-"+k+"{--ic:"+uri(b)+"}";else miss.push(MAP[k])});
+    SOLID.forEach(function(k){var b=body(MAP[k]+"-bold");if(b)css+="html.solar .fa-"+k+"{--icf:"+uri(b)+"}"});
+    Object.keys(OWN).forEach(function(k){css+="html.solar .fa-"+k+"{--ic:"+uri(OWN[k])+"}"});
+    /* máy bay ở nút Gửi/Đăng là SVG vẽ riêng, cho dùng chung hình Solar */
+    var plane=body(MAP["paper-plane"]+"-linear");if(plane)css+="html.solar .u005-pl,html.solar .u005-pl-ghost{--ic:"+uri(plane)+"}";
+    window.__solarMiss=miss;
+    if(miss.length){console.warn("[solar] thiếu icon:",miss.join(","));miss.length>8&&(css="")}
+    if(!css)return;apply(css);try{localStorage.setItem(KEY,css)}catch(e){}
+  }).catch(function(e){console.warn("[solar] không tải được icon, dùng tạm Phosphor",e)});
+})();
+</script>
+<style id="solar-ui">
+/* icon vẽ bằng mask để tự ăn theo màu chữ */
+html.solar body :is(.fa,.fas,.far,.fab,.fa-solid,.fa-regular,.fa-brands)::before{content:""!important;display:inline-block!important;width:1.22em;height:1.22em;font-size:1em!important;vertical-align:-.23em;background-color:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+html.solar body :is(.fas,.fa-solid):is(.fa-heart,.fa-bookmark,.fa-check-circle):not(#bottom-nav *)::before,
+html.solar body #bottom-nav .u041-bub i::before,
+html.solar body #bottom-nav .nav-item.active i::before{-webkit-mask-image:var(--icf);mask-image:var(--icf)}
+html.solar body :is(.fa-ellipsis-v,.fa-ellipsis-vertical)::before{transform:rotate(90deg)}
+html.solar body svg:is(.u005-pl,.u005-pl-ghost){width:19px;height:19px;background-color:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+html.solar body svg:is(.u005-pl,.u005-pl-ghost) path{display:none}
+html.solar body>svg.u005-pl-ghost{color:var(--md-primary)}
+</style>
+<!-- ===== Popup thông báo kiểu "viên màu nhạt" (mẫu số 4, 2026-12-12) ===== -->
+<style id="popup-4">
+html body :is(.u070-t,#u080-sync-pill){background:color-mix(in srgb,var(--c) 10%,#fff)!important;border:1px solid color-mix(in srgb,var(--c) 30%,#fff)!important;border-radius:999px!important;box-shadow:0 8px 20px -12px rgba(90,20,45,.35)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;color:#1f171a!important}
+html.dark body :is(.u070-t,#u080-sync-pill){background:color-mix(in srgb,var(--c) 18%,#1c181a)!important;border-color:color-mix(in srgb,var(--c) 40%,#1c181a)!important;color:#f7eef1!important}
+html body :is(.u070-tx b,.u080-t b){color:inherit!important}
+html body .u070-t .u070-ic{width:36px;height:36px;border-radius:50%;background:var(--c)!important;color:#fff!important}
+html body .u070-t .u070-bar{display:none}
+html body #u080-sync-pill{--c:#d3164a;padding:8px 18px 8px 8px!important;gap:10px!important;min-height:0!important}
+html body #u080-sync-pill.is-done{--c:#14a06f}
+html body #u080-sync-pill :is(.u080-o,.u080-p,.u080-wave){display:none!important}
+html body #u080-sync-pill .u080-sys{width:36px;height:36px}
+html body #u080-sync-pill .u080-core{width:36px!important;height:36px!important;margin:-18px 0 0 -18px!important;background:var(--c)!important;box-shadow:none!important;animation:none!important}
+html body #u080-sync-pill:not(.is-done) .u080-core svg{display:none}
+html body #u080-sync-pill:not(.is-done) .u080-core::after{content:"";width:16px;height:16px;border-radius:50%;border:2.5px solid #fff;border-right-color:transparent;animation:u070-spin .7s linear infinite}
+html body #u080-sync-pill .u080-sub{color:inherit!important;opacity:.7}
+@media (max-width:1023px){body:has(#u080-sync-pill.is-open) .u070-stack{bottom:calc(146px + var(--safe-bottom))!important}}
+/* dock: bong bóng nhô vừa phải, có chữ ở mục đang chọn, thanh trắng đổ bóng */
+html body #bottom-nav .u041-ic{top:16px}
+html body #bottom-nav .nav-item.active .u041-ic{transform:translateY(-22px)}
+html body #bottom-nav .nav-item .nav-badge{top:9px!important}
+html body #bottom-nav .nav-item.active .u041-ic i{color:#fff!important;-webkit-text-fill-color:#fff!important}
+html body #bottom-nav .u041-bub{bottom:calc(6px + var(--safe-bottom) + 27px)}
+html body #bottom-nav .u041-bar{-webkit-mask:radial-gradient(circle 29px at var(--x) 6px,transparent 96%,#000 100%);mask:radial-gradient(circle 29px at var(--x) 6px,transparent 96%,#000 100%)}
+html body #bottom-nav .u041-shadow{box-shadow:0 0 0 1px rgba(90,20,45,.04),0 6px 24px rgba(90,20,45,.24)!important}
+html.dark body #bottom-nav .u041-shadow{box-shadow:0 6px 24px rgba(0,0,0,.6)!important}
+/* màn khoá kiểu "thẻ kéo lên" (mẫu K7) */
+html body #lock-screen{display:flex;flex-direction:column;align-items:center;justify-content:stretch;padding:0!important;background:linear-gradient(160deg,#ffb3c6,#ffd9e2)!important}
+html.dark body #lock-screen{background:linear-gradient(160deg,#3b1b33,#1a1017)!important}
+html body #lock-screen :is(.lock-glow-aura,.lock-avatar-ring){display:none!important}
+html body #lock-screen .lock-inner{flex:1;display:flex!important;flex-direction:column;align-items:center;width:100%!important;max-width:420px!important;height:100%;min-height:0;margin:0!important;padding:var(--safe-top,0px) 0 0!important;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;transform:none!important;overflow-y:auto}
+html body #lock-screen .lock-heart{margin-top:auto;font-size:52px;color:var(--md-primary)}
+html body #lock-screen .lock-logo{margin-top:6px}
+html body #lock-screen .lock-sub{margin:4px 0 auto!important;padding-bottom:16px}
+html body #lock-screen .lock-sheet{align-self:stretch;flex:none;display:flex;flex-direction:column;align-items:center;background:#fff;border-radius:30px 30px 0 0;padding:22px 16px calc(10px + var(--safe-bottom));box-shadow:0 -8px 28px -16px rgba(90,20,45,.3)}
+html.dark body #lock-screen .lock-sheet{background:#1c181a}
+html body #lock-screen .pin-dots{margin:0 auto 14px!important;gap:16px!important}
+html body #lock-screen .pin-dot{width:14px!important;height:14px!important;min-width:0!important;border-radius:50%!important;border:2px solid var(--md-primary)!important;background:transparent!important;box-shadow:none!important}
+html body #lock-screen .pin-dot.active{background:var(--md-primary)!important}
+html body #lock-screen .pin-dots.is-ok .pin-dot{background:#14a06f!important;border-color:#14a06f!important}
+html body #lock-screen .pin-dot::before,html body #lock-screen .pin-dot::after{content:none!important}
+html body #lock-screen .pin-keyboard{gap:6px 22px!important}
+html body #lock-screen .pin-key{background:transparent!important}
+html body #lock-screen .pin-key:is(:active,.pressed){background:rgba(211,22,74,.14)!important;color:var(--md-primary)!important}
+html body #lock-screen .pin-key:is(:active,.pressed) .pin-key-sub{color:var(--md-primary)!important}
+html body #lock-screen .lock-error{margin-top:6px}
+@media (min-width:700px){html body #lock-screen{justify-content:center;padding:24px!important}html body #lock-screen .lock-inner{flex:none;height:auto;max-height:100%;padding-top:24px!important}html body #lock-screen .lock-sheet{border-radius:30px;margin-top:8px}}
+/* trang cá nhân: avatar ở giữa (mẫu P3) */
+html body #page-profile .lsp-user-row{flex-direction:column!important;align-items:center!important;height:auto!important;gap:8px}
+html body #page-profile .lsp-avatar-wrap{margin-left:auto!important;margin-right:auto!important;margin-top:-30px!important}
+html body #page-profile .lsp-actions{justify-content:center!important;width:100%}
+html body #page-profile .lsp-user-meta{text-align:center;align-items:center!important}
+html body #page-profile .lsp-user-meta>*{justify-content:center!important}
+/* tin nhắn: mỗi người một thẻ (mẫu M3) */
+html body #page-direct #dm-inbox-list{background:#fdf1f4!important;padding:8px 10px!important}
+html body #page-direct .dm-inbox-item{background:#fff!important;border-radius:20px!important;margin:0 0 9px!important;border:1px solid #f0e0e5!important;box-shadow:0 8px 18px -14px rgba(130,20,60,.4)}
+html body #page-direct .dm-inbox-item.active{border-color:#f7a8c0!important}
+html body #page-direct .dm-inbox-item::before,html body #page-direct .dm-inbox-item::after{display:none!important}
+html.dark body #page-direct #dm-inbox-list{background:transparent!important}
+html.dark body #page-direct .dm-inbox-item{background:#1c181a!important;border-color:rgba(255,255,255,.1)!important;box-shadow:none}
+html body .dcp-toast{background:#fdecf1!important;border:1px solid #f7cbd8!important;border-radius:999px!important;color:#1f171a!important;box-shadow:none!important}
+</style>
 <!-- ===== Bảng Cài đặt kiểu danh sách phẳng (2026-12-11): bỏ accordion, nhóm Giao diện / Ứng dụng, Đăng xuất nhỏ góc phải ===== -->
 <style id="set2-css">
 #modal-settings .set2-app-only[hidden]{display:none!important}
