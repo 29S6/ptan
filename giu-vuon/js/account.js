@@ -61,7 +61,8 @@
     if (!navigator.onLine) return set('offline');
     if (busy) { again = true; return; }
     busy = true; set('wait');
-    connect().then(function (doc) {
+    /* bọc trong then: nếu connect() ném lỗi ngay (vd. không có crypto.subtle trên http) thì thành "chưa đồng bộ", không làm sập game */
+    Promise.resolve().then(connect).then(function (doc) {
       /* đọc thẳng máy chủ: bản trong bộ nhớ đệm có thể cũ */
       return doc.get({ source: 'server' }).then(function (snap) {
         merge(snap.exists && snap.data().data && snap.data().data.giuvuon);

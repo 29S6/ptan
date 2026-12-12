@@ -1,7 +1,7 @@
 /* Dữ liệu màn chơi: Antigravity soạn, đã giảm số quái sau khi chơi thử. */
 window.LEVELS = [
   { name: "Sáng Vườn Cải", theme: "day", startDew: 150,
-    intro: "Trồng đèn đom đóm trước để tích sương, rồi đặt bắp ở các hàng có chuột.",
+    intro: "Trồng hướng dương trước để tích nắng, rồi đặt bắp ở các hàng có chuột.",
     units: ["lamp","corn"],
     waves: [
       {"at":22,"big":false,"pests":[["mouse",1]]},
@@ -51,7 +51,7 @@ window.LEVELS = [
       {"at":184,"big":true,"pests":[["mouse",3],["potmouse",2],["hopper",2],["crow",2]]}
     ] },
   { name: "Đêm Lập Lòe", theme: "night", startDew: 200,
-    intro: "Ban đêm ít sương rơi, hãy trồng nhiều đèn đom đóm và dùng chuối boomerang xuyên vỏ ốc sên.",
+    intro: "Ban đêm ít nắng rơi, hãy trồng nhiều hướng dương và dùng chuối boomerang xuyên vỏ ốc sên.",
     units: ["lamp","corn","bamboo","durian","lotus","banana"],
     waves: [
       {"at":20,"big":false,"pests":[["mouse",2]]},
@@ -82,7 +82,7 @@ window.LEVELS = [
       {"at":218,"big":true,"pests":[["mouse",3],["potmouse",2],["snail",2],["beetle",2],["crow",2]]}
     ] },
   { name: "Mưa Rào Đồng Ruộng", theme: "rain", startDew: 225,
-    intro: "Trời mưa không có sương rơi, hãy giữ vững hàng đèn và phối hợp đủ bảy loại cây.",
+    intro: "Trời mưa không có nắng rơi, hãy giữ vững hàng hướng dương và phối hợp đủ bảy loại cây.",
     units: ["lamp","corn","bamboo","durian","lotus","banana","coconut"],
     waves: [
       {"at":20,"big":false,"pests":[["mouse",2]]},
@@ -99,7 +99,7 @@ window.LEVELS = [
       {"at":226,"big":true,"pests":[["mouse",4],["potmouse",2],["snail",2],["hopper",2],["beetle",2],["crow",2]]}
     ] },
   { name: "Bão Đêm Vua Chuột", theme: "rain", startDew: 250,
-    intro: "Vua Chuột sẽ xuất hiện ở đợt cuối, hãy tích sương và để dành dừa nổ cho trận quyết chiến.",
+    intro: "Vua Chuột sẽ xuất hiện ở đợt cuối, hãy tích nắng và để dành dừa nổ cho trận quyết chiến.",
     units: ["lamp","corn","bamboo","durian","lotus","banana","coconut"],
     waves: [
       {"at":20,"big":false,"pests":[["mouse",2],["potmouse",1]]},

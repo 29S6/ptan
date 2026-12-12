@@ -2,16 +2,19 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Giữ Vườn: Đêm Chuột Nổi Dậy</title>
 <link rel="icon" type="image/svg+xml" href="logo.svg">
 <style>
-* { box-sizing: border-box; margin: 0; padding: 0; }
-html, body { height: 100%; background: #140b05; overflow: hidden; }
-body { display: flex; align-items: center; justify-content: center; font-family: Consolas, "Segoe UI", monospace; user-select: none; }
-#stage { position: relative; }
-#cv { width: 100%; height: 100%; display: block; image-rendering: pixelated; touch-action: none; }
-#ui { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .8em; padding: 1em; color: #fff6dc; font-weight: bold; text-align: center; }
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { width: 100%; height: 100%; height: 100dvh; background: #140b05; overflow: hidden; overscroll-behavior: none; touch-action: none; }
+body { display: flex; align-items: center; justify-content: center; font-family: "Segoe UI", Tahoma, Arial, sans-serif; user-select: none; -webkit-user-select: none; }
+#stage { position: relative; flex: none; transform-origin: center center; }
+#cv { width: 100%; height: 100%; display: block; touch-action: none; }
+#ui { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .8em; padding: 1em; color: #fff6dc; font-weight: bold; text-align: center; touch-action: manipulation; }
 #ui.off { display: none; }
 #ui.panel { inset: 3%; background: repeating-linear-gradient(90deg, rgba(255, 255, 255, .025) 0 2px, transparent 2px 9px, rgba(0, 0, 0, .08) 9px 12px, transparent 12px 20px), linear-gradient(180deg, #3a1a0a 0%, #2a1205 55%, #1a0a00 100%); border: .45em solid #6b3b1e; outline: .25em solid #1a0a00; border-radius: 10px; box-shadow: inset 0 0 0 .2em #2a1205, inset 0 .25em .4em rgba(255, 210, 140, .18), 0 .9em 2.2em rgba(0, 0, 0, .75); animation: in .25s ease-out; gap: .5em; padding: .6em; overflow-y: auto; justify-content: safe center; }
 #ui.clear { justify-content: flex-end; align-items: flex-start; padding: 6% 7%; }
@@ -59,10 +62,13 @@ button.red { background: linear-gradient(180deg, #e0574a 0%, #a62a1e 100%); box-
 .lv.dusk { background: linear-gradient(180deg, #f29644 0%, #c85a1c 100%); }
 .lv.night { background: linear-gradient(180deg, #32447a 0%, #182246 100%); }
 .lv.rain { background: linear-gradient(180deg, #6f8492 0%, #42525e 100%); }
+.lv.swamp { background: linear-gradient(180deg, #5a9a62 0%, #2e5a3c 100%); }
+.lv.pool { background: linear-gradient(180deg, #5ec8f0 0%, #2a78b8 100%); }
+.lv.snow { background: linear-gradient(180deg, #a8c8e0 0%, #5a7a98 100%); }
 .card { font-size: 1em; width: 8.2em; height: 7.2em; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: .2em; padding: .4em; color: #2b1204; text-shadow: none; border: 3px solid #3a1a0a; border-radius: 12px 12px 4px 4px; background: linear-gradient(180deg, #f7eed2 0%, #e5d2a4 65%, #cfb47c 100%); box-shadow: inset 0 2px 0 #fffdf4, 0 3px 0 #1a0a00; opacity: .7; }
 .card.on { background: linear-gradient(180deg, #fff9e2 0%, #f3e0ad 65%, #dfc284 100%); opacity: 1; box-shadow: 0 0 0 3px #7cc838, 0 0 12px rgba(124, 200, 56, .65), inset 0 2px 0 #ffffff; }
 .card i { font-style: normal; color: #1c6a9a; }
-canvas[data-art] { image-rendering: pixelated; height: 4.4em; }
+canvas[data-art] { height: 4.4em; }
 .card canvas[data-art] { height: 3.4em; }
 .foes div { display: flex; flex-direction: column; align-items: center; font-size: .95em; }
 .foes canvas[data-art] { height: 3.4em; }
@@ -84,6 +90,136 @@ button.tab.on { color: #ffffff; text-shadow: 0 2px 0 #1e3b08; background: linear
 .stars span { font-size: 6em; color: #3a1a0a; display: inline-block; text-shadow: 0 2px 0 #1a0a00; }
 .stars span.on { color: #ffe24a; text-shadow: 0 .06em #b84a20, 0 0 12px rgba(255, 226, 74, .7); animation: star .5s ease-out backwards; }
 @keyframes star { from { transform: scale(3) rotate(-90deg); opacity: 0; } }
+
+/* Phiên bản Mobile & PC */
+.scroll, #ui.panel { -webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y; }
+body.is-mobile button:hover:not(:disabled) { transform: none; filter: none; }
+body.is-mobile button:active:not(:disabled) { transform: scale(.96); filter: brightness(1.06); }
+body.is-mobile #ui.clear { padding: 5% 6%; }
+body.is-mobile .col { gap: .8em; min-width: 18em; }
+body.is-mobile .col button { font-size: 1.6em; padding: .45em 1.1em .58em; }
+body.is-mobile .lv { height: 6.5em; }
+body.is-mobile .card { width: 8.6em; height: 7.5em; }
+body.is-mobile .line button { min-width: 8em; padding: .4em .8em .5em; }
+/* màn hình đầu game */
+#ui.title { background: none; }
+.biglogo { position: absolute; top: 3%; left: 50%; width: 56%; transform: translateX(-50%); filter: drop-shadow(0 .6em .5em rgba(60, 20, 0, .45)); animation: sway 2.6s ease-in-out infinite alternate; }
+@keyframes sway { from { transform: translateX(-50%) translateY(0); } to { transform: translateX(-50%) translateY(.7em); } }
+#ui.title .col { gap: .35em; min-width: 19em; }
+#ui.title .col button, body.is-mobile #ui.title .col button { background: url(assets/menu-button.png) center / 100% 100% no-repeat; border: 0; border-radius: 0; box-shadow: none; color: #4a1e06; text-shadow: 0 1px 0 #ffe6bc; padding: .65em 1em .75em; filter: drop-shadow(0 .25em .2em rgba(30, 10, 0, .55)); }
+/* Bảng gỗ và thẻ giấy */
+#ui.panel {
+  inset: 3% 4%; gap: .8em; padding: .8em 1.25em;
+  font-family: "Segoe UI", Tahoma, Arial, sans-serif; color: #51290e;
+  background: linear-gradient(#fff2bd,#f7d28e);
+  border: .48em solid #ab5624; outline: .22em solid #44200e; border-radius: 1.4em;
+  box-shadow: inset 0 0 0 .16em #733711, inset 0 .45em #fff8d1, 0 .4em #522709, 0 .8em 2em #210e0699;
+  overflow: visible; touch-action: manipulation;
+}
+#ui.dim::before { content: none }
+#ui.panel h3 { font-size: 2.15em; line-height: 1.25; color: #71340f; text-shadow: 0 .07em #fff9db }
+#ui.panel h3.win, .panel h4, .panel .entry small { color: #386123 }
+#ui.panel h3.lose { color: #ac351e }
+.panel h4 { margin: 0; font-size: 1.28em; text-shadow: none }
+.panel h3 small { background: #734019; color: #fff5cf; border-radius: 2em; padding: .25em .75em; vertical-align: middle; text-shadow: none }
+.ico { width: 1.18em; height: 1.18em; vertical-align: -.19em; stroke: currentColor; fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; pointer-events: none }
+.ico.star { fill: currentColor; stroke-width: 1.3 }
+h3 .star, .earned .star { color: #ffca23; stroke: #884009 }
+#ui.panel button {
+  font-size: 1.25em; height: 2.55em; padding: 0 1.2em; border: .14em solid #55280e; border-radius: .65em;
+  background: linear-gradient(#ffda82,#ed9841); color: #55280e; text-shadow: 0 1px #ffe6a3;
+  box-shadow: inset 0 .14em #ffffff66, inset 0 -.16em #6b300d33, 0 .16em #753a16;
+}
+#ui.panel button:hover:not(:disabled) { transform: translateY(-.07em) }
+#ui.panel button:is(.go,.on,[data-act=resume]), #ui.panel .line button:not(.off,.red) {
+  background: linear-gradient(#99d944,#509620); color: white; text-shadow: 0 .1em #345415
+}
+#ui.panel button.red { background: #db5436; color: white; text-shadow: none }
+#ui.panel button:disabled, #ui.panel button.off { filter: none; background: linear-gradient(#ede0be,#d8bd8d); color: #715638; text-shadow: none }
+.panel .row { align-items: center }
+.panel .row:last-child { margin-top: .25em }
+#ui.panel .row:last-child > button { min-width: 9em }
+.panel .tabs, .panel .grid { width: 100%; display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: .65em .8em }
+#ui.panel .tab { font-size: 1.16em; height: 2.4em; padding: 0; position: relative }
+.tab .lock { position: absolute; left: .72em; top: 50%; transform: translateY(-50%); width: 1em }
+#ui.panel .lv {
+  display: grid; grid-template-rows: 2.1em 2.55em 1.6em; align-content: center; justify-content: stretch;
+  font-size: 1em; height: 7.3em; padding: 0 .4em; border-width: .18em; border-radius: .9em;
+  background: linear-gradient(#b9ec62,#75b73a); color: #264813; text-shadow: 0 1px #fff9;
+}
+#ui.panel .lv:disabled { background: linear-gradient(#fff9de,#f6dfae); color: #71502f; border-color: #945824 }
+.lv b { font-size: 1.75em; line-height: 1 }
+.lv span { font-size: 1.14em; line-height: 1.1 }
+.lv em { position: static; display: flex; justify-content: center; gap: .22em; font-size: 1.1em; color: #c3a370 }
+.lv small, .lv strong { position: absolute; top: .55em; font-size: 1.18em }
+.lv small { left: .6em }
+.lv strong { right: .6em; color: #ac5517 }
+.lv .crown { fill: #ffd247 }
+.panel :is(.entry,.tip,.mode,.line,.reward,ul) { background: #fff7d9; border: .12em solid #cf9149; border-radius: .75em; color: #55280e }
+.panel ul { padding: 1em 1em 1em 2.3em; font-size: 1.26em; line-height: 1.55 }
+.panel .book { width: 100%; grid-auto-rows: 7.1em }
+.panel .entry { font-size: 1.06em; gap: .55em }
+.panel .entry small { display: inline; margin-left: .6em }
+.panel .entry p { font-size: .96em; line-height: 1.22 }
+.panel .stars span { font-size: 4em }
+.panel .reward { font-size: 1em; max-width: 95% }
+.panel .reward p { font-size: 1.1em }
+#ui.panel:has(.foes) { gap: .32em }
+#ui.panel:has(.foes) h3 { font-size: 1.65em }
+.panel:has(.foes) p { font-size: 1.06em; line-height: 1.2; padding: .14em .55em }
+.panel .mode .ico { margin-right: .4em }
+.panel .plants, .panel .foes { gap: .44em; width: 100% }
+#ui.panel .card { width: 15.7%; height: 5.65em; font-size: 1em; padding: .1em; background: #fff8db; opacity: 1; gap: 0; justify-content: center; line-height: 1.12 }
+#ui.panel .card.on { background: #d9f591; color: #2f4f13; text-shadow: none; border-color: #477613; box-shadow: inset 0 0 0 .16em #86bf37,0 .15em #416016 }
+.card canvas[data-art], .foes canvas[data-art] { width: 3em; height: 2.4em; object-fit: contain }
+.card i { font-size: .9em }
+.foes div { width: 11.7%; line-height: 1.1 }
+.pager { display: inline-flex; align-items: center; gap: .65em; margin-left: .8em; vertical-align: middle }
+#ui.panel .pager button { font-size: 1.4em; width: 2.4em; height: 1.65em; padding: 0; line-height: 1 }
+
+/* màn chọn cây: ô đã chọn ở trên, kho cây ở dưới */
+.deck2 { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; gap: .5em; min-height: 0; }
+#ui .deck2 h3 { font-size: 1.9em; margin: 0; }
+#ui .deck2 p { font-size: 1em; margin: 0; }
+.deck2 .slots { display: flex; gap: .4em; padding: .4em; background: #7a4520; border: .2em solid #4a2410; border-radius: .7em; }
+#ui .deck2 .slot { width: 5.4em; height: 5.8em; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; padding: .2em; margin: 0; border-radius: .5em; font-size: 1em; }
+.deck2 div.slot { background: rgba(0, 0, 0, .28); border: .15em dashed #e8b878; color: #f4d6a8; }
+#ui .deck2 .shelf { flex: 1; min-height: 0; width: 100%; overflow-y: auto; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); grid-auto-rows: 6.6em; gap: .45em; align-content: start; justify-content: center; padding: .2em; touch-action: pan-y; }
+#ui .deck2 .pick { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; padding: .2em; margin: 0; min-width: 0; font-size: 1em; border-radius: .6em; }
+#ui .deck2 .pick span { font-size: .72em; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+#ui .deck2 .pick i, #ui .deck2 .slot i { font-style: normal; font-size: .72em; }
+#ui .deck2 .pick.on { filter: grayscale(.8) brightness(.8); }
+#ui .deck2 canvas[data-art] { width: 3.4em; height: 3.2em; object-fit: contain; }
+.deck2 .bottom { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: .8em; margin-top: auto; }
+.deck2 .foeline { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; gap: .3em; overflow-x: auto; }
+.deck2 .foeline b { font-size: .9em; white-space: nowrap; }
+#ui .deck2 .enemy canvas[data-art] { width: 2.6em; height: 2.4em; }
+#ui .deck2 .shelf { grid-auto-rows: 7em; }
+#ui .deck2 .shelf button.pick { height: 7em !important; min-height: 7em !important; max-height: none !important; width: auto !important; font-size: 1em !important; line-height: 1.2; overflow: hidden; }
+#ui .deck2 .shelf button.pick span { display: block !important; visibility: visible; flex: none; }
+#ui .deck2 .shelf button.pick i { flex: none; line-height: 1.1; }
+#ui .deck2 .shelf button.pick canvas[data-art] { flex: none; }
+/* màn chọn màn: thanh chương và 8 tấm cảnh */
+.map2 { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; gap: .6em; min-height: 0; }
+.map2 .head { width: 100%; display: grid; grid-template-columns: 8em 1fr 8em; align-items: center; }
+#ui .map2 h3 { font-size: 2em; margin: 0; }
+.map2 .total { justify-self: end; background: #6a3a18; color: #ffe86a; border-radius: 2em; padding: .25em .8em; font-size: 1.1em; white-space: nowrap; }
+.map2 .chaps { width: 100%; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: .3em; padding: .35em; background: #7a4520; border: .2em solid #4a2410; border-radius: .7em; }
+#ui .map2 button.chap { height: 2.6em !important; min-height: 2.6em !important; min-width: 0; margin: 0; padding: 0 .2em; font-size: .85em !important; display: flex; align-items: center; justify-content: center; gap: .25em; white-space: nowrap; border-radius: .45em; }
+#ui .map2 button.chap:not(.on) { filter: brightness(.82); }
+.map2 .scenes { flex: 1; min-height: 0; width: 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: .7em; }
+#ui .map2 button.scene { position: relative; display: block; width: auto !important; height: auto !important; min-height: 0 !important; margin: 0; padding: 0; overflow: hidden; background-size: cover; background-position: left top; border: .25em solid #6a3a18; border-radius: .8em; box-shadow: 0 .3em 0 #3a1a08; font-size: 1em !important; }
+#ui .map2 button.scene.next { border-color: #ffd838; box-shadow: 0 0 0 .2em #fff3a0, 0 .3em 0 #3a1a08; }
+#ui .map2 button.scene:disabled { filter: grayscale(.85) brightness(.7); }
+.map2 .scene b { position: absolute; top: .3em; left: .3em; min-width: 1.9em; height: 1.9em; display: flex; align-items: center; justify-content: center; background: #fff3c8; color: #51290e; border: .15em solid #6a3a18; border-radius: 1em; font-size: 1.3em; }
+.map2 .scene strong { position: absolute; top: .4em; right: .4em; color: #ffe86a; font-size: 1.4em; filter: drop-shadow(0 1px 1px #000); }
+.map2 .scene em { position: absolute; left: 0; right: 0; bottom: 2.1em; display: flex; justify-content: center; gap: .15em; font-style: normal; font-size: 1.3em; }
+.map2 .scene em i { font-style: normal; color: rgba(60, 30, 10, .65); }
+.map2 .scene em i.earned { color: #ffe23a; filter: drop-shadow(0 1px 1px #000); }
+.map2 .scene span { position: absolute; left: 0; right: 0; bottom: 0; padding: .3em .3em .4em; background: rgba(58, 26, 8, .88); color: #fff3d6; font-size: .95em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#ui .map2 .scene canvas[data-art] { position: absolute; left: 50%; bottom: 3.7em; transform: translateX(-50%); height: 4.6em; width: 7em; object-fit: contain; }
+.map2 .scene { overflow: hidden; }
+#ui .map2 button.scene { background-position: center top; background-size: auto 140%; }
 </style>
 </head>
 <body>
@@ -98,6 +234,9 @@ button.tab.on { color: #ffffff; text-shadow: 0 2px 0 #1e3b08; background: linear
 <script src="js/campaign.js"></script>
 <script src="js/engine.js"></script>
 <script src="js/art.js"></script>
+<script src="assets/manifest.js"></script>
+<script src="js/sprites.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>
+
