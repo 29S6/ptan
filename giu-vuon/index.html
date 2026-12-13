@@ -372,6 +372,27 @@ body.is-mobile #ui.panel .deck2 .slots > .slot { flex-basis: 4.8em; }
 #ui.panel .gtile canvas { width: 5.6em; height: 5.6em; object-fit: contain; }
 #ui.panel .gtile .ico { width: 5.6em; height: 5.6em; }
 #ui.panel .gtile .mark { font-size: 4.6em; line-height: 1.15; }
+#ui.panel .gpick.five { gap: .7em; }
+#ui.panel .gpick.five > button.gtile { width: 8.6em; height: 10.5em; }
+#ui.panel .gpick.five .mark { font-size: 3.8em; }
+#ui .deck2 p.mode { max-width: 100%; line-height: 1.25; font-weight: normal; }
+#ui.panel .gpick.five { gap: .5em; }
+#ui.panel .gpick.five > button.gtile { width: 7.1em; height: 10.5em; }
+#ui.panel .gpick.ten { display: grid; grid-template-columns: repeat(5, max-content); gap: .5em; justify-content: center; }
+#ui.panel .gpick.ten > button.gtile { width: 6.4em; height: 5em; }
+#ui.panel .gpick.ten b { font-size: 1.7em; }
+#ui.panel .gpick.ten > button.gtile { height: 3.7em; }
+#ui.panel .deck2 canvas[data-pest] { width: 4.4em; height: 4.4em; }
+#ui.panel .deck2 .slot canvas[data-pest] { width: 4.2em; height: 4.2em; }
+body.is-mobile #ui.panel .deck2 .slot canvas[data-pest] { width: 2.9em; height: 2.9em; }
+/* Về và Ra vườn: hai nút tròn chỉ có icon ở hai góc trên, chữ tiêu đề chừa chỗ cho chúng */
+#ui.panel .deck2 { position: relative; }
+#ui.panel .deck2 > button:is(.back, .start) { position: absolute; top: 0; margin: 0; z-index: 2; width: 3em; height: 3em; min-width: 0; min-height: 0; padding: 0; display: flex; align-items: center; justify-content: center; }
+#ui.panel .deck2 > button.back { left: 0; }
+#ui.panel .deck2 > button.start { right: 0; }
+#ui.panel .deck2 > button:is(.back, .start) .ico { width: 1.75em; height: 1.75em; stroke-width: 3; }
+#ui.panel .deck2 > button.start .ico { fill: currentColor; }
+#ui.panel .deck2 h3, #ui.panel .deck2 p.mode { padding: 0 5em; box-sizing: border-box; width: 100%; text-align: center; }
 #ui.panel .gtile b { font-size: 1.15em; line-height: 1.15; }
 </style>
 </head>
@@ -712,7 +733,7 @@ PACK['assets/ui/mud2.png']='UklGRrgbAABXRUJQVlA4WAoAAAAwAAAAnwAAXgAASUNDUMgBAAAA
     if (!remote) return;
     var a = save.reset || 0, b = remote.reset || 0;
     if (a > b) return;
-    if (b > a) { save.reset = b; save.done = 0; save.best = 0; save.stars = {}; save.bonus = 0; save.coin = 0; save.own = {}; save.slots = 0; save.up = {}; save.upAt = 0; }
+    if (b > a) { save.reset = b; save.done = 0; save.best = 0; save.stars = {}; save.bonus = 0; save.coin = 0; save.own = {}; save.slots = 0; save.up = {}; save.upAt = 0; save.rec = {}; }
     if ((remote.upAt || 0) > (save.upAt || 0)) { save.up = remote.up || {}; save.upAt = remote.upAt; }
     save.done = Math.max(save.done, remote.done | 0);
     save.best = Math.max(save.best, remote.best | 0);
@@ -720,6 +741,8 @@ PACK['assets/ui/mud2.png']='UklGRrgbAABXRUJQVlA4WAoAAAAwAAAAnwAAXgAASUNDUMgBAAAA
     save.coin = Math.max(save.coin | 0, remote.coin | 0);
     save.slots = Math.max(save.slots | 0, remote.slots | 0);
     save.own = Object.assign({}, remote.own, save.own);
+    save.rec = save.rec || {};
+    for (var m in remote.rec || {}) save.rec[m] = Math.max(save.rec[m] | 0, remote.rec[m] | 0);
     for (var k in remote.stars || {}) save.stars[k] = Math.max(save.stars[k] || 0, remote.stars[k] | 0);
   }
 
@@ -751,7 +774,7 @@ PACK['assets/ui/mud2.png']='UklGRrgbAABXRUJQVlA4WAoAAAAwAAAAnwAAXgAASUNDUMgBAAAA
       return doc.get({ source: 'server' }).then(function (snap) {
         merge(snap.exists && snap.data().data && snap.data().data.giuvuon);
         try { localStorage.setItem(key, JSON.stringify(save)); } catch (e) {}
-        var part = { done: save.done, best: save.best, stars: save.stars, bonus: save.bonus || 0, coin: save.coin || 0, own: save.own || {}, slots: save.slots || 0, reset: save.reset || 0, up: save.up || {}, upAt: save.upAt || 0 };
+        var part = { done: save.done, best: save.best, stars: save.stars, bonus: save.bonus || 0, coin: save.coin || 0, own: save.own || {}, slots: save.slots || 0, reset: save.reset || 0, up: save.up || {}, upAt: save.upAt || 0, rec: save.rec || {} };
         /* mergeFields: thay đúng nhánh giuvuon, giữ nguyên tiến trình các game khác */
         return doc.set({ data: { giuvuon: part }, updated: Date.now(), v: 1 }, { mergeFields: ['data.giuvuon', 'updated', 'v'] });
       });
@@ -1194,7 +1217,7 @@ window.LEVEL_NAMES = ["Vườn Nhà Bình Minh","Hàng Tre Chắn Gió","Đá Cu
   var WHY = { night: 'Chỉ màn đêm', water: 'Chỉ màn có nước', mud: 'Chỉ màn đầm bùn' };
   function lockOf(theme, mod, id) {
     var n = NEEDS[id]; if (!n) return null;
-    var ok = n === 'night' ? theme === 'night' : n === 'water' ? !!(mod && mod.water && mod.water.length) : !!(mod && mod.mud && mod.mud.length);
+    var ok = n === 'night' ? theme === 'night' : n === 'water' ? !!(mod && (mod.flood || mod.water && mod.water.length)) : !!(mod && mod.mud && mod.mud.length);
     return ok ? null : WHY[n];
   }
   root.plantLock = function (level, id) { return lockOf(level.theme, level.mod, id); };
@@ -1288,6 +1311,81 @@ window.LEVEL_NAMES = ["Vườn Nhà Bình Minh","Hàng Tre Chắn Gió","Đá Cu
   }
   root.ENDLESS = { name: 'Đêm Vô Tận', theme: 'dusk', intro: 'Trụ được càng nhiều đợt càng tốt.', units: ALL.filter(function (u) { return !lockOf('dusk', {}, u); }),
     startDew: 300, endless: endlessWave, waves: [endlessWave(0, Math.random)] };
+  root.ENDLESS.mode = 'endless';
+
+  /* ---------- chế độ mở rộng ---------- */
+  function usable(theme, mod) { return ALL.filter(function (u) { return !lockOf(theme, mod, u); }); }
+  /* n đợt lấy độ khó từ Vô tận, bắt đầu ở đợt from, cách nhau gap giây */
+  function some(from, n, gap) {
+    var out = [];
+    for (var w = 0; w < n; w++) { var v = endlessWave(from + w, Math.random); v.at = 24 + w * gap; v.big = w === n - 1 || w === (n >> 1); out.push(v); }
+    return out;
+  }
+  /* Phá Vườn: vườn sinh theo số màn (cùng màn luôn ra cùng vườn), càng về sau càng nhiều cây và nhiều loại */
+  var RAID_COST = { mouse: 50, potmouse: 100, snail: 150, hopper: 100, beetle: 200, crow: 150, crab: 125, mole: 300, wasp: 175, bombug: 100, medic: 100,
+    denbay: 150, snowcrab: 150, icehopper: 125, bloodcrow: 250, gachnem: 125, docchieu: 125, dovat: 175, cauca: 125,
+    ratking: 800, crowking: 750, crabking: 500, moleking: 700, waspking: 700, beetleking: 900, bloodking: 1000 };
+  var BOSS_FROM = 11;   // trùm chỉ mua được từ màn này
+  /* [cây, mở từ màn, hạng đứng: 0 bắn (đứng sau), 1 bẫy/hỗ trợ (giữa), 2 tường (đứng trước)] */
+  var GUARD = [['corn', 1, 0], ['lotus', 1, 0], ['repeat', 1, 0], ['bamboo', 1, 2], ['thorn', 1, 2], ['mine', 1, 1],
+    ['cactus', 2, 0], ['trap', 2, 1], ['mia', 3, 0], ['scare', 3, 1], ['banana', 4, 0], ['durian', 4, 1], ['whip', 5, 0], ['mit', 5, 1],
+    ['pepper', 6, 1], ['toi', 6, 2], ['lemon', 7, 0], ['aloe', 7, 1], ['nam', 8, 0], ['vine', 9, 1], ['triple', 10, 0], ['clock', 12, 1]];
+  root.RAID_N = 20;
+  /* cột có cây của từng hàng: mỗi màn một kiểu trận, lần lượt 5 kiểu */
+  var SHAPE = [
+    function (per) { return per; },                                  // tường thẳng
+    function (per, row) { return per + (row % 2 ? -1 : 0); },        // răng cưa
+    function (per, row) { return per - 1 + [0, 1, 2, 1, 0][row]; },  // mũi nhọn giữa
+    function (per, row) { return per + [0, -1, -2, -1, 0][row]; },   // hai cánh dày
+    function (per, row) { return per - 1 + (row > 1 ? 1 : 0); }      // lệch một bên
+  ];
+  function raidGarden(n) {
+    var seed = n * 7919 + 13;
+    function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+    var pool = GUARD.filter(function (g) { return g[1] <= n; }), out = [], mud = [], rocks = [], per = Math.min(7, 5 + Math.floor(n / 7));
+    var high = pool.filter(function (g) { return g[0] === 'lotus' || g[0] === 'cactus'; }), low = pool.filter(function (g) { return high.indexOf(g) < 0; });
+    var bag = [];
+    /* rút lần lượt hết túi mới rút lại, để một vườn có nhiều loại cây khác nhau */
+    function draw() {
+      if (!bag.length) { bag = low.slice(); for (var i = bag.length - 1; i > 0; i--) { var j = Math.floor(rnd() * (i + 1)), t = bag[i]; bag[i] = bag[j]; bag[j] = t; } }
+      return bag.pop();
+    }
+    for (var row = 0; row < 5; row++) {
+      /* hàng nào cũng có cây bắt quái bay (sen sương, xương rồng), màn sau càng nhiều */
+      var count = Math.max(4, Math.min(8, SHAPE[(n - 1) % 5](per, row))), line = [], air = Math.min(3, 2 + Math.floor(n / 8));
+      for (var i = 0; i < count; i++) line.push(i < air ? high[Math.floor(rnd() * high.length)] : draw());
+      line.sort(function (a, b) { return a[2] - b[2]; });
+      line.forEach(function (g, k) { out.push([g[0], k, row]); });   // vườn địch không trồng cây sinh nắng
+      /* khoảng trống phía trước: thỉnh thoảng có bùn (quái đi chậm) hoặc đá */
+      var free = 8 - count;
+      if (free > 0 && n % 3 === 0 && rnd() < 0.7) mud.push([count + Math.floor(rnd() * free), row]);
+      else if (free > 0 && n % 4 === 1 && n > 1 && rnd() < 0.5) rocks.push([count + Math.floor(rnd() * free), row]);
+    }
+    return { plants: out, mud: mud, rocks: rocks };
+  }
+
+  root.makeMode = function (key, floor) {
+    if (key === 'raid') {
+      var cards = Object.keys(RAID_COST).filter(function (t) { return floor >= BOSS_FROM || RAID_COST[t] < 500; });
+      var yard = raidGarden(floor);
+      return { mode: key, name: 'Phá Vườn · Màn ' + floor, theme: ['day', 'dusk', 'night', 'rain', 'snow', 'swamp'][(floor - 1) % 6], mod: { raid: true, noSky: true, mud: yard.mud, rocks: yard.rocks },
+        startDew: 5000 + floor * 400, limit: 600 + floor * 12, garden: yard.plants, guard: 1 + (floor - 1) * 0.02, cards: cards, cost: RAID_COST, waves: [], units: cards,
+        intro: 'Chọn tối đa 6 loại quái. Nhặt mặt trời đỏ để mua thêm. Cướp đủ 5 hũ gạo trước khi hết giờ.' };
+    }
+    if (key === 'wind') return { mode: key, name: 'Gió Mùa', theme: 'day', mod: { wind: true }, startDew: 300, endless: endlessWave, waves: [endlessWave(0, Math.random)], units: usable('day', {}),
+      intro: 'Gió xuôi: đạn nhanh và mạnh. Gió ngược: đạn yếu, quái đi nhanh. Gió đổi có thể đẩy cây rẻ lùi một ô.' };
+    if (key === 'flood') return { mode: key, name: 'Mùa Nước Nổi', theme: 'rain', mod: { flood: true, water: [] }, startDew: 350, endless: endlessWave, waves: [endlessWave(0, Math.random)], units: usable('rain', { flood: true }),
+      intro: 'Nước dâng từng hàng rồi rút. Thấy hàng nhấp nháy xanh thì trồng Lá Súng dưới cây, kẻo cây chìm.' };
+    if (key === 'cake') return { mode: key, name: 'Giữ Nồi Bánh Chưng', theme: 'dusk', mod: { cake: true }, startDew: 400, cookTime: 180, waves: some(1, 11, 15), units: usable('dusk', {}),
+      intro: 'Quái kéo về giữa sân phá nồi bánh. Giữ nồi tới khi bánh chín.' };
+    if (key === 'tower') {
+      var theme = ['day', 'dusk', 'rain', 'snow'][(floor - 1) % 4], waves = some((floor - 1) * 2, 5, 19);
+      if (floor % 5 === 0) waves[4].pests.push([BOSSES[(floor / 5 - 1) % BOSSES.length], 1]);
+      return { mode: key, name: 'Leo Tháp', theme: theme, mod: {}, startDew: 250, waves: waves, units: usable(theme, {}),
+        intro: 'Tầng ' + floor + '. Qua tầng được chọn một phúc lợi. Thua là leo lại từ đầu.' };
+    }
+    return root.ENDLESS;
+  };
   root.CHAPTERS = CHAPTERS.map(function (c) { return c.name; });
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
@@ -1396,15 +1494,15 @@ window.LEVEL_NAMES = ["Vườn Nhà Bình Minh","Hàng Tre Chắn Gió","Đá Cu
 
   /* Chợ Làng: nâng cấp mua bằng sao (agy thiết kế). Tổng giá 288 sao: hơn 192 sao của 64 màn, phải cày thêm. */
   var UPGRADES = {
-    sun_start:     { name: 'Nắng Đầu Trận', info: '+25 nắng khởi đầu mỗi cấp.', price: [8, 14, 20] },
-    sun_prod:      { name: 'Phân Bón Nắng', info: 'Nắng từ cây +10% mỗi cấp.', price: [12, 18] },
-    cd_fast:       { name: 'Ươm Mầm Nhanh', info: 'Cây hồi nhanh hơn 6% mỗi cấp.', price: [10, 16, 22] },
-    wall_hp:       { name: 'Cọc Tre Cứng', info: 'Rào Tre, Tre Gai, Đước Gai +12% máu mỗi cấp.', price: [6, 12, 18] },
-    atk_dmg:       { name: 'Hạt Giống Khỏe', info: '+5% sát thương mỗi cấp.', price: [12, 16, 24] },
-    shovel_refund: { name: 'Cuốc Tiết Kiệm', info: 'Nhổ cây được hoàn 25% nắng mỗi cấp.', price: [8, 14] },
-    bite_resist:   { name: 'Vỏ Cây Dày', info: 'Cây bị gặm đau ít hơn 5% mỗi cấp.', price: [8, 14] },
-    sun_drop:      { name: 'Nắng Trời Dồi Dào', info: 'Mỗi giọt nắng trời +5 mỗi cấp.', price: [6, 10] },
-    boss_slayer:   { name: 'Khắc Tinh Trùm', info: '+8% sát thương lên trùm mỗi cấp.', price: [8, 12] }
+    sun_start:     { name: 'Nắng Đầu Trận', info: '+25 nắng khởi đầu mỗi cấp.', price: [10, 15, 25] },
+    sun_prod:      { name: 'Phân Bón Nắng', info: 'Nắng từ cây +10% mỗi cấp.', price: [10, 15] },
+    cd_fast:       { name: 'Ươm Mầm Nhanh', info: 'Cây hồi nhanh hơn 6% mỗi cấp.', price: [10, 15, 25] },
+    wall_hp:       { name: 'Cọc Tre Cứng', info: 'Rào Tre, Tre Gai, Đước Gai +12% máu mỗi cấp.', price: [10, 15, 25] },
+    atk_dmg:       { name: 'Hạt Giống Khỏe', info: '+5% sát thương mỗi cấp.', price: [10, 15, 25] },
+    shovel_refund: { name: 'Cuốc Tiết Kiệm', info: 'Nhổ cây được hoàn 25% nắng mỗi cấp.', price: [10, 15] },
+    bite_resist:   { name: 'Vỏ Cây Dày', info: 'Cây bị gặm đau ít hơn 5% mỗi cấp.', price: [10, 15] },
+    sun_drop:      { name: 'Nắng Trời Dồi Dào', info: 'Mỗi giọt nắng trời +5 mỗi cấp.', price: [10, 15] },
+    boss_slayer:   { name: 'Khắc Tinh Trùm', info: '+8% sát thương lên trùm mỗi cấp.', price: [10, 15] }
   };
 
   var SKY = { day: 7, dusk: 8, night: 12, rain: 16, swamp: 11, snow: 9, pool: 7 };
@@ -1416,14 +1514,28 @@ window.LEVEL_NAMES = ["Vườn Nhà Bình Minh","Hàng Tre Chắn Gió","Đá Cu
     rng = rng || Math.random;
     var mod = level.mod || {}, hpMul = (opts && opts.hp) || 1, waves = level.waves.slice();
     var up = (opts && opts.up) || {};
+    var perk = (opts && opts.perk) || {};   // phúc lợi của Leo Tháp
     function lv(id) { return Math.min(up[id] || 0, UPGRADES[id].price.length); }
     var s = {
-      level: level, deck: deck.slice(), dew: level.startDew + 25 * lv('sun_start'), time: 0, status: 'play',
+      level: level, deck: deck.slice(), dew: level.startDew + 25 * lv('sun_start') + (perk.sun || 0), time: 0, status: 'play',
       units: [], pests: [], allies: [], shots: [], dews: [], ev: [], queue: [], cd: {},
-      dogs: [], wave: 0, nextAt: waves[0].at, skyT: 4, uid: 0, waves: waves, belt: [], beltT: 0.5, rocks: mod.rocks || [], water: mod.water || [], mud: mod.mud || [],
+      dogs: [], jars: [], wave: 0, nextAt: waves.length ? waves[0].at : 1e9, skyT: 4, uid: 0, waves: waves, belt: [], beltT: 0.5, rocks: mod.rocks || [], water: (mod.water || []).slice(), mud: mod.mud || [], wind: 0, warn: null,
       hpMul: hpMul
     };
-    for (var r = 0; r < G.ROWS; r++) s.dogs.push({ row: r, x: 46, state: 'ready' });
+    for (var r = 0; r < G.ROWS; r++) s.dogs.push({ row: r, x: 46, state: mod.raid ? 'gone' : 'ready' });
+    if (mod.raid) {
+      s.dew = level.startDew;
+      s.jars = [true, true, true, true, true];
+      level.garden.forEach(function (g) {
+        var d = UNITS[g[0]];
+        var hp = d.hp * level.guard * (d.hp > 1000 && d.hp < 9000 ? 0.35 : 1);   // tường trong vườn địch mỏng hơn, không thì quái gặm mãi không qua
+        s.units.push({ id: g[0], v: g[0], col: g[1], row: g[2], x: cellX(g[1]), y: cellY(g[2]), hp: hp, max: hp, t: 30,   // vườn trồng sẵn từ trước: mìn đã gài xong
+          act: 0.6, flash: 0, shoot: 0, out: false, seed: rng() * 10, buff: 1, chew: 0 });
+      });
+    }
+    if (mod.wind) s.windT = 12;
+    if (mod.flood) { s.floodT = 40; s.order = rng() < 0.5 ? [2, 1, 3] : [2, 3, 1]; }
+    if (mod.cake) s.units.push({ id: 'banh', v: 'banh', col: 2, row: 2, x: cellX(2), y: cellY(2), hp: 4000, max: 4000, t: 0, act: 1e9, flash: 0, shoot: 0, seed: 0, buff: 1, chew: 0 });
 
     function sfx(n) { s.ev.push({ t: 'sfx', n: n }); }
     function fx(kind, x, y) { s.ev.push({ t: kind, x: x, y: y }); }
@@ -1453,6 +1565,7 @@ window.LEVEL_NAMES = ["Vườn Nhà Bình Minh","Hàng Tre Chắn Gió","Đá Cu
       var top = null, pad = s.padAt(col, row), water = s.isWater(row);
       for (var i = 0; i < s.units.length; i++) if (s.units[i].col === col && s.units[i].row === row && s.units[i].id !== 'lily') top = s.units[i];
       if (MUDONLY[id] && !s.isMud(col, row)) return false;
+      if (id === 'lily' && s.warn === row) return !pad;   // sắp ngập: kê Lá Súng xuống dưới cây đang có
       if (AQUA[id]) return water && !pad && !top;
       if (water) return !!pad && !top;
       return !top;
@@ -1465,17 +1578,26 @@ window.LEVEL_NAMES = ["Vườn Nhà Bình Minh","Hàng Tre Chắn Gió","Đá Cu
     s.place = function (id, col, row) {
       if (!s.canPlace(id, col, row)) return false;
       var d = UNITS[id];
-      if (mod.belt) s.belt.splice(s.belt.indexOf(id), 1); else { s.dew -= d.cost; s.cd[id] = d.cd * (1 - 0.06 * lv('cd_fast')); }
+      if (mod.belt) s.belt.splice(s.belt.indexOf(id), 1); else { s.dew -= d.cost; s.cd[id] = d.cd * (1 - 0.06 * lv('cd_fast')) * (1 - (perk.cd || 0)); }
       var base = d.base || id;
-      var hp = d.hp * (base === 'bamboo' || base === 'thorn' || base === 'mangrove' ? 1 + 0.12 * lv('wall_hp') : 1);
+      var hp = d.hp * (base === 'bamboo' || base === 'thorn' || base === 'mangrove' ? 1 + 0.12 * lv('wall_hp') : 1) * (1 + (perk.hp || 0));
       s.units.push({ id: base, v: id, col: col, row: row, x: cellX(col), y: cellY(row), hp: hp, max: hp,
         t: 0, act: base === 'lamp' || base === 'twin' || base === 'domdom' ? 5 : base === 'well' ? 8 : base === 'namtrang' ? 2 : 0.6, flash: 0, shoot: 0, out: false, seed: rng() * 10, buff: 1, chew: 0 });
       sfx('plant_' + base); fx('soil', cellX(col), cellY(row));
       return true;
     };
+    /* Phá Vườn: người chơi thả quái từ mép phải */
+    s.deploy = function (type, row) {
+      var cost = level.cost && level.cost[type];
+      if (s.status !== 'play' || !cost || row < 0 || row >= G.ROWS || s.dew < cost) return false;
+      s.dew -= cost;
+      addPest(type, row, G.W - 24 + rng() * 6); fx('soil', G.W - 22, cellY(row));
+      if (PESTS[type].fly) sfx('spawn_' + (PESTS[type].voice || type));
+      return true;
+    };
     s.remove = function (col, row) {
       var u = s.unitAt(col, row);
-      if (!u) return false;
+      if (mod.raid || !u || u.id === 'banh') return false;
       s.units.splice(s.units.indexOf(u), 1); sfx('dig');
       if (!mod.belt) s.dew += Math.round(UNITS[u.v || u.id].cost * 0.25 * lv('shovel_refund')); fx('soil', u.x, u.y);
       s.ev.push({ t: 'uproot', x: u.x, y: u.y, id: u.id });
@@ -1483,8 +1605,11 @@ window.LEVEL_NAMES = ["Vườn Nhà Bình Minh","Hàng Tre Chắn Gió","Đá Cu
     };
     s.collect = function (d) {
       if (d.got) return;
-      d.got = 0.001; s.dew += d.value || (d.sky ? 25 + 5 * lv('sun_drop') : 25 * (1 + 0.1 * lv('sun_prod'))); sfx('dew');
+      d.got = 0.001; s.dew += (d.value || (d.sky ? 25 + 5 * lv('sun_drop') : 25 * (1 + 0.1 * lv('sun_prod')))) * (1 + (perk.prod || 0)); sfx('dew');
     };
+
+    /* mặt trời đỏ của phe quái: văng ra từ chỗ cây bị gặm */
+    function redSun(x, y) { s.dews.push({ x: x + rng() * 24 - 4, y: y - 26, ty: y - 2, vy: -50, age: 0, red: true, value: 25 }); }
 
     function addPest(type, row, x) {
       var d = PESTS[type];
@@ -1499,7 +1624,7 @@ window.LEVEL_NAMES = ["Vườn Nhà Bình Minh","Hàng Tre Chắn Gió","Đá Cu
     /* used: số con của đợt này đã vào mỗi hàng, nên đợt đông luôn trải đủ các hàng */
     function pickRow(type, used) {
       var load = [], r, d = PESTS[type];
-      for (r = 0; r < G.ROWS; r++) load.push(rng() * 700 + used[r] * 1e6 + (s.water.length && !d.fly && s.isWater(r) !== !!d.aqua ? 1e9 : 0));
+      for (r = 0; r < G.ROWS; r++) load.push(rng() * 700 + used[r] * 1e6 + (!mod.flood && s.water.length && !d.fly && s.isWater(r) !== !!d.aqua ? 1e9 : 0));
       s.pests.forEach(function (p) { load[p.row] += p.hp; });
       s.queue.forEach(function (q) { load[q.row] += PESTS[q.type].hp; });
       return load.indexOf(Math.min.apply(null, load));
@@ -1574,7 +1699,7 @@ window.LEVEL_NAMES = ["Vườn Nhà Bình Minh","Hàng Tre Chắn Gió","Đá Cu
       u.buff = 1;
       if (u.id === 'repeat' || u.id === 'triple' || u.id === 'reed' || u.id === 'cattail' || u.id === 'cactus' || u.id === 'whip' || u.id === 'pepper' || u.id === 'lemon' || u.id === 'corn' || u.id === 'lotus' || u.id === 'mia' || u.id === 'nam' || u.id === 'banana' ||
           u.id === 'durian' || u.id === 'coconut' || u.id === 'ot' || u.id === 'mit') u.buff = nearScare(u) ? 1.3 : 1;
-      var m = u.buff;
+      var m = u.buff * (1 + (perk.dmg || 0)) * (1 + 0.25 * s.wind) * (level.guard || 1);   // guard: cây Phá Vườn mạnh dần theo màn
       if (u.id === 'mit') {
         /* Mít: thấy quái tới gần thì nhảy lên đè, rồi mất */
         if (u.leap > 0) {
@@ -1865,7 +1990,7 @@ window.LEVEL_NAMES = ["Vườn Nhà Bình Minh","Hàng Tre Chắn Gió","Đá Cu
         if (b.x > G.W + 10) b.done = true;
         return;
       }
-      b.x += b.vx * dt;
+      b.x += b.vx * dt * (1 + 0.4 * s.wind);
       /* đạn của cây ba đầu: ra từ cây rồi lượn sang hàng của nó */
       if (b.ty != null) b.y += Math.max(-200 * dt, Math.min(200 * dt, b.ty - b.y));
       if (b.kind === 'corn') for (i = 0; i < s.units.length; i++) {
@@ -1907,7 +2032,7 @@ window.LEVEL_NAMES = ["Vườn Nhà Bình Minh","Hàng Tre Chắn Gió","Đá Cu
       if (p.under) {
         p.t += dt * k;
         p.x -= 24 * k * dt;
-        if (p.x <= cellX(d.boss ? 3 : 1) + 6) { p.under = false; fx('soil', p.x, p.y); sfx('dig'); }
+        if (p.x <= cellX(mod.raid ? 6 : d.boss ? 3 : 1) + 6) { p.under = false; fx('soil', p.x, p.y); sfx('dig'); }
         return;
       }
       var ratio = p.hp / p.max;
@@ -1967,10 +2092,12 @@ window.LEVEL_NAMES = ["Vườn Nhà Bình Minh","Hàng Tre Chắn Gió","Đá Cu
         }
         return;
       }
+      /* nồi bánh chưng: quái tới gần thì dồn dần vào hàng giữa */
+      if (mod.cake && p.row !== 2 && p.x < cellX(Math.abs(p.row - 2) === 2 ? 5 : 4)) { p.row += p.row < 2 ? 1 : -1; p.y = cellY(p.row); }
       if (p.type === 'cauca' && !p.stole && p.hp > p.max * 0.25 && p.x < G.W - 20) {
         var loot = null;
         s.units.forEach(function (q) {
-          if (q.row !== p.row || q.hp <= 0 || q.x >= p.x || p.x - q.x > G.CW * 2.2 || q.id === 'lily' || q.id === 'durian' || q.id === 'mine' || q.hp >= 9000) return;
+          if (q.row !== p.row || q.hp <= 0 || q.x >= p.x || p.x - q.x > G.CW * 2.2 || q.id === 'lily' || q.id === 'durian' || q.id === 'mine' || q.id === 'banh' || q.hp >= 9000) return;
           if (!loot || q.x > loot.x) loot = q;
         });
         if (p.cast > 0) {
@@ -1999,11 +2126,15 @@ window.LEVEL_NAMES = ["Vườn Nhà Bình Minh","Hàng Tre Chắn Gió","Đá Cu
         }
       }
       var u = blocker(p);
-      if (u && (p.type === 'hopper' || d.leap) && !p.jumped) { p.jumped = true; p.jump = 0.6; sfx('jump'); return; }
+      if (u && (p.type === 'hopper' || d.leap) && !p.jumped && u.id !== 'banh') { p.jumped = true; p.jump = 0.6; sfx('jump'); return; }
       p.eating = !!u;
       if (u) {
         var bite = d.bite * k * dt * (p.type === 'bloodcrow' && p.grounded ? 1.4 : 1) * (1 - 0.05 * lv('bite_resist'));
         u.hp -= bite; u.flash = 0.08;
+        if (mod.raid) {
+          p.chewed = (p.chewed || 0) + bite;
+          if (p.chewed >= 100 || u.hp <= 0) { p.chewed = 0; redSun(u.x, u.y); }
+        }
         if (u.id === 'cado' && !d.boss && !isFly(p)) {
           u.hp = 0; p.ally = true; p.eating = false; p.atk = 0; s.allies.push(p); fx('spores', p.x, p.y - 14); sfx('vine'); return;
         }
@@ -2022,10 +2153,15 @@ window.LEVEL_NAMES = ["Vườn Nhà Bình Minh","Hàng Tre Chắn Gió","Đá Cu
       } else {
         var v = p.raged ? 22 : d.speed * (p.type === 'hopper' && p.jumped ? 0.55 : 1);
         if (p.type === 'bloodcrow' && p.grounded) limp = 1.4;
-        if (!(p.root > 0)) p.x -= v * k * limp * dt;
+        if (!(p.root > 0)) p.x -= v * k * limp * dt * (s.wind < 0 ? 1.2 : s.wind > 0 ? 0.85 : 1);
       }
       var dog = s.dogs[p.row];
-      if (p.x < G.X0 - 2) {
+      if (mod.raid) {
+        if (p.x < G.X0 - 2) {
+          if (s.jars[p.row]) { s.jars[p.row] = false; fx('poof', 46, p.y - 10); sfx('dew'); }
+          p.dead = true;
+        }
+      } else if (p.x < G.X0 - 2) {
         if (dog.state === 'ready') { dog.state = 'run'; sfx('bark'); }
         else if (dog.state === 'gone' && p.x < 34) { s.status = 'lose'; sfx('lose'); }
       }
@@ -2054,9 +2190,39 @@ window.LEVEL_NAMES = ["Vườn Nhà Bình Minh","Hàng Tre Chắn Gió","Đá Cu
       if (dog.x > G.W + 30) dog.state = 'gone';
     }
 
+    /* gió đổi 18 giây một lần; gió nổi lên thì thổi cây rẻ ở một hàng lùi một ô */
+    function blow(dt) {
+      s.windT -= dt;
+      if (s.windT > 0) return;
+      s.windT = 18;
+      var next = [-1, 0, 1].filter(function (w) { return w !== s.wind; });
+      s.wind = next[Math.floor(rng() * next.length)];
+      fx('wind', 0, 0); sfx('wave');
+      if (!s.wind) return;
+      var row = Math.floor(rng() * G.ROWS);
+      s.units.filter(function (u) { return u.row === row && u.id !== 'banh' && UNITS[u.v || u.id].cost <= 100; })
+        .sort(function (a, b) { return a.col - b.col; })
+        .forEach(function (u) {
+          if (u.col > 0 && !s.unitAt(u.col - 1, row) && s.fits(u.v || u.id, u.col - 1, row)) { u.col--; u.x = cellX(u.col); fx('soil', u.x, u.y); }
+        });
+    }
+    /* nước dâng: báo trước 7 giây, ngập lần lượt 3 hàng, đầy rồi thì rút hết */
+    function tide(dt) {
+      s.floodT -= dt;
+      if (s.floodT <= 7 && s.warn === null && s.water.length < 3) { s.warn = s.order[s.water.length]; fx('warn', 0, 0); sfx('wave'); }
+      if (s.floodT > 0) return;
+      s.floodT = 35;
+      if (s.warn !== null) { s.water.push(s.warn); s.water.sort(); s.warn = null; return; }
+      s.water.length = 0;
+      s.units = s.units.filter(function (u) { return !AQUA[u.id]; });   // nước rút: cây nước và Lá Súng trôi mất
+      fx('ebb', 0, 0);
+    }
+
     s.update = function (dt) {
       if (s.status !== 'play') return;
       s.time += dt;
+      if (mod.wind) blow(dt);
+      if (mod.flood) tide(dt);
       for (var k in s.cd) if (s.cd[k] > 0) s.cd[k] -= dt;
 
       if (mod.belt) {
@@ -2066,13 +2232,13 @@ window.LEVEL_NAMES = ["Vườn Nhà Bình Minh","Hàng Tre Chắn Gió","Đá Cu
           s.belt.push(level.units[Math.floor(rng() * level.units.length)]); 
         }
       }
-      var sky = mod.belt || mod.noSky ? 0 : SKY[level.theme];
+      var sky = mod.raid ? 3.5 : mod.belt || mod.noSky ? 0 : SKY[level.theme];
       if (sky) {
         s.skyT -= dt;
         if (s.skyT <= 0) {
           s.skyT = sky;
           var x = G.X0 + 20 + rng() * (G.CW * G.COLS - 40);
-          s.dews.push({ x: x, y: 30, ty: G.Y0 + 30 + rng() * (G.CH * G.ROWS - 40), vy: 28, age: 0, sky: true });
+          s.dews.push({ x: x, y: mod.raid ? G.Y0 + 12 : 30, ty: G.Y0 + 30 + rng() * (G.CH * G.ROWS - 40), vy: mod.raid ? 70 : 28, age: 0, sky: true, red: !!mod.raid, value: mod.raid ? 25 : 0 });
         }
       }
       s.dews.forEach(function (d) {
@@ -2080,7 +2246,8 @@ window.LEVEL_NAMES = ["Vườn Nhà Bình Minh","Hàng Tre Chắn Gió","Đá Cu
         d.age += dt;
         if (!d.sky) d.vy += 140 * dt;
         d.y = Math.min(d.ty, d.y + d.vy * dt);
-        if (d.age > 9) s.collect(d);
+        if (mod.raid) { if (d.age > 12) d.got = 1; }   // phe quái phải tự nhặt, để lâu thì mất
+        else if (d.age > 9) s.collect(d);
       });
       s.dews = s.dews.filter(function (d) { return !(d.got > 0.45); });
 
@@ -2117,7 +2284,13 @@ window.LEVEL_NAMES = ["Vườn Nhà Bình Minh","Hàng Tre Chắn Gió","Đá Cu
       s.shots = s.shots.filter(function (b) { return !b.done && !(b.owner && b.owner.hp <= 0); });
       s.pests = s.pests.filter(function (p) { return !p.dead && !p.ally; });
 
-      if (s.status === 'play' && s.wave >= waves.length && !s.queue.length && !s.pests.length) {
+      if (mod.raid) {
+        if (s.status === 'play' && s.jars.indexOf(true) < 0) { s.status = 'win'; sfx('win'); }
+        else if (s.status === 'play' && s.time >= level.limit) { s.status = 'lose'; sfx('lose'); }
+      } else if (mod.cake) {
+        if (s.status === 'play' && !s.units.some(function (u) { return u.id === 'banh'; })) { s.status = 'lose'; sfx('lose'); }
+        else if (s.status === 'play' && s.time >= level.cookTime) { s.status = 'win'; sfx('win'); }
+      } else if (s.status === 'play' && s.wave >= waves.length && !s.queue.length && !s.pests.length) {
         s.status = 'win'; sfx('win');
       }
     };
@@ -3098,6 +3271,7 @@ window.ART2 = {
     var pop = ghost ? 1 : Math.min(1, u.t / 0.25);
     var over = pop < 1 ? 1 + Math.sin(pop * Math.PI) * 0.3 : 1;
     var fl = u.flash > 0 && Math.sin(clock * 30) > 0.3;
+    if (u.id === 'banh') { drawPot(u, fl); return; }
     if (u.id === 'well') shadow(x, y, 17);
     else if (u.id !== 'lotus') shadow(x, y, 12);
     /* cây bị gặm: càng ít máu càng héo, rũ, úa vàng, rụng lá */
@@ -3132,6 +3306,133 @@ window.ART2 = {
       if (wl > 0.55 && Math.random() < 0.05) burst(x + (Math.random() - 0.5) * 8, y - 16, 1, ['#5a5058', '#7a7280'], 8, -22, 0.8, 2.4);
       if (u.flash > 0 && Math.random() < 0.35) burst(x + (Math.random() - 0.5) * 10, y - 10, 2, ['#c8a068', '#8a6038'], 40, 150, 0.3, 1.5);
     }
+  }
+
+  /* nhuộm đỏ ảnh mặt trời một lần rồi dùng lại */
+  var reds = {};
+  function redden(key, img) {
+    if (!reds[key] && img && img.width) {
+      var c = document.createElement('canvas'), g = c.getContext('2d');
+      c.width = img.width; c.height = img.height; c.hs = img.hs; c.fw = img.fw;
+      g.drawImage(img, 0, 0);
+      g.globalCompositeOperation = 'multiply'; g.fillStyle = '#ff4a38'; g.fillRect(0, 0, c.width, c.height);
+      g.globalCompositeOperation = 'destination-in'; g.drawImage(img, 0, 0);
+      reds[key] = c;
+    }
+    return reds[key] || img;
+  }
+
+  /* hũ gạo phải cướp; cướp rồi thì còn mảnh hũ và gạo đổ */
+  function drawJar(row) {
+    var x = 46, y = E.cellY(row) + 6, i;
+    ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    function ink(fill, lw) { ctx.fillStyle = fill; ctx.fill(); ctx.lineWidth = lw || 1.3; ctx.strokeStyle = '#3a1a08'; ctx.stroke(); }
+    function oval(cx, cy, rx, ry, a) { ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, a || 0, 0, 7); }
+    function grains(list) { list.forEach(function (g) { oval(x + g[0], y + g[1], 1.5, 1, g[0]); ink('#fffbe8', 0.5); }); }
+    if (!game.jars[row]) {
+      oval(x, y - 1, 15, 4); ink('#f4e8c0', 0.8);
+      [[-13, -2, -0.4], [9, -3, 0.5], [-1, -1, 0.1]].forEach(function (p) {
+        ctx.save(); ctx.translate(x + p[0], y + p[1]); ctx.rotate(p[2]);
+        ctx.beginPath(); ctx.moveTo(-6, 0); ctx.lineTo(-3, -8); ctx.lineTo(1, -5); ctx.lineTo(5, -7); ctx.lineTo(6, 0); ctx.closePath(); ink('#a8521e', 1); ctx.restore();
+      });
+      grains([[-8, 1], [-3, 2], [5, 1], [12, 0], [-15, 1], [2, -3]]);
+      ctx.restore(); return;
+    }
+    shadow(x, y, 15);
+    var g = ctx.createLinearGradient(x - 14, 0, x + 14, 0); g.addColorStop(0, '#c8702e'); g.addColorStop(0.32, '#f4b058'); g.addColorStop(1, '#7a3a12');
+    ctx.beginPath(); ctx.moveTo(x - 9, y - 23);
+    ctx.bezierCurveTo(x - 19, y - 17, x - 16, y - 2, x - 8, y); ctx.quadraticCurveTo(x, y + 2, x + 8, y);
+    ctx.bezierCurveTo(x + 16, y - 2, x + 19, y - 17, x + 9, y - 23); ctx.closePath(); ink(g, 1.5);
+    ctx.strokeStyle = 'rgba(255,245,210,.7)'; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(x - 10, y - 19); ctx.quadraticCurveTo(x - 14, y - 12, x - 10, y - 6); ctx.stroke();
+    /* đống gạo vun trên miệng */
+    ctx.beginPath(); ctx.moveTo(x - 9, y - 24); ctx.quadraticCurveTo(x - 4, y - 35, x + 1, y - 32); ctx.quadraticCurveTo(x + 7, y - 33, x + 9, y - 24); ctx.closePath(); ink('#fff6da', 1);
+    grains([[-4, -27], [0, -30], [4, -27], [-1, -25]]);
+    /* gáo tre cắm trong gạo */
+    ctx.lineWidth = 3.4; ctx.strokeStyle = '#3a1a08'; ctx.beginPath(); ctx.moveTo(x + 4, y - 27); ctx.lineTo(x + 13, y - 36); ctx.stroke();
+    ctx.lineWidth = 1.8; ctx.strokeStyle = '#d8b060'; ctx.stroke();
+    /* vành hũ */
+    ctx.beginPath(); ctx.ellipse(x, y - 24, 10.5, 3.2, 0, 0, 3.14); ctx.lineWidth = 3.6; ctx.strokeStyle = '#3a1a08'; ctx.stroke(); ctx.lineWidth = 2; ctx.strokeStyle = '#e8a050'; ctx.stroke();
+    /* giấy đỏ dán hình thoi */
+    ctx.save(); ctx.translate(x, y - 11); ctx.rotate(0.785); ctx.beginPath(); ctx.rect(-6.2, -6.2, 12.4, 12.4); ink('#e8342a', 1);
+    ctx.strokeStyle = '#ffd858'; ctx.lineWidth = 0.7; ctx.strokeRect(-4.6, -4.6, 9.2, 9.2); ctx.restore();
+    text('GẠO', x, y - 11, 4.8, '#ffe860');
+    ctx.restore();
+  }
+
+  /* nồi bánh chưng trên bếp củi: viền nâu đậm, đổ khối và mặt mũi như các cây trong vườn */
+  function drawPot(u, hit) {
+    var x = u.x, y = u.y + 4, i, t = clock, hurtNow = u.hp / u.max < 0.35;
+    var boil = Math.sin(t * 14) * (hurtNow ? 1.2 : 0.4);
+    function ink(fill, lw) { ctx.fillStyle = fill; ctx.fill(); ctx.lineWidth = lw || 1.3; ctx.strokeStyle = '#3a1a08'; ctx.stroke(); }
+    function side(c0, c1, c2) { var g = ctx.createLinearGradient(x - 17, 0, x + 17, 0); g.addColorStop(0, c0); g.addColorStop(0.35, c1); g.addColorStop(1, c2); return g; }
+    function oval(cx, cy, rx, ry) { ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, 7); }
+    ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    shadow(x, y + 1, 21);
+    var glow = ctx.createRadialGradient(x, y - 4, 2, x, y - 4, 26);
+    glow.addColorStop(0, 'rgba(255,170,40,' + (0.5 + Math.sin(t * 9) * 0.1) + ')'); glow.addColorStop(1, 'rgba(255,120,20,0)');
+    ctx.fillStyle = glow; oval(x, y - 4, 26, 16); ctx.fill();
+    /* hai thanh củi bắt chéo */
+    [-1, 1].forEach(function (d) {
+      ctx.save(); ctx.translate(x, y - 1); ctx.rotate(d * 0.17);
+      rr(-18, -3, 36, 6, 3); ink('#8a4a1e');
+      oval(d * 17, 0, 2.6, 3); ink('#e8b070', 1);
+      ctx.restore();
+    });
+    /* ba lớp lửa */
+    [['#ff5a14', 11, 6], ['#ffa21c', 8, 4.5], ['#ffe860', 5, 3]].forEach(function (l, k) {
+      for (i = 0; i < 4 - (k > 1); i++) {
+        var fx = x - 10 + i * 6.6 + k * 1.5, h = l[1] + Math.sin(t * 12 + i * 2.1 + k) * 2.5;
+        ctx.beginPath(); ctx.moveTo(fx - l[2], y - 1);
+        ctx.quadraticCurveTo(fx - l[2], y - 1 - h * 0.6, fx + Math.sin(t * 8 + i) * 1.8, y - 1 - h);
+        ctx.quadraticCurveTo(fx + l[2], y - 1 - h * 0.5, fx + l[2], y - 1);
+        ctx.fillStyle = l[0]; ctx.fill();
+      }
+    });
+    /* đá kê nồi */
+    [-15, 15].forEach(function (d) { rr(x + d - 5, y - 6, 10, 9, 3); ink('#a89484'); });
+    /* quai nồi */
+    [-18, 18].forEach(function (d) { oval(x + d, y - 25, 3.5, 4.5); ctx.lineWidth = 3.6; ctx.strokeStyle = '#3a1a08'; ctx.stroke(); ctx.lineWidth = 1.6; ctx.strokeStyle = '#e0a040'; ctx.stroke(); });
+    /* thân nồi đồng phình */
+    ctx.beginPath(); ctx.moveTo(x - 16, y - 31);
+    ctx.bezierCurveTo(x - 21, y - 18, x - 17, y - 6, x - 9, y - 6); ctx.lineTo(x + 9, y - 6);
+    ctx.bezierCurveTo(x + 17, y - 6, x + 21, y - 18, x + 16, y - 31); ctx.closePath();
+    ink(hit ? '#ffe0b0' : side('#e8923a', '#ffc45a', '#8a4414'), 1.5);
+    ctx.strokeStyle = 'rgba(255,255,230,.65)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x - 13, y - 26); ctx.quadraticCurveTo(x - 15, y - 18, x - 11, y - 12); ctx.stroke();
+    /* miệng nồi */
+    oval(x, y - 31, 17.5, 5); ink(side('#f0a848', '#ffd880', '#a05a1c'), 1.4);
+    oval(x, y - 31.5, 14, 3.4); ink('#4a2a10', 1);
+    /* bánh chưng gói lá dong, buộc lạt, nhấp nhô theo nước sôi */
+    [[-8, -35, -0.28], [8, -35, 0.26], [0, -37.5, 0.02]].forEach(function (c, k) {
+      ctx.save(); ctx.translate(x + c[0], y + c[1] + (k % 2 ? -boil : boil)); ctx.rotate(c[2]);
+      var g = ctx.createLinearGradient(-6, -6, 6, 6); g.addColorStop(0, '#9ad048'); g.addColorStop(1, '#3c7a22');
+      rr(-6, -6, 12, 11, 2); ink(g, 1.2);
+      ctx.strokeStyle = '#2e6018'; ctx.lineWidth = 0.6; ctx.beginPath(); ctx.moveTo(-5, 3); ctx.lineTo(3, -5); ctx.stroke();
+      ctx.strokeStyle = '#f4dc90'; ctx.lineWidth = 1.2; ctx.beginPath();
+      ctx.moveTo(-2, -5.5); ctx.lineTo(-2, 4.5); ctx.moveTo(2, -5.5); ctx.lineTo(2, 4.5); ctx.moveTo(-5.5, -0.5); ctx.lineTo(5.5, -0.5); ctx.stroke();
+      ctx.restore();
+    });
+    /* vành trước đè lên chân bánh */
+    ctx.beginPath(); ctx.ellipse(x, y - 31, 16, 4.4, 0, 0.12, 3.02); ctx.lineWidth = 3.4; ctx.strokeStyle = '#3a1a08'; ctx.stroke(); ctx.lineWidth = 1.8; ctx.strokeStyle = '#ffd070'; ctx.stroke();
+    /* mặt: bình thường cười, sắp đổ thì mếu */
+    var blink = (t % 3.4) < 0.12;
+    [-6, 6].forEach(function (d) {
+      if (blink) { ctx.strokeStyle = '#3a1a08'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(x + d - 3, y - 19); ctx.lineTo(x + d + 3, y - 19); ctx.stroke(); return; }
+      oval(x + d, y - 19, 3.4, 4); ink('#fff', 1);
+      oval(x + d + (d < 0 ? 0.8 : -0.8), y - 18.4, 2, 2.5); ctx.fillStyle = '#2a1204'; ctx.fill();
+      oval(x + d + (d < 0 ? 1.5 : -0.1), y - 19.6, 0.8, 0.8); ctx.fillStyle = '#fff'; ctx.fill();
+    });
+    ctx.fillStyle = 'rgba(255,90,70,.45)'; [-10.5, 10.5].forEach(function (d) { oval(x + d, y - 13.5, 2.6, 1.7); ctx.fill(); });
+    ctx.strokeStyle = '#3a1a08'; ctx.lineWidth = 1.2;
+    if (hurtNow) { ctx.beginPath(); ctx.arc(x, y - 9, 3.4, 3.7, 5.7); ctx.stroke(); }
+    else { ctx.beginPath(); ctx.arc(x, y - 14.5, 3.8, 0.15, 3); ctx.closePath(); ink('#8a2414', 1.1); }
+    /* hơi nước */
+    for (i = 0; i < 3; i++) {
+      var p = (t * 0.55 + i / 3) % 1;
+      ctx.fillStyle = 'rgba(255,255,255,' + Math.sin(p * 3.14) * 0.6 + ')'; oval(x - 11 + i * 11 + Math.sin(p * 6 + i) * 3, y - 43 - p * 14, 2 + p * 3.5, 2 + p * 3); ctx.fill();
+    }
+    rr(x - 17, y + 4, 34, 5, 2.5); ink('#4a2410', 1);
+    ctx.fillStyle = hurtNow ? '#ff5a22' : '#7be03a'; ctx.fillRect(x - 15.5, y + 5.5, 31 * Math.max(0, u.hp / u.max), 2);
+    ctx.restore();
   }
 
   /* hiệu ứng riêng mỗi cây ngay khoảnh khắc ra đòn */
@@ -3203,7 +3504,10 @@ window.ART2 = {
       else if (e.t === 'pop') { FX.boom(e.x, e.y, 96, false); burst(e.x, e.y + 6, 14, ['#c89060', '#8a5a34'], 80, 220, 0.6, 2.5); shake = Math.max(shake, 0.25); }
       else if (e.t === 'spores') burst(e.x, e.y, 18, ['#f0d0ff', '#b868e8', '#fff'], 70, 60, 0.5, 2.5);
       else if (e.t === 'fire') { FX.fire(e.x, e.y + 8, G.X0, G.W); shake = 0.4;
-      } else if (e.t === 'big') banner = { s: game.wave >= game.waves.length ? 'ĐỢT CUỐI CÙNG!' : 'CẢ ĐÀN KÉO TỚI!', t: 2.6 };
+      } else if (e.t === 'wind') banner = { s: game.wind > 0 ? 'GIÓ XUÔI »»' : game.wind < 0 ? '«« GIÓ NGƯỢC' : 'LẶNG GIÓ', t: 2.6 };
+      else if (e.t === 'warn') banner = { s: 'NƯỚC SẮP DÂNG!', t: 2.6 };
+      else if (e.t === 'ebb') banner = { s: 'NƯỚC RÚT', t: 2.2 };
+      else if (e.t === 'big') banner = { s: game.wave >= game.waves.length ? 'ĐỢT CUỐI CÙNG!' : 'CẢ ĐÀN KÉO TỚI!', t: 2.6 };
     });
     game.ev.length = 0;
   }
@@ -3274,11 +3578,21 @@ window.ART2 = {
   var shown = { game: null, p: 0 };
   /* rãnh tiến độ: đầu zombie chạy theo đợt, cờ đỏ đánh dấu đợt lớn */
   function progress(x, w) {
-    var endless = game.level.endless, n = endless ? 1 : game.level.waves.length;
-    text(endless ? 'Vô tận · Đợt ' + game.wave : 'Màn ' + (levelIdx + 1) + ' · Đợt ' + game.wave + '/' + n, x + w / 2, 11, 7.5, '#fff3c4');
+    var lv = game.level;
+    if (lv.mode === 'raid') {
+      var got = game.jars.filter(function (j) { return !j; }).length;
+      var left = Math.max(0, Math.ceil(lv.limit - game.time));
+      text('Màn ' + run.raid + ' · còn ' + left + 's', x + w / 2, 11, 7.5, left <= 30 ? '#ff9a8a' : '#fff3c4'); text('Hũ gạo ' + got + '/5', x + w / 2, 28, 9, '#ffe860');
+      return;
+    }
+    var endless = lv.endless, cake = lv.mode === 'cake', n = endless ? 1 : lv.waves.length;
+    var label = cake ? 'Bánh chín sau ' + Math.max(0, Math.ceil(lv.cookTime - game.time)) + ' giây'
+      : lv.mode === 'tower' ? 'Leo Tháp · Tầng ' + run.floor + ' · ' + game.wave + '/' + n
+      : endless ? (lv.mode === 'endless' ? 'Vô tận' : lv.mode === 'flood' ? 'Nước Nổi' : lv.name) + ' · Đợt ' + game.wave : 'Màn ' + (levelIdx + 1) + ' · Đợt ' + game.wave + '/' + n;
+    text(label, x + w / 2, 11, 7.5, '#fff3c4');
     if (endless) return;
     if (shown.game !== game) shown = { game: game, p: 0 };
-    shown.p += (game.wave / n - shown.p) * 0.06;
+    shown.p += ((cake ? game.time / lv.cookTime : game.wave / n) - shown.p) * 0.06;
     var y = 27, h = 8, p = Math.max(0, Math.min(1, shown.p));
     rr(x, y, w, h, 4); ctx.fillStyle = '#2a1206'; ctx.fill();
     if (p > 0.01) {
@@ -3288,7 +3602,7 @@ window.ART2 = {
     }
     rr(x, y, w, h, 4); ctx.strokeStyle = '#f2b52c'; ctx.lineWidth = 1.2; ctx.stroke();
     game.level.waves.forEach(function (wv, i) {
-      if (!wv.big) return;
+      if (!wv.big || cake) return;
       var fx = x + w * (i + 1) / n - 3, up = i < game.wave ? 2 : 0;
       art('flag', fx - 1, 17 - up, 10, 11.5);
     });
@@ -3301,7 +3615,9 @@ window.ART2 = {
     art('medal', 3, 1, 44, 43);
     if (belt) { text('BĂNG', 25, 16, 8, '#ffe860'); text('CHUYỀN', 25, 28, 7.5, '#ffe860'); }
     else {
-      art('sun', 14, 4 + Math.sin(clock * 3) * 0.5, 22, 21.5);
+      if (game.level.mode === 'raid') {
+        if (UI.sun.complete && UI.sun.width) { ctx.save(); ctx.imageSmoothingEnabled = true; ctx.drawImage(redden('sun', UI.sun), 14, 4 + Math.sin(clock * 3) * 0.5, 22, 21.5); ctx.restore(); }
+      } else art('sun', 14, 4 + Math.sin(clock * 3) * 0.5, 22, 21.5);
       var leeched = game.pests.some(function (q) { return E.PESTS[q.type].drain && !q.dead && q.x < G.W - 6; });
       text(String(Math.floor(game.dew)), 25, 33, 10.5, leeched ? '#ff9a8a' : '#fff8d0');
     }
@@ -3312,13 +3628,19 @@ window.ART2 = {
     }
     ctx.save(); if (belt) { ctx.beginPath(); ctx.rect(CARD.x - 3, 0, CARD_SPACE + 2, 46); ctx.clip(); }
     cards().forEach(function (id, i) {
-      var r = cardRect(i), d = E.UNITS[id], cd = !belt && game.cd[id] > 0 ? game.cd[id] / d.cd : 0, can = belt || (game.dew >= d.cost && !cd);
+      var raid = game.level.mode === 'raid';
+      var r = cardRect(i), d = raid ? { cost: game.level.cost[id] } : E.UNITS[id], cd = !belt && game.cd[id] > 0 ? game.cd[id] / d.cd : 0, can = belt || (game.dew >= d.cost && !cd);
       var on = sel === id && (!belt || cards().indexOf(id) === i), y = r.y + (on ? 2 : 0);
       if (on) { rr(r.x - 2, y - 1, r.w + 4, r.h + 3, 7); ctx.fillStyle = 'rgba(255,240,90,.9)'; ctx.fill(); }
       if (belt) beltTag(r.x, y, r.w, r.h + 1); else art('tag', r.x, y, r.w, r.h + 1);
       var face = A['face_' + id], fs = Math.min(27, r.w - 4);
       ctx.save(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
-      ctx.drawImage(face, r.x + (r.w - fs) / 2, y + (belt ? 36 : 30.5) - fs, fs, fs); ctx.restore();
+      if (raid) {
+        rr(r.x + 1, y + 6, r.w - 2, 24, 4); ctx.clip();
+        var ks = E.PESTS[id].boss ? 0.34 : 0.5; ctx.translate(r.x + r.w / 2, y + 29); ctx.scale(ks, ks);
+        Rig.pest(ctx, { type: id, x: 0, y: 0, t: 0, hp: 1, max: 1, slow: 0, flash: 0, jump: 0 }, 0, true);
+      } else ctx.drawImage(face, r.x + (r.w - fs) / 2, y + (belt ? 36 : 30.5) - fs, fs, fs);
+      ctx.restore();
       if (!belt) text(String(d.cost), r.x + r.w / 2, y + 35.5, 7.5, game.dew >= d.cost ? '#fff' : '#ffb0a0');
       text(String(i + 1), r.x + 6, y + 11, 5.5, '#ffd838');
       var shade = function (h) { ctx.save(); rr(r.x + 1, y + 5, r.w - 2, r.h - 5, 5); ctx.clip(); ctx.fillStyle = 'rgba(30,14,10,.48)'; ctx.fillRect(r.x, y, r.w, h); ctx.restore(); };
@@ -3327,7 +3649,8 @@ window.ART2 = {
     });
     ctx.restore();
     var s = BTN.shovel, cx = s.x + s.w / 2, cy = s.y + s.h / 2;
-    if (sel === 'shovel') { ctx.beginPath(); ctx.arc(cx, cy, 20, 0, 7); ctx.fillStyle = 'rgba(255,240,90,.9)'; ctx.fill(); art('round', cx - 18, cy - 18, 36, 36); }
+    if (game.level.mode === 'raid') { /* không có xẻng */ }
+    else if (sel === 'shovel') { ctx.beginPath(); ctx.arc(cx, cy, 20, 0, 7); ctx.fillStyle = 'rgba(255,240,90,.9)'; ctx.fill(); art('round', cx - 18, cy - 18, 36, 36); }
     else art('shovel', cx - 18, cy - 18, 36, 36);
     progress(347, 62);
     [BTN.speed, BTN.pause].forEach(function (b) { art('round', b.x, b.y, b.w, b.h); });
@@ -3346,7 +3669,15 @@ window.ART2 = {
   /* hồ nước và ô bùn */
   var MUD = [0, 1, 2].map(function (n) { var im = new Image(); im.src = asset('assets/ui/mud' + n + '.png'); return im; });
   function terrain() {
-    (painted ? [] : game.water).forEach(function (row) {
+    /* Mùa Nước Nổi: ngập từng hàng thì cắt đúng làn nước của sân mưa đã vẽ sẵn */
+    var wet = game.level.mod && game.level.mod.flood && A.hd.bg_rain123;
+    if (wet && !painted && wet.naturalWidth) game.water.forEach(function (row) {
+      var W = wet.naturalWidth, H = wet.naturalHeight, top = H * 167 / 941, lane = H * (901 - 167) / 941 / G.ROWS;
+      ctx.imageSmoothingEnabled = true;
+      ctx.drawImage(wet, W * G.X0 / G.W, top + row * lane, W * G.CW * G.COLS / G.W, lane, G.X0, G.Y0 + row * G.CH, G.CW * G.COLS, G.CH);
+      ctx.imageSmoothingEnabled = false;
+    });
+    (painted || wet ? [] : game.water).forEach(function (row) {
       var x0 = G.X0, y0 = G.Y0 + row * G.CH, w = G.CW * G.COLS, h = G.CH, i;
       var gr = ctx.createLinearGradient(0, y0, 0, y0 + h); gr.addColorStop(0, '#5ec0f0'); gr.addColorStop(1, '#2a78c0');
       ctx.fillStyle = gr; ctx.fillRect(x0, y0, w, h);
@@ -3417,12 +3748,24 @@ window.ART2 = {
     var cell = hover && sel && cellAt(hover);
     if (cell) {
       ctx.fillStyle = 'rgba(255,255,255,.18)';
-      ctx.fillRect(G.X0 + cell.c * G.CW, G.Y0, G.CW, G.CH * G.ROWS);
+      if (game.level.mode !== 'raid') ctx.fillRect(G.X0 + cell.c * G.CW, G.Y0, G.CW, G.CH * G.ROWS);   // Phá Vườn chỉ chọn hàng
       ctx.fillRect(G.X0, G.Y0 + cell.r * G.CH, G.CW * G.COLS, G.CH);
     }
     terrain();
+    if (game.warn !== null) {
+      ctx.fillStyle = 'rgba(60,170,255,' + (0.25 + 0.2 * Math.sin(clock * 9)) + ')';
+      ctx.fillRect(G.X0, G.Y0 + game.warn * G.CH, G.CW * G.COLS, G.CH);
+    }
+    if (game.wind) {
+      ctx.strokeStyle = 'rgba(255,255,255,.4)'; ctx.lineWidth = 1.2;
+      for (var wi = 0; wi < 14; wi++) {
+        var wx = ((wi * 97 + game.wind * clock * 190) % 520 + 520) % 520 - 20, wy = G.Y0 + (wi * 41) % (G.CH * G.ROWS);
+        ctx.beginPath(); ctx.moveTo(wx, wy); ctx.lineTo(wx + 22, wy - 1); ctx.stroke();
+      }
+    }
     for (var row = 0; row < G.ROWS; row++) {
       game.rocks.forEach(function (q) { if (q[1] === row) { shadow(E.cellX(q[0]), E.cellY(row), 15); blit(A.rock, E.cellX(q[0]), E.cellY(row) + 4); } });
+      if (game.level.mode === 'raid') drawJar(row);
       var dog = game.dogs[row];
       if (dog.state !== 'gone') {
         var run = dog.state === 'run';
@@ -3460,9 +3803,10 @@ window.ART2 = {
     game.dews.forEach(function (d) {
       var x = d.x, y = d.y, a = 1, ds = d.big ? 1.35 : 1;
       if (d.got) { var q = Math.min(1, d.got / 0.45), e = q * q; x += (26 - x) * e; y += (24 - y) * e; a = 1 - q * 0.6; }
+      if (!d.got && d.red && d.age > 9) a = 0.35 + 0.65 * Math.abs(Math.sin(clock * 8));   // sắp biến mất thì nhấp nháy
       ctx.globalAlpha = a;
       ctx.fillStyle = 'rgba(255,220,90,.3)'; ctx.beginPath(); ctx.arc(x, y - 6, (11 + Math.sin(clock * 5 + d.x) * 1.5) * ds, 0, 7); ctx.fill();
-      blit(A.dew, x, y + 10, ds * 1.35 * (1 + Math.sin(clock * 6) * 0.05), ds * 1.35 * (1 - Math.sin(clock * 6) * 0.05), Math.sin(clock * 2 + d.x) * 0.18);
+      blit(d.red ? redden('dew', A.dew) : A.dew, x, y + 10, ds * 1.35 * (1 + Math.sin(clock * 6) * 0.05), ds * 1.35 * (1 - Math.sin(clock * 6) * 0.05), Math.sin(clock * 2 + d.x) * 0.18);
       ctx.globalAlpha = 1;
     });
     parts.forEach(function (q) {
@@ -3493,7 +3837,7 @@ window.ART2 = {
       } else { ctx.fillStyle = q.c; ctx.fillRect(q.x - q.s / 2, q.y - q.s / 2, q.s, q.s); }
     });
 
-    if (cell && sel !== 'shovel' && game.fits(sel, cell.c, cell.r)) {
+    if (cell && sel !== 'shovel' && game.level.mode !== 'raid' && game.fits(sel, cell.c, cell.r)) {
       ctx.globalAlpha = 0.55;
       drawUnit({ id: sel, x: E.cellX(cell.c), y: E.cellY(cell.r), hp: 1, max: 1, act: 5 }, true);
       ctx.globalAlpha = 1;
@@ -3673,6 +4017,12 @@ window.ART2 = {
   /* ---------- menu (DOM) ---------- */
   function show(html, cls) {
     ui.className = cls || ''; ui.innerHTML = html;
+    Array.prototype.forEach.call(ui.querySelectorAll('canvas[data-pest]'), function (c) {
+      c.width = 120; c.height = 120;
+      var g = c.getContext('2d'), k = E.PESTS[c.dataset.pest].boss ? 1.45 : 2.2;
+      g.translate(60, 114); g.scale(k, k);
+      Rig.pest(g, { type: c.dataset.pest, x: 0, y: 0, t: 0, hp: 1, max: 1, slow: 0, flash: 0, jump: 0 }, 0, true);
+    });
     Array.prototype.forEach.call(ui.querySelectorAll('canvas[data-art]'), function (c) {
       var img = A[c.dataset.art]; if (Array.isArray(img)) img = img[0];
       var g = c.getContext('2d');
@@ -3700,6 +4050,7 @@ window.ART2 = {
   }
 
   var paths = {
+    back:'M19 12H5M11 5l-7 7 7 7', play:'M8 5l11 7-11 7z',
     lock:'M7 10V7a5 5 0 0 1 10 0v3M5 10h14v11H5zM12 14v3',
     crown:'M4 17 2 6l6 5 4-8 4 8 6-5-2 11zM5 21h14',
     star:'M12 2l3 6.5 7 1-5 5 1 7-6-3.4-6 3.4 1-7-5-5 7-1z',
@@ -3755,7 +4106,60 @@ window.ART2 = {
       }).join('');
       show('<div class="map2"><div class="head">' + btn('title', '← Về') + '<h3>Chọn màn</h3><div class="total">' + icon('star') + ' ' + total + '/' + LV.length * 3 + '</div></div>' +
         '<div class="chaps">' + tabs + '</div><div class="scenes">' + cards + '</div>' +
-        btn('endless', save.done >= 8 ? '∞ Vô tận (kỷ lục ' + save.best + ')' : icon('lock') + ' Vô tận (qua màn 8)', save.done >= 8 ? 'class="go"' : 'disabled') + '</div>', 'panel');
+        btn('modes', save.done >= 8 ? 'Chế độ mở rộng' : icon('lock') + ' Chế độ mở rộng (qua màn 8)', save.done >= 8 ? 'class="go"' : 'disabled') + '</div>', 'panel');
+    },
+    modes: function () {
+      var rec = save.rec || {};
+      function tile(id, mark, label, note) { return btn('mode', '<span class="mark">' + mark + '</span><b>' + label + '</b><small>' + note + '</small>', 'class="gtile" data-id="' + id + '"'); }
+      show('<h3>Chế độ mở rộng</h3><div class="gpick five">' +
+        tile('endless', '∞', 'Vô Tận', 'Kỷ lục ' + save.best + ' đợt') +
+        tile('tower', '▲', 'Leo Tháp', 'Cao nhất tầng ' + (rec.tower || 0)) +
+        tile('wind', '≋', 'Gió Mùa', 'Kỷ lục ' + (rec.wind || 0) + ' đợt') +
+        tile('flood', '≈', 'Mùa Nước Nổi', 'Kỷ lục ' + (rec.flood || 0) + ' đợt') +
+        tile('cake', '▣', 'Nồi Bánh Chưng', 'Đã chín ' + (rec.cake || 0) + ' nồi') +
+        tile('raid', '☠', 'Phá Vườn', 'Qua ' + (rec.raid || 0) + '/' + window.RAID_N + ' màn') +
+        '</div><div class="row">' + btn('levels', '← Về') + '</div>', 'panel');
+    },
+    raid: function () {
+      var done = (save.rec || {}).raid || 0, list = '';
+      for (var i = 1; i <= window.RAID_N; i++) list += btn('raid', '<b>' + i + '</b><small>' + (i <= done ? '✓ đã cướp' : i === done + 1 ? 'mới' : 'khóa') + '</small>', 'class="gtile" data-i="' + i + '"' + (i > done + 1 ? ' disabled' : ''));
+      show('<h3>Phá Vườn</h3><p>Mày là phe quái. Đi cướp hũ gạo.</p><div class="gpick ten">' + list + '</div><div class="row">' + btn('modes', '← Về') + '</div>', 'panel');
+    },
+    raidpick: function () {
+      var l = modeLevel, keep = 0, old = ui.querySelector('.shelf'); if (old) keep = old.scrollTop;
+      raidDeck = raidDeck.filter(function (id) { return l.cards.indexOf(id) >= 0; });
+      function face(id) { return '<canvas data-pest="' + id + '"></canvas>'; }
+      var slots = '', i;
+      for (i = 0; i < RAID_DECK; i++) slots += raidDeck[i] ? btn('pest', face(raidDeck[i]) + '<i>' + l.cost[raidDeck[i]] + '</i>', 'class="slot" data-id="' + raidDeck[i] + '"') : '<div class="slot">' + (i + 1) + '</div>';
+      var shelf = l.cards.map(function (id) {
+        var p = E.PESTS[id];
+        return btn('pest', face(id) + '<span>' + p.name.replace('Zombie ', '') + '</span><i>' + l.cost[id] + ' đỏ</i>', 'class="pick' + (raidDeck.indexOf(id) >= 0 ? ' on' : '') + '" data-id="' + id + '" title="' + (p.info || '') + '"');
+      }).join('');
+      show('<div class="deck2">' + btn('raidmenu', icon('back'), 'class="back" aria-label="Về"') + '<h3>' + l.name + '</h3><p class="mode">' + l.intro + '</p>' +
+        '<div class="slots">' + slots + '</div><div class="shelf">' + shelf + '</div>' +
+        btn('start', icon('play'), 'aria-label="Vào phá" ' + (raidDeck.length ? 'class="go start"' : 'class="start" disabled')) + '</div>', 'panel');
+      var now = ui.querySelector('.shelf'); if (now) now.scrollTop = keep;
+    },
+    modeend: function (res) {
+      var l = game.level, rec = save.rec || {}, win = res === 'win', title, body = '';
+      if (l.mode === 'tower') {
+        title = win ? 'Qua tầng ' + run.floor + '!' : 'Ngã ở tầng ' + run.floor;
+        if (win) {
+          var left = Object.keys(PERKS).sort(function () { return Math.random() - 0.5; }).slice(0, 3);
+          body = '<p>Chọn một phúc lợi để leo tiếp</p><div class="gpick">' + left.map(function (id) {
+            return btn('perk', '<b>' + PERKS[id][0] + '</b><small>' + PERKS[id][1] + '</small>', 'class="gtile" data-id="' + id + '"');
+          }).join('') + '</div>';
+        }
+      } else if (l.mode === 'raid') {
+        title = win ? 'Cướp sạch vườn!' : 'Hết giờ mất rồi!';
+        show('<h3 class="' + (win ? 'win' : 'lose') + '">' + title + '</h3>' + (lastCoin ? '<p>+' + lastCoin + ' xu</p>' : '') + '<div class="row">' +
+          btn('modes', 'Chế độ khác') + btn('restart', win ? 'Chơi lại' : 'Thử lại', win ? '' : 'class="go"') +
+          (win && run.raid < window.RAID_N ? btn('raid', 'Màn tiếp', 'class="go" data-i="' + (run.raid + 1) + '"') : '') + '</div>', 'panel');
+        return;
+      } else if (l.mode === 'cake') title = win ? 'Bánh chín rồi!' : 'Nồi bánh đổ mất rồi!';
+      else { title = 'Trụ được ' + game.wave + ' đợt!'; body = '<p>Kỷ lục: ' + (l.mode === 'endless' ? save.best : rec[l.mode] || 0) + ' đợt</p>'; }
+      show('<h3 class="' + (win ? 'win' : 'lose') + '">' + title + '</h3>' + (lastCoin ? '<p>+' + lastCoin + ' xu</p>' : '') + body + '<div class="row">' +
+        btn('modes', 'Chế độ khác') + (l.mode === 'tower' && win ? '' : btn('restart', l.mode === 'tower' ? 'Leo lại từ đầu' : 'Chơi lại', 'class="go"')) + '</div>', 'panel');
     },
     shop: function () {
       var have = save.bonus || 0; for (var k in save.stars) have += save.stars[k];
@@ -3811,10 +4215,9 @@ window.ART2 = {
         return btn('toggle', mug(id) + '<span>' + u.name + '</span><i>' + u.cost + ' nắng</i>', 'class="pick' + (on ? ' on' : '') + '" data-id="' + id + '" title="' + u.info + '"');
       }).join('');
       if (!peek || peek.level !== l) buildPeek(l, Object.keys(seen));
-      show('<div class="deck2"><h3>' + (l.endless ? '' : 'Màn ' + (levelIdx + 1) + ': ') + l.name + '</h3>' +
+      show('<div class="deck2">' + btn(levelIdx < 0 ? 'modes' : 'levels', icon('back'), 'class="back" aria-label="Về"') + '<h3>' + (levelIdx < 0 ? '' : 'Màn ' + (levelIdx + 1) + ': ') + l.name + '</h3>' + (levelIdx < 0 ? '<p class="mode">' + l.intro + '</p>' : '') +
         (belt ? '<p>Màn này không cần chọn cây</p>' : '<div class="slots">' + slots + '</div><div class="shelf">' + shelf + '</div>') +
-        '<div class="bottom">' + btn('levels', '← Về') +
-        btn('start', 'Ra vườn!', deck.length || belt ? 'class="go"' : 'disabled') + '</div></div>', 'panel deckview');
+        btn('start', icon('play'), 'aria-label="Ra vườn" ' + (deck.length || belt ? 'class="go start"' : 'class="start" disabled')) + '</div>', 'panel deckview');
       var now = ui.querySelector('.shelf'); if (now) now.scrollTop = keep;
     },
     book: function () {
@@ -3863,7 +4266,7 @@ window.ART2 = {
     pause: function () {
       paused = true;
       show('<h3>Tạm dừng</h3><div class="col">' + btn('resume', 'Chơi tiếp') + btn('restart', 'Làm lại') +
-        btn('settings', 'Cài đặt') + btn('levels', 'Chọn màn') + '</div>', 'panel dim pausebox');
+        btn('settings', 'Cài đặt') + btn(levelIdx < 0 ? 'modes' : 'levels', levelIdx < 0 ? 'Chế độ khác' : 'Chọn màn') + '</div>', 'panel dim pausebox');
     },
     win: function () {
       var last = levelIdx === LV.length - 1, st = save.stars[levelIdx] || 1;
@@ -3885,24 +4288,35 @@ window.ART2 = {
   };
   var lastStars = 0, lastBonus = 0, lastCoin = 0, shopTab = '';
   var guideTab = '', setTab = '';
-  function levelAt(i) { return i < 0 ? window.ENDLESS : LV[i]; }
+  /* chế độ mở rộng dùng levelIdx = -1; mode cho biết đang chơi chế độ nào */
+  var mode = 'endless', modeLevel = null, run = { floor: 1, perk: {}, raid: 1 }, lost = false;
+  function levelAt(i) { return i < 0 ? modeLevel : LV[i]; }
+  var PERKS = {
+    dmg: ['Hạt giống khỏe', '+15% sát thương', 0.15], sun: ['Kho nắng', '+100 nắng đầu trận', 100], cd: ['Ươm nhanh', 'Hồi cây nhanh 10%', 0.1],
+    hp: ['Vỏ dày', 'Cây thêm 20% máu', 0.2], prod: ['Phân bón', 'Nắng nhận thêm 15%', 0.15]
+  };
 
   function pickLevel(i) {
     pages.plants = pages.enemies = 0; levelIdx = i; game = null;
+    if (i < 0) modeLevel = window.makeMode(mode, mode === 'raid' ? run.raid : run.floor);
     if (i >= 0) chapter = Math.floor(i / 8);
     deck = [];   // người chơi tự chọn cây, không chọn sẵn
-    screens.deck();
+    if (i < 0 && mode === 'raid') { raidDeck = []; screens.raidpick(); } else screens.deck();   // không chọn sẵn quái
   }
+  var RAID_DECK = 6, raidDeck = [];
+  function costOf(id) { var l = game.level; return l.cost ? l.cost[id] : E.UNITS[id].cost; }
   function start() {
     var l = levelAt(levelIdx);
-    var order = unitsOf(l).filter(function (id, k, a) { return a.indexOf(id) === k && deck.indexOf(id) >= 0 && !window.plantLock(l, id); });
+    var order = l.mode === 'raid' ? raidDeck.filter(function (id) { return l.cards.indexOf(id) >= 0; }) : unitsOf(l).filter(function (id, k, a) { return a.indexOf(id) === k && deck.indexOf(id) >= 0 && !window.plantLock(l, id); });
     var level = l;
     if (l.endless) { level = Object.assign({}, l, { waves: l.waves.slice() }); }
-    var hp = levelIdx < 0 ? 1.1 : 1 + Math.floor(levelIdx / 8) * 0.015 + (levelIdx % 8) * 0.004;
-    game = E.create(level, order, null, { hp: hp, up: save.up });
+    var hp = l.mode === 'tower' ? 1 + (run.floor - 1) * 0.06 : levelIdx < 0 ? 1.1 : 1 + Math.floor(levelIdx / 8) * 0.015 + (levelIdx % 8) * 0.004;
+    lost = false;
+    game = E.create(level, order, null, { hp: hp, up: save.up, perk: l.mode === 'tower' ? run.perk : null });
     CARD.w = Math.min(33, Math.floor(CARD_SPACE / (game.level.mod && game.level.mod.belt ? 7 : game.deck.length)) - 2);
     sel = null; paused = false; speed = 1; parts = []; beltX = []; banner = null; shake = 0;
     hide();
+    if (l.mode === 'raid') banner = { s: l.name, t: 2.2 };
     var t = game.level.theme;
     music(levelIdx >= 0 && levelIdx % 8 === 7 ? 'boss' : t === 'night' || t === 'rain' || t === 'swamp' ? 'night' : 'day');
   }
@@ -3915,17 +4329,27 @@ window.ART2 = {
       pages[b.dataset.list] += +b.dataset.step;
       if (b.dataset.list === 'guide') screens.book(); else screens.deck();
     } else if (a === 'pick') pickLevel(+b.dataset.i);
+    else if (a === 'raidmenu') screens.raid();
+    else if (a === 'pest') {
+      var pi = raidDeck.indexOf(b.dataset.id);
+      if (pi >= 0) raidDeck.splice(pi, 1); else if (raidDeck.length < RAID_DECK) raidDeck.push(b.dataset.id); else sfx('deny');
+      screens.raidpick();
+    }
     else if (a === 'toggle') {
       var id = b.dataset.id, i = deck.indexOf(id);
       if (i >= 0) deck.splice(i, 1); else if (deck.length < maxDeck()) deck.push(id); else sfx('deny');
       screens.deck();
-    } else if (a === 'start' || a === 'restart') start();
+    } else if (a === 'restart' && lost && mode === 'tower' && levelIdx < 0) { run = { floor: 1, perk: {} }; pickLevel(-1); }
+    else if (a === 'restart' && levelIdx < 0 && mode === 'raid') pickLevel(-1);   // Phá Vườn: chơi lại cũng cho chọn quái lại
+    else if (a === 'start' || a === 'restart') start();
     else if (a === 'next') pickLevel(levelIdx + 1);
     else if (a === 'resume') { paused = false; hide(); }
     else if (a === 'back') screens.pause();
     else if (a === 'home') { if (!game || confirm('Thoát trận đang chơi và về trang chính?')) location.href = '../index.html'; }
     else if (a === 'chapter') { chapter = +b.dataset.c; screens.levels(); }
-    else if (a === 'endless') pickLevel(-1);
+    else if (a === 'mode') { mode = b.dataset.id; run = { floor: 1, perk: {} }; if (mode === 'raid') screens.raid(); else pickLevel(-1); }
+    else if (a === 'raid') { mode = 'raid'; run.raid = +b.dataset.i; pickLevel(-1); }
+    else if (a === 'perk') { var pk = b.dataset.id; run.perk[pk] = (run.perk[pk] || 0) + PERKS[pk][2]; run.floor++; pickLevel(-1); }
     else if (a === 'music' || a === 'sfx') { save[a] = !save[a]; persist(); audio(); screens.settings(); }
     else if (a === 'buy') { var uid = b.dataset.id; save.up[uid] = (save.up[uid] || 0) + 1; save.upAt = Date.now(); persist(); screens.shop(); }
     else if (a === 'stab') { setTab = b.dataset.id; screens.settings(); }
@@ -3935,7 +4359,7 @@ window.ART2 = {
     else if (a === 'slot') { if (wallet() >= SLOT_PRICE[save.slots || 0]) { save.slots = (save.slots || 0) + 1; persist(); } screens.shop(); }
     else if (a === 'shake') { save.shake = !save.shake; persist(); screens.settings(); }
     else if (a === 'fullscreen') { wantFull = !isFullscreen(); toggleFullscreen().then(function () { screens.settings(); }); }
-    else if (a === 'reset') { if (confirm('Xóa toàn bộ tiến trình?')) { save.done = 0; save.stars = {}; save.best = 0; save.bonus = 0; save.coin = 0; save.own = {}; save.slots = 0; save.up = {}; save.upAt = 0; save.reset = Date.now(); chapter = 0; persist(); screens.settings(); } }
+    else if (a === 'reset') { if (confirm('Xóa toàn bộ tiến trình?')) { save.done = 0; save.stars = {}; save.best = 0; save.bonus = 0; save.coin = 0; save.own = {}; save.slots = 0; save.up = {}; save.upAt = 0; save.rec = {}; save.reset = Date.now(); chapter = 0; persist(); screens.settings(); } }
     else { if (a === 'book') { guideTab = ''; pages.guide = 0; } if (a === 'shop') shopTab = ''; if (a === 'settings') setTab = ''; screens[a](); }
     if (!game) music('menu');
   });
@@ -4029,7 +4453,7 @@ window.ART2 = {
   function inRect(m, r) { return m.x >= r.x && m.x < r.x + r.w && m.y >= r.y && m.y < r.y + r.h; }
   function choose(id) {
     if (sel === id) { sel = null; return; }
-    if (id !== 'shovel' && !(game.level.mod && game.level.mod.belt) && (game.dew < E.UNITS[id].cost || game.cd[id] > 0)) { sfx('deny'); return; }
+    if (id !== 'shovel' && !(game.level.mod && game.level.mod.belt) && (game.dew < costOf(id) || game.cd[id] > 0)) { sfx('deny'); return; }
     sel = id; sfx('click');
   }
   cv.addEventListener('pointermove', function (e) { if (e.pointerType !== 'touch') hover = pos(e); });
@@ -4042,17 +4466,21 @@ window.ART2 = {
     audio();
     var m = pos(e);
     if (e.pointerType !== 'touch') hover = m;
-    var dewRad = e.pointerType === 'touch' ? 22 : 15;
+    var raid = game.level.mode === 'raid';
+    var dewRad = raid ? (e.pointerType === 'touch' ? 30 : 24) : e.pointerType === 'touch' ? 22 : 15;
+    var hit = false;
     for (var i = game.dews.length - 1; i >= 0; i--) {
       var d = game.dews[i];
-      if (!d.got && Math.hypot(m.x - d.x, m.y - (d.y - 7)) < dewRad) { game.collect(d); return; }
+      if (!d.got && Math.hypot(m.x - d.x, m.y - (d.y - 7)) < dewRad) { game.collect(d); if (!raid) return; hit = true; }   // Phá Vườn: nhặt cả chùm, không thả nhầm quái
     }
+    if (hit) return;
     for (i = 0; i < cards().length; i++) if (inRect(m, cardRect(i))) { choose(cards()[i]); return; }
     if (inRect(m, BTN.shovel)) { choose('shovel'); return; }
     if (inRect(m, BTN.speed)) { speed = speed === 1 ? 2 : 1; return; }
     if (inRect(m, BTN.pause)) { screens.pause(); return; }
     var c = cellAt(m);
     if (!c || !sel) return;
+    if (game.level.mode === 'raid') { if (game.deploy(sel, c.r)) sel = null; else sfx('deny'); return; }   // thả xong bỏ chọn, muốn thả nữa thì bấm thẻ lại
     if (sel === 'shovel') { if (game.remove(c.c, c.r)) sel = null; }
     else { var k = game.level.mod && game.level.mod.belt ? game.belt.indexOf(sel) : -1; if (game.place(sel, c.c, c.r)) { if (k >= 0) beltX.splice(k, 1); sel = null; } else sfx('deny'); }
   });
@@ -4067,7 +4495,7 @@ window.ART2 = {
     if (paused) return;
     var n = e.key === '0' ? 10 : +e.key;
     if (n >= 1 && n <= cards().length) choose(cards()[n - 1]);
-    else if (e.key === 'x' || e.key === 'X') choose('shovel');
+    else if ((e.key === 'x' || e.key === 'X') && game.level.mode !== 'raid') choose('shovel');
     else if (e.key === 'f' || e.key === 'F') speed = speed === 1 ? 2 : 1;
   });
   document.addEventListener('visibilitychange', function () {
@@ -4105,12 +4533,29 @@ window.ART2 = {
         while (acc >= STEP) { game.update(STEP); acc -= STEP; }
         endT = 0;
         /* kỷ lục Vô tận lưu ngay khi qua đợt mới, thoát giữa chừng cũng không mất */
-        if (game.level.endless && game.wave > save.best) { save.best = game.wave; persist(); }
+        var gm = game.level.mode;
+        if (gm === 'endless' && game.wave > save.best) { save.best = game.wave; persist(); }
+        else if (game.level.endless && gm !== 'endless' && game.wave > ((save.rec || {})[gm] || 0)) { save.rec = save.rec || {}; save.rec[gm] = game.wave; persist(); }
       } else if (game.status !== 'shown') {
         endT += dt;
         if (endT > 1.2) {
           var res = game.status; game.status = 'shown'; sel = null;
-          if (game.level.endless) { save.best = Math.max(save.best, game.wave); save.bonus += Math.floor(game.wave / 5); lastCoin = game.wave * 6; save.coin += lastCoin; persist(); }
+          if (game.level.mode) {
+            var won = res === 'win'; lost = !won; save.rec = save.rec || {};
+            if (game.level.endless) { if (game.level.mode === 'endless') save.best = Math.max(save.best, game.wave); save.bonus += Math.floor(game.wave / 5); lastCoin = game.wave * 6; }
+            else if (game.level.mode === 'tower') {
+              lastCoin = won ? 40 + run.floor * 15 : run.floor * 5;
+              if (won) { if (run.floor % 2 === 0) save.bonus += 1; save.rec.tower = Math.max(save.rec.tower || 0, run.floor); }
+            } else if (game.level.mode === 'raid') {
+              var first = won && run.raid > (save.rec.raid || 0);
+              lastCoin = !won ? 0 : first ? 60 + run.raid * 10 : 10;
+              if (first) { save.bonus += 1; save.rec.raid = run.raid; }
+            } else {
+              lastCoin = won ? 150 : game.wave * 4;
+              if (won) { save.bonus += 2; save.rec.cake = (save.rec.cake || 0) + 1; }
+            }
+            save.coin += lastCoin; persist();
+          }
           else if (res === 'win') {
             lastBonus = save.stars[levelIdx] ? 1 : 0; save.bonus += lastBonus;   // chơi lại màn đã qua: +1 sao cày
             var used = game.dogs.filter(function (d) { return d.state !== 'ready'; }).length;
@@ -4120,7 +4565,7 @@ window.ART2 = {
             save.done = Math.max(save.done, levelIdx + 1); persist();
           }
           else { lastCoin = game.wave * 3; save.coin += lastCoin; persist(); }
-          screens[res]();
+          if (game.level.mode) screens.modeend(res); else screens[res]();
           if (window.party) window.party(stage, res === 'win');
         }
       }
@@ -4135,7 +4580,7 @@ window.ART2 = {
     advance(dt); render();
     requestAnimationFrame(frame);
   }
-  window.__gv = { get game() { return game; }, start: function (i) { pickLevel(i); deck = unitsOf(levelAt(i)).filter(function (id, k, a) { return a.indexOf(id) === k && !window.plantLock(levelAt(i), id); }).slice(0, maxDeck()); start(); }, advance: function (sec) { for (var i = 0; i < sec * 30; i++) advance(1 / 30); render(); } };
+  window.__gv = { get game() { return game; }, start: function (i, m) { if (m) mode = m; pickLevel(i); deck = unitsOf(levelAt(i)).filter(function (id, k, a) { return a.indexOf(id) === k && !window.plantLock(levelAt(i), id); }).slice(0, maxDeck()); if (i < 0 && mode === 'raid') raidDeck = deck.slice(0, RAID_DECK); start(); }, advance: function (sec) { for (var i = 0; i < sec * 30; i++) advance(1 / 30); render(); } };
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(function () {});
   chapter = Math.min(window.CHAPTERS.length - 1, Math.floor(save.done / 8));
   screens.title();
