@@ -3,14 +3,14 @@
   var G = { X0: 62, Y0: 50, CW: 42, CH: 43, COLS: 9, ROWS: 5, W: 480, H: 270 };
 
   var UNITS = {
-    lamp:    { name: 'Hướng Dương', cost: 50,  cd: 5,  hp: 300,  info: 'Hút ánh nắng: cứ 9 giây cho 25 nắng.' },
-    corn:    { name: 'Bắp Liên Thanh', cost: 100, cd: 5,  hp: 300,  info: 'Bắn hạt bắp dọc hàng. Không với tới quạ.' },
+    lamp:    { name: 'Vạn Thọ Đèn', cost: 50,  cd: 5,  hp: 300,  info: 'Hút ánh nắng: cứ 9 giây cho 25 nắng.' },
+    corn:    { name: 'Bắp Liên Thanh', cost: 100, cd: 5,  hp: 300,  info: 'Bắn hạt bắp dọc hàng. Không với tới quái bay.' },
     bamboo:  { name: 'Rào Tre', cost: 50,  cd: 18, hp: 3600, info: 'Khóm tre rất dai, giữ chân địch. Quạ bay qua được.' },
-    lotus:   { name: 'Sen Sương', cost: 175, cd: 7,  hp: 300,  info: 'Bắn giọt nước lạnh làm chậm. Bắn được quạ.' },
+    lotus:   { name: 'Sen Sương', cost: 175, cd: 7,  hp: 300,  info: 'Bắn giọt nước lạnh làm chậm. Bắn được quái bay.' },
     banana:  { name: 'Chuối Quăng', cost: 150, cd: 7,  hp: 300,  info: 'Quăng nải chuối bay đi rồi quay về, xuyên mọi địch.' },
     durian:  { name: 'Sầu Riêng Gai', cost: 125, cd: 7,  hp: 300,  info: 'Nằm sát đất, châm địch đi qua. Không bị gặm.' },
     coconut: { name: 'Dừa Nổ', cost: 150, cd: 25, hp: 9999, info: 'Nổ một phát, quét sạch vùng 3×3.' },
-    mia:     { name: 'Mía Phóng', cost: 200, cd: 7,  hp: 300,  info: 'Phóng hai đốt mía liền tay. Không với tới quạ.' },
+    mia:     { name: 'Mía Phóng', cost: 200, cd: 7,  hp: 300,  info: 'Phóng hai đốt mía liền tay. Không với tới quái bay.' },
     nam:     { name: 'Nấm Pháo', cost: 175, cd: 8,  hp: 300,  info: 'Câu bom bào tử nổ lan sang cả hàng bên. Vỏ cua không đỡ được.' },
     ot:      { name: 'Ớt Lửa', cost: 125, cd: 28, hp: 9999, info: 'Bùng lửa thiêu cả hàng sau 1 giây.' },
     scare:   { name: 'Bù Nhìn Rơm', cost: 100, cd: 12, hp: 300,  info: 'Tăng 30% sát thương cho cây tấn công trong 8 ô quanh nó.' },
@@ -18,26 +18,32 @@
     clock:   { name: 'Hoa Mười Giờ', cost: 125, cd: 10, hp: 300,  info: 'Phấn hoa làm chậm 30% quái trong vùng 3×3 quanh nó.' },
     well:    { name: 'Giếng Nắng', cost: 125, cd: 12, hp: 300,  info: 'Hứng ánh nắng phản chiếu: 50 nắng mỗi 14 giây, không cần trời.' },
     aloe:    { name: 'Lô Hội', cost: 100, cd: 8, hp: 300, info: 'Tiết nhựa chữa lành cây xung quanh (vùng 3×3): mỗi giây hồi 3% máu, tối thiểu 12.' },
-    pepper:  { name: 'Tiêu Xuyên', cost: 150, cd: 7, hp: 300, info: 'Bắn hạt tiêu xuyên qua mọi địch trên hàng. Không với tới quạ.' },
+    pepper:  { name: 'Tiêu Xuyên', cost: 150, cd: 7, hp: 300, info: 'Bắn hạt tiêu xuyên qua mọi địch trên hàng. Không với tới quái bay.' },
     vine:    { name: 'Dây Leo Trói', cost: 75, cd: 10, hp: 300, info: 'Mỗi 9 giây trói chặt kẻ địch gần nhất trong 3 ô trước mặt 3 giây. Không trói được trùm và quái bay.' },
     lemon:   { name: 'Chanh Axit', cost: 175, cd: 8, hp: 300, info: 'Phun axit: địch bị ăn mòn 5 giây, chịu thêm 50% sát thương và đạn thẳng xuyên được mai cua.' },
-    cactus:  { name: 'Xương Rồng', cost: 175, cd: 7, hp: 300, info: 'Bắn kim gai ra 3 hàng cùng lúc (hàng của nó và hai hàng kề bên). Không với tới quạ.' },
+    cactus:  { name: 'Xương Rồng', cost: 175, cd: 7, hp: 300, info: 'Bắn kim gai ra 3 hàng cùng lúc (hàng của nó và hai hàng kề bên). Không với tới quái bay.' },
     whip:    { name: 'Mướp Quật', cost: 125, cd: 8, hp: 400, info: 'Quật roi tầm gần (khoảng 2 ô), sát thương lớn và đẩy lùi kẻ địch. Không đẩy được trùm.' },
     mine:    { name: 'Khoai Mìn', cost: 25, cd: 20, hp: 300, info: 'Chôn dưới đất 10 giây rồi nổ khi có địch giẫm lên: sát thương lớn vùng nhỏ. Địch đi qua không gặm nó.' },
     trap:    { name: 'Hoa Ăn Thịt', cost: 150, cd: 14, hp: 300, info: 'Nuốt chửng một con (không phải trùm) ở sát trước mặt rồi nhai 15 giây.' },
     twin:    { name: 'Hướng Dương Đôi', cost: 150, cd: 7, hp: 300, info: 'Hai đầu hoa, mỗi lần cho gấp đôi nắng (50 mỗi 9 giây).' },
-    repeat:  { name: 'Bắp Hai Nòng', cost: 200, cd: 6, hp: 300, info: 'Bắn liền hai hạt bắp mỗi lượt. Không với tới quạ.' },
-    triple:  { name: 'Bắp Ba Đầu', cost: 275, cd: 7, hp: 300, info: 'Ba đầu bắn ra 3 hàng cùng lúc (hàng của nó và hai hàng kề bên). Không với tới quạ.' },
+    repeat:  { name: 'Bắp Hai Nòng', cost: 200, cd: 6, hp: 300, info: 'Bắn liền hai hạt bắp mỗi lượt. Không với tới quái bay.' },
+    triple:  { name: 'Bắp Ba Đầu', cost: 275, cd: 7, hp: 300, info: 'Ba đầu bắn ra 3 hàng cùng lúc (hàng của nó và hai hàng kề bên). Không với tới quái bay.' },
+    namsang: { name: 'Nấm Sáng', cost: 25, cd: 4, hp: 300, info: 'Phun đốm sáng tầm ngắn (3 ô). Rẻ, hợp đánh đêm.' },
+    domdom:  { name: 'Đèn Đom Đóm', cost: 25, cd: 5, hp: 300, info: 'Đom đóm gom nắng: cứ 11 giây cho 25 nắng, trồng được cả khi trời tối.' },
+    quynh:   { name: 'Hoa Quỳnh', cost: 200, cd: 30, hp: 9999, info: 'Nở một lần dưới trăng: mọi quái trên sân mất 500 máu.' },
+    trinhnu: { name: 'Trinh Nữ', cost: 75, cd: 14, hp: 300, info: 'Ru ngủ 8 giây con quái đầu tiên tới gần, rồi khép lá biến mất. Trùm không ngủ.' },
+    namtrang:{ name: 'Nấm Trăng', cost: 100, cd: 10, hp: 300, info: 'Mỗi 8 giây dọa quái trước mặt (2 ô) lùi một ô. Trùm không sợ.' },
+    denlong: { name: 'Đèn Lồng', cost: 50, cd: 8, hp: 300, info: 'Soi sáng, xua sương mù quanh nó.' },
     lily:    { name: 'Lá Súng', cost: 25, cd: 4, hp: 300, info: 'Chỉ trồng trên mặt nước. Cây thường muốn trồng trên nước phải đặt lên Lá Súng.', aqua: true },
     kelp:    { name: 'Tảo Quấn', cost: 125, cd: 18, hp: 300, info: 'Chỉ trồng trên nước. Kéo chìm một kẻ địch bước tới sát nó (trùm chỉ bị thương nặng), rồi biến mất.', aqua: true },
     cattail: { name: 'Cỏ Nến', cost: 225, cd: 9, hp: 300, info: 'Chỉ trồng trên nước. Bắn kim tự dẫn tới mọi hàng, trúng cả quái bay.', aqua: true },
     mangrove:{ name: 'Đước Gai', cost: 100, cd: 14, hp: 4500, info: 'Chỉ trồng trên ô bùn. Rễ chống rất dai, phản 35% sát thương mỗi khi bị gặm.', mud: true },
-    reed:    { name: 'Sậy Phóng Lao', cost: 175, cd: 8, hp: 300, info: 'Chỉ trồng trên ô bùn. Phóng lao rất nhanh, sát thương lớn. Không với tới quạ.', mud: true }
+    reed:    { name: 'Sậy Phóng Lao', cost: 175, cd: 8, hp: 300, info: 'Chỉ trồng trên ô bùn. Phóng lao rất nhanh, sát thương lớn. Không với tới quái bay.', mud: true }
   };
 
   var PESTS = {
-    mouse:    { name: 'Chuột Đồng', hp: 200,  speed: 9,   bite: 45,  info: 'Lính quèn, đi thành đàn.' },
-    potmouse: { name: 'Chuột Đội Nồi', hp: 600, speed: 9, bite: 45,  info: 'Cái nồi đỡ được nhiều đòn.' },
+    mouse:    { name: 'Zombie Nón Lá', hp: 200,  speed: 9,   bite: 45,  info: 'Lính quèn, đi thành đàn.' },
+    potmouse: { name: 'Zombie Nồi Đất', hp: 600, speed: 9, bite: 45,  info: 'Cái nồi đỡ được nhiều đòn.' },
     snail:    { name: 'Ốc Bươu', hp: 1100, speed: 5.5, bite: 50,  info: 'Chậm mà vỏ dày.' },
     hopper:   { name: 'Cào Cào', hp: 340,  speed: 17,  bite: 45,  info: 'Nhanh, nhảy qua cây đầu tiên gặp phải.' },
     beetle:   { name: 'Bọ Hung', hp: 1600, speed: 6,   bite: 90,  info: 'Xe tăng ủi vườn, gặm rất khỏe.' },
@@ -46,7 +52,7 @@
     crab:     { name: 'Cua Đồng', hp: 700, speed: 7.5, bite: 60, info: 'Mai cứng: đạn bắn thẳng chỉ ăn 1/3. Dùng Nấm, Sầu Riêng hoặc đồ nổ.', shell: true },
     mole:     { name: 'Chuột Chũi', hp: 420, speed: 9, bite: 55, info: 'Đào ngầm tới sát nhà rồi mới trồi lên.' },
     wasp:     { name: 'Ong Bắp Cày', hp: 220, speed: 19, bite: 40, info: 'Bay rất nhanh. Cần Sen, Chuối, Dừa hoặc Ớt. Mất cánh thì rơi xuống đất.', fly: true },
-    crowking: { name: 'Quạ Chúa', hp: 5000, speed: 4, bite: 140, info: 'Trùm bay. Gọi quạ con. Cần thật nhiều Sen và Chuối.', fly: true, boss: 'crow', callEvery: 16 },
+    crowking: { name: 'Quạ Chúa', hp: 5000, speed: 4, bite: 140, info: 'Trùm bay. Gọi quái bay con. Cần thật nhiều Sen và Chuối.', fly: true, boss: 'crow', callEvery: 16 },
     crabking: { name: 'Cua Chúa', hp: 2600, speed: 3.6, bite: 120, info: 'Trùm. Mai cứng, gọi đàn cua. Đạn thẳng chỉ ăn 1/3.', shell: true, boss: 'crab' },
     moleking: { name: 'Chuột Chũi Chúa', hp: 4400, speed: 4.5, bite: 105, info: 'Trùm. Đào ngầm tới gần nhà rồi gọi đàn chuột chũi.', boss: 'mole', callEvery: 19, callCount: 1 },
     waspking: { name: 'Ong Chúa', hp: 4200, speed: 5, bite: 110, info: 'Trùm bay. Gọi đàn ong. Cần Sen, Chuối, Dừa hoặc Ớt.', fly: true, boss: 'wasp' },
@@ -56,6 +62,26 @@
     beetleking: { name: 'Bọ Hung Chúa', hp: 7000, speed: 3.2, bite: 200, info: 'Trùm giáp dày, gọi đàn Bọ Nổ. Đạn thẳng chỉ ăn 1/3. Dùng nấm, sầu riêng hoặc đồ nổ.', shell: true, boss: 'bombug', callEvery: 14 },
     snailking: { name: 'Ốc Chúa Hút Nắng', hp: 9000, speed: 2.4, bite: 150, info: 'Trùm chậm mà trâu. Hút nắng (2/giây) và gọi Chuột Y Sĩ hồi máu cho cả đàn.', boss: 'medic', callEvery: 17, drain: 2 }
   };
+
+  PESTS.thung = { hp: 500, speed: 8, bite: 45, aqua: true };
+  PESTS.lan = { hp: 260, speed: 10, bite: 40, aqua: true, dive: true };
+  PESTS.catre = { hp: 420, speed: 14, bite: 55, aqua: true, leap: true };
+  PESTS.denbay = { hp: 300, speed: 7, bite: 40, fly: true };
+  var RENAME = {
+    mouse: ['Zombie Nón Lá', 'Lính quèn, đi thành đàn.'], potmouse: ['Zombie Nồi Đất', 'Cái nồi đỡ được nhiều đòn.'],
+    snail: ['Zombie Vác Vỏ Ốc', 'Chậm mà trâu.'], hopper: ['Zombie Cà Kheo', 'Nhanh, bước qua cây đầu tiên gặp phải.'],
+    beetle: ['Zombie Nong Tre', 'Cầm nong tre che chắn, gặm rất khỏe.'], crow: ['Zombie Thả Diều', 'Bay trên cao. Bị thương nặng thì rơi xuống đất.'],
+    ratking: ['Vua Bù Nhìn', 'Trùm. Vừa đi vừa gọi đàn em.'], crab: ['Zombie Mai Cua', 'Mai cứng: đạn bắn thẳng chỉ ăn 1/3. Dùng nấm, sầu riêng hoặc đồ nổ.'],
+    mole: ['Zombie Đào Đất', 'Đào ngầm tới sát nhà rồi mới chui lên.'], wasp: ['Zombie Chuồn Chuồn', 'Bay rất nhanh.'],
+    crowking: ['Trùm Diều Quạ', 'Trùm bay, gọi thêm zombie thả diều.'], crabking: ['Trùm Giáp Cua', 'Trùm mai cứng. Đạn thẳng chỉ ăn 1/3.'],
+    moleking: ['Trùm Đào Đất', 'Trùm chui đất, gọi đàn đào đất.'], waspking: ['Ong Chúa', 'Trùm bay, gọi đàn chuồn chuồn.'],
+    bombug: ['Zombie Vác Pháo', 'Chết là pháo nổ: cây quanh nó bị thương nặng. Hạ từ xa!'], medic: ['Zombie Y Sĩ', 'Hồi máu cho đồng bọn đứng gần. Nên diệt trước.'],
+    leech: ['Zombie Bầu Đỉa', 'Còn sống là còn hút nắng.'], beetleking: ['Trùm Trống Đồng', 'Trùm giáp dày. Đạn thẳng chỉ ăn 1/3.'],
+    snailking: ['Trùm Ốc Nắng', 'Trùm chậm mà trâu, hút nắng và gọi y sĩ.'],
+    thung: ['Zombie Thuyền Thúng', 'Chèo thúng trên nước, khá bền.'], lan: ['Zombie Ống Sậy', 'Lặn dưới nước, đạn thẳng không trúng cho tới khi trồi lên gặm.'],
+    catre: ['Zombie Cá Trê', 'Cưỡi cá trê, phóng qua cây đầu tiên.'], denbay: ['Zombie Đèn Trời', 'Bay chậm theo đèn trời.']
+  };
+  Object.keys(RENAME).forEach(function (k) { PESTS[k].name = RENAME[k][0]; PESTS[k].info = RENAME[k][1]; });
 
   var SKY = { day: 7, dusk: 8, night: 12, rain: 16, swamp: 11, snow: 9, pool: 7 };
 
@@ -113,7 +139,7 @@
       var d = UNITS[id];
       if (mod.belt) s.belt.splice(s.belt.indexOf(id), 1); else { s.dew -= d.cost; s.cd[id] = d.cd; }
       s.units.push({ id: id, col: col, row: row, x: cellX(col), y: cellY(row), hp: d.hp, max: d.hp,
-        t: 0, act: id === 'lamp' || id === 'twin' ? 5 : id === 'well' ? 8 : 0.6, flash: 0, shoot: 0, out: false, seed: rng() * 10, buff: 1, chew: 0 });
+        t: 0, act: id === 'lamp' || id === 'twin' || id === 'domdom' ? 5 : id === 'well' ? 8 : id === 'namtrang' ? 2 : 0.6, flash: 0, shoot: 0, out: false, seed: rng() * 10, buff: 1, chew: 0 });
       sfx('plant_' + id); fx('soil', cellX(col), cellY(row));
       return true;
     };
@@ -139,9 +165,9 @@
     }
     s.addPest = addPest;
 
-    function pickRow() {
-      var load = [], r;
-      for (r = 0; r < G.ROWS; r++) load.push(rng() * 700);
+    function pickRow(type) {
+      var load = [], r, d = PESTS[type];
+      for (r = 0; r < G.ROWS; r++) load.push(rng() * 700 + (s.water.length && !d.fly && s.isWater(r) !== !!d.aqua ? 1e9 : 0));
       s.pests.forEach(function (p) { load[p.row] += p.hp; });
       s.queue.forEach(function (q) { load[q.row] += PESTS[q.type].hp; });
       return load.indexOf(Math.min.apply(null, load));
@@ -153,7 +179,7 @@
       for (var i = list.length - 1; i > 0; i--) { var j = Math.floor(rng() * (i + 1)), t = list[i]; list[i] = list[j]; list[j] = t; }
       var spread = Math.min(12, list.length * 1.3);
       list.forEach(function (type, k) {
-        s.queue.push({ type: type, row: pickRow(), at: s.time + k * spread / list.length + rng() });
+        s.queue.push({ type: type, row: pickRow(type), at: s.time + k * spread / list.length + rng() });
       });
       if (w.big) { fx('big', 0, 0); sfx('wave'); }
       s.wave++;
@@ -161,13 +187,15 @@
       if (s.wave < waves.length) s.nextAt = s.time + (waves[s.wave].at - w.at);
     }
 
+    /* sát thương nổ: đánh dấu để hình vẽ cho quái cháy đen */
+    function blast(p, dmg) { if (p.under || p.dead) return; p.burn = 0.9; hurt(p, dmg); }
     function hurt(p, dmg, direct) {
       if (p.under) return;
       if (p.acid > 0) dmg *= 1.5;
       if (direct && PESTS[p.type].shell && !(p.acid > 0)) dmg /= 3;
       p.hp -= dmg; p.flash = 0.1;
       if (p.hp <= 0 && !p.dead) {
-        p.dead = true; fx('poof', p.x, p.y - 10); sfx('die_' + p.type);
+        p.dead = true; sfx('die_' + p.type);
         if (p.type === 'bombug') {
           /* Bọ Nổ: chết là nổ, làm cây xung quanh bị thương */
           fx('pop', p.x, p.y - 10); sfx('explode');
@@ -179,10 +207,11 @@
     }
     /* quái bay mất cánh (dưới 25% máu) thì rơi xuống đất và coi như quái đi bộ */
     function isFly(p) { return !!PESTS[p.type].fly && !p.grounded; }
+    function hidden(p) { return !!PESTS[p.type].dive && !p.eating; }
     function front(row, fromX, flyOk) {
       for (var i = 0; i < s.pests.length; i++) {
         var p = s.pests[i];
-        if (p.row === row && !p.dead && !p.under && p.x > fromX - 8 && p.x < G.W - 8 && (flyOk || !isFly(p))) return true;
+        if (p.row === row && !p.dead && !p.under && !hidden(p) && p.x > fromX - 8 && p.x < G.W - 8 && (flyOk || !isFly(p))) return true;
       }
       return false;
     }
@@ -204,7 +233,26 @@
       if (u.id === 'repeat' || u.id === 'triple' || u.id === 'reed' || u.id === 'cattail' || u.id === 'cactus' || u.id === 'whip' || u.id === 'pepper' || u.id === 'lemon' || u.id === 'corn' || u.id === 'lotus' || u.id === 'mia' || u.id === 'nam' || u.id === 'banana' ||
           u.id === 'durian' || u.id === 'coconut' || u.id === 'ot') u.buff = nearScare(u) ? 1.3 : 1;
       var m = u.buff;
-      if (u.id === 'lamp' || u.id === 'twin') {
+      if (u.id === 'namsang') {
+        if (u.act <= 0) {
+          var near = s.pests.some(function (p) { return p.row === u.row && !p.dead && !p.under && !hidden(p) && !isFly(p) && p.x > u.x - 8 && p.x < u.x + G.CW * 3.2; });
+          if (near) { u.act = 1.4; u.shoot = 0.25; sfx('shoot_nam'); s.shots.push({ kind: 'puff', row: u.row, x: u.x + 8, y: u.y - 14, vx: 130, dmg: 18, max: u.x + G.CW * 3.3 }); }
+        }
+      } else if (u.id === 'domdom') {
+        if (u.act <= 0) { u.act = 11; u.shoot = 0.5; s.dews.push({ x: u.x + (rng() * 16 - 8), y: u.y - 30, ty: u.y - 6, vy: -45, age: 0 }); sfx('make_lamp'); }
+      } else if (u.id === 'quynh') {
+        if (u.t >= 1.2) { u.hp = 0; s.pests.forEach(function (p) { if (p.x < G.W) blast(p, 500); }); fx('boom', u.x, u.y - 14); sfx('boom_coconut'); }
+      } else if (u.id === 'trinhnu') {
+        var sl = null;
+        s.pests.forEach(function (p) { if (p.row === u.row && !p.dead && !p.under && !isFly(p) && !PESTS[p.type].boss && !(p.sleep > 0) && Math.abs(p.x - u.x) < G.CW * 0.95 && (!sl || p.x < sl.x)) sl = p; });
+        if (sl) { sl.sleep = 8; sl.eating = false; u.hp = 0; fx('spores', sl.x, sl.y - 14); sfx('vine'); }
+      } else if (u.id === 'namtrang') {
+        if (u.act <= 0) {
+          var sc = 0;
+          s.pests.forEach(function (p) { if (p.row === u.row && !p.dead && !p.under && !PESTS[p.type].boss && p.x > u.x - 8 && p.x < u.x + G.CW * 2.2) { p.x = Math.min(G.W - 8, p.x + G.CW); sc++; } });
+          if (sc) { u.act = 8; u.shoot = 0.5; fx('spores', u.x + 20, u.y - 14); sfx('freeze'); }
+        }
+      } else if (u.id === 'lamp' || u.id === 'twin') {
         if (u.act <= 0) {
           u.act = 9; u.shoot = 0.5;
           s.dews.push({ x: u.x + (rng() * 16 - 8), y: u.y - 30, ty: u.y - 6, vy: -45, age: 0 }); sfx('make_lamp');
@@ -293,7 +341,7 @@
           s.pests.forEach(function (p) { if (p.row === u.row && !p.dead && !p.under && !isFly(p) && Math.abs(p.x - u.x) < 16) stepped = true; });
           if (stepped) {
             u.hp = 0;
-            s.pests.forEach(function (p) { if (Math.abs(p.row - u.row) <= 1 && Math.abs(p.x - u.x) < G.CW * 1.3) hurt(p, 900 * m); });
+            s.pests.forEach(function (p) { if (Math.abs(p.row - u.row) <= 1 && Math.abs(p.x - u.x) < G.CW * 1.3) blast(p, 900 * m); });
             fx('pop', u.x, u.y - 8); sfx('explode');
           }
         }
@@ -343,7 +391,7 @@
       } else if (u.id === 'ot') {
         if (u.t >= 0.8) {
           u.hp = 0;
-          s.pests.forEach(function (p) { if (p.row === u.row) hurt(p, 1500 * m); });
+          s.pests.forEach(function (p) { if (p.row === u.row) blast(p, 1500 * m); });
           fx('fire', u.x, u.y - 8); sfx('fire_ot');
         }
       } else if (u.id === 'banana') {
@@ -363,7 +411,7 @@
         if (u.t >= 0.9) {
           u.hp = 0;
           s.pests.forEach(function (p) {
-            if (Math.abs(p.row - u.row) <= 1 && Math.abs(p.x - u.x) < G.CW * 1.6) hurt(p, 1800 * m);
+            if (Math.abs(p.row - u.row) <= 1 && Math.abs(p.x - u.x) < G.CW * 1.6) blast(p, 1800 * m);
           });
           fx('boom', u.x, u.y - 12); sfx('boom_coconut');
         }
@@ -419,7 +467,7 @@
         b.x += b.vx * dt;
         for (i = 0; i < s.pests.length; i++) {
           p = s.pests[i];
-          if (p.row === b.row && !p.dead && !p.under && !isFly(p) && !b.hit[p.id] && Math.abs(p.x - b.x) < 9) {
+          if (p.row === b.row && !p.dead && !p.under && !hidden(p) && !isFly(p) && !b.hit[p.id] && Math.abs(p.x - b.x) < 9) {
             b.hit[p.id] = 1; hurt(p, b.dmg || 18, true); fx('splash', b.x, b.y);
           }
         }
@@ -427,9 +475,10 @@
         return;
       }
       b.x += b.vx * dt;
+      if (b.max && b.x > b.max) b.done = true;
       for (i = 0; i < s.pests.length; i++) {
         p = s.pests[i];
-        if (p.row !== b.row || p.dead || p.under || (b.kind !== 'lotus' && b.kind !== 'needle' && isFly(p))) continue;
+        if (p.row !== b.row || p.dead || p.under || hidden(p) || (b.kind !== 'lotus' && b.kind !== 'needle' && isFly(p))) continue;
         if (Math.abs(p.x - b.x) < 9) {
           if (b.kind === 'acid') { p.acid = 5; fx('splashAcid', b.x, b.y); sfx('acid'); }
           hurt(p, b.dmg || 20, true);
@@ -445,7 +494,7 @@
       var best = null, fly = isFly(p);
       for (var i = 0; i < s.units.length; i++) {
         var u = s.units[i], dx = p.x - u.x;
-        if (u.row !== p.row || u.id === 'durian' || u.id === 'mine' || u.id === 'kelp' || u.id === 'coconut' || u.id === 'ot' || (fly && u.id === 'bamboo')) continue;
+        if (u.row !== p.row || u.id === 'durian' || u.id === 'mine' || u.id === 'kelp' || u.id === 'coconut' || u.id === 'ot' || u.id === 'quynh' || u.id === 'trinhnu' || (fly && u.id === 'bamboo')) continue;
         if (dx > -6 && dx < (PESTS[p.type].boss ? 28 : 19) && (!best || u.x > best.x || (u.x === best.x && best.id === 'lily'))) best = u;
       }
       return best;
@@ -456,6 +505,7 @@
       if (p.slow > 0) p.slow -= dt;
       if (p.flash > 0) p.flash -= dt;
       if (p.acid > 0) p.acid -= dt;
+      if (p.sleep > 0) { p.sleep -= dt; p.eating = false; return; }
       if (p.root > 0) p.root -= dt;
       if (p.under) {
         p.t += dt * k;
@@ -508,7 +558,7 @@
         return;
       }
       var u = blocker(p);
-      if (u && p.type === 'hopper' && !p.jumped) { p.jumped = true; p.jump = 0.6; sfx('jump'); return; }
+      if (u && (p.type === 'hopper' || d.leap) && !p.jumped) { p.jumped = true; p.jump = 0.6; sfx('jump'); return; }
       p.eating = !!u;
       if (u) {
         u.hp -= d.bite * k * dt; u.flash = 0.08;
@@ -592,7 +642,7 @@
       /* cây thường trên nước mà Lá Súng đã mất thì chìm */
       if (s.water.length) s.units.forEach(function (u) { if (s.isWater(u.row) && !AQUA[u.id] && !s.padAt(u.col, u.row)) u.hp = 0; });
       s.units.forEach(function (u) {
-        if (u.hp <= 0 && u.id !== 'coconut' && u.id !== 'ot' && u.id !== 'mine' && u.id !== 'kelp') { fx('leaf', u.x, u.y - 10); s.ev.push({ t: 'collapse', x: u.x, y: u.y, id: u.id }); sfx('wither'); }
+        if (u.hp <= 0 && u.id !== 'coconut' && u.id !== 'ot' && u.id !== 'mine' && u.id !== 'kelp' && u.id !== 'quynh' && u.id !== 'trinhnu') { fx('leaf', u.x, u.y - 10); s.ev.push({ t: 'collapse', x: u.x, y: u.y, id: u.id }); sfx('wither'); }
       });
       s.units = s.units.filter(function (u) { return u.hp > 0; });
       s.shots = s.shots.filter(function (b) { return !b.done && !(b.owner && b.owner.hp <= 0); });

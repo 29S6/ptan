@@ -6,8 +6,11 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Giữ Vườn: Đêm Chuột Nổi Dậy</title>
-<link rel="icon" type="image/svg+xml" href="logo.svg">
+<title>Giữ Vườn: Đêm Zombie Nổi Dậy</title>
+<link rel="icon" type="image/png" href="assets/icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/app-192.png">
+<meta name="theme-color" content="#140b05">
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 html, body { width: 100%; height: 100%; height: 100dvh; background: #140b05; overflow: hidden; overscroll-behavior: none; touch-action: none; }
@@ -106,7 +109,6 @@ body.is-mobile .line button { min-width: 8em; padding: .4em .8em .5em; }
 .biglogo { position: absolute; top: 3%; left: 50%; width: 56%; transform: translateX(-50%); filter: drop-shadow(0 .6em .5em rgba(60, 20, 0, .45)); animation: sway 2.6s ease-in-out infinite alternate; }
 @keyframes sway { from { transform: translateX(-50%) translateY(0); } to { transform: translateX(-50%) translateY(.7em); } }
 #ui.title .col { gap: .35em; min-width: 19em; }
-#ui.title .col button, body.is-mobile #ui.title .col button { background: url(assets/menu-button.png) center / 100% 100% no-repeat; border: 0; border-radius: 0; box-shadow: none; color: #4a1e06; text-shadow: 0 1px 0 #ffe6bc; padding: .65em 1em .75em; filter: drop-shadow(0 .25em .2em rgba(30, 10, 0, .55)); }
 /* Bảng gỗ và thẻ giấy */
 #ui.panel {
   inset: 3% 4%; gap: .8em; padding: .8em 1.25em;
@@ -220,6 +222,111 @@ h3 .star, .earned .star { color: #ffca23; stroke: #884009 }
 #ui .map2 .scene canvas[data-art] { position: absolute; left: 50%; bottom: 3.7em; transform: translateX(-50%); height: 4.6em; width: 7em; object-fit: contain; }
 .map2 .scene { overflow: hidden; }
 #ui .map2 button.scene { background-position: center top; background-size: auto 140%; }
+
+/* ---------- bộ giao diện khung tre (đồng bộ với tranh trong game) ---------- */
+#ui.panel {
+  inset: 2% 3%; color: #fff3d6; outline: 0; border-radius: 0; box-shadow: none;
+  border: 1.5em solid transparent; border-image: url(assets/ui/board.png) 44 fill / 1.5em stretch;
+  background: none; padding: .2em .6em; filter: drop-shadow(0 .5em .6em rgba(20, 8, 0, .6));
+}
+#ui.panel h3 { color: #ffe24a; text-shadow: -2px 0 #4a1e06, 2px 0 #4a1e06, 0 -2px #4a1e06, 0 2px #4a1e06, 0 .12em #2a1004; }
+#ui.panel h3.win { color: #a6f04a; }
+#ui.panel h3.lose { color: #ff6a4a; }
+.panel h4 { color: #c8f27a; text-shadow: 0 .1em #2a1004; }
+.panel h3 small { border: .12em solid #f2b52c; }
+
+#ui.panel button {
+  border: .16em solid #5a2a08; border-radius: 2em; color: #5a2a08; text-shadow: 0 1px #fff2b8;
+  background: linear-gradient(#fff08a 0%, #ffd02e 48%, #f0a01a 100%);
+  box-shadow: inset 0 .2em #fff8c4, inset 0 -.22em #c86a0c, 0 .2em #3a1804, 0 .35em .4em #0006;
+}
+#ui.panel button:is(.go, .on, [data-act=resume]), #ui.panel .line button:not(.off, .red) {
+  background: linear-gradient(#b4ee56 0%, #6cc02a 48%, #3f8a14 100%); color: #fff; text-shadow: 0 .1em #234a08;
+  box-shadow: inset 0 .2em #dcff9a, inset 0 -.22em #2c6a0a, 0 .2em #3a1804, 0 .35em .4em #0006;
+}
+#ui.panel button.red { background: linear-gradient(#ff8a6a, #d23a22); color: #fff; }
+#ui.panel button:disabled, #ui.panel button.off { background: linear-gradient(#e8d6ae, #bfa274); color: #6a4a24; box-shadow: inset 0 .2em #fff0cc, inset 0 -.22em #8a6a3c, 0 .2em #3a1804; }
+
+.panel :is(.entry, .tip, .mode, .line, .reward, ul) { background: #fff3cf; border: .16em solid #e8a428; box-shadow: 0 0 0 .1em #5a2a08, inset 0 0 .6em #c8862855; text-shadow: none; }
+
+/* chọn màn */
+.map2 .chaps, .deck2 .slots { background: rgba(40, 16, 2, .45); border: .16em solid #e8a428; box-shadow: 0 0 0 .1em #5a2a08; }
+#ui .map2 button.chap { border-radius: .55em !important; }
+#ui .map2 button.chap:not(.on) { background: linear-gradient(#f7d99a, #d39a4e) !important; filter: none; }
+.map2 .total { background: #4a1e06; border: .12em solid #f2b52c; }
+#ui .map2 button.scene { border: .5em solid transparent; border-image: url(assets/ui/board.png) 44 / .5em stretch; border-radius: 0; box-shadow: none; filter: drop-shadow(0 .25em .15em #0008); }
+#ui .map2 button.scene.next { filter: drop-shadow(0 0 .25em #fff07a) drop-shadow(0 0 .45em #ffd838); }
+#ui .map2 button.scene:disabled { filter: grayscale(.85) brightness(.72); }
+.map2 .scene span { background: rgba(58, 26, 8, .9); border-top: .12em solid #e8a428; }
+
+/* chọn cây: thẻ gỗ treo dây, giá nằm trên dải vải đỏ */
+#ui.panel .deck2 :is(button.pick, button.slot) {
+  background: url(assets/ui/tag.png) center / 100% 100% no-repeat; border: 0; border-radius: 0; box-shadow: none; color: #4a2208; text-shadow: none; filter: drop-shadow(0 .2em .12em #0007);
+  justify-content: flex-end; padding: 0 .35em .55em;
+}
+#ui.panel .deck2 :is(button.pick, button.slot) i { color: #fff; text-shadow: 0 1px 1px #000; margin-top: .4em; }
+#ui.panel .deck2 canvas[data-art] { height: 2.8em; }
+#ui.panel .deck2 button.pick.on { filter: grayscale(.85) brightness(.75); }
+.deck2 div.slot { background: rgba(20, 8, 0, .35); border-color: #f2b52c; }
+.deck2 .foeline b { color: #ffe9a8; }
+
+#ui.panel::before { content: ""; position: absolute; inset: 0; background: rgba(48, 18, 0, .3); border-radius: .6em; z-index: -1; pointer-events: none; }
+#ui.panel .deck2 :is(button.pick, button.slot) { padding-bottom: .65em; }
+#ui.panel .deck2 :is(button.pick, button.slot) i { margin-top: .75em; }
+#ui.panel .map2 button.scene, #ui.panel .map2 button.scene:disabled { background-position: center top; background-size: auto 140%; }
+#ui.panel .deck2 div.slot, #ui.panel .deck2 button.slot { width: 6.2em; height: 7.2em; }
+#ui.panel .deck2 canvas[data-art] { width: 4.8em; height: 3.9em; }
+#ui.panel .deck2 .shelf { grid-auto-rows: 8.2em; }
+#ui.panel .deck2 .shelf button.pick { height: 8.2em !important; min-height: 8.2em !important; }
+#ui.panel .deck2 .enemy canvas[data-art] { width: 2.8em; height: 2.6em; }
+/* huy hiệu tài khoản ở màn đầu */
+#who { background: #5a2a0c; border: .16em solid #f2b52c; box-shadow: 0 0 0 .1em #3a1804; }
+
+/* nút menu: tấm gỗ viền tre, cùng bộ với thanh trong trận */
+#ui.title .col button, body.is-mobile #ui.title .col button, #ui.panel.pausebox .col button {
+  height: auto; padding: .12em .9em .22em; border: .42em solid transparent; border-radius: .6em;
+  border-image: url(assets/ui/board.png) 44 / .42em stretch;
+  background: linear-gradient(#c96a1e 0%, #9a4410 55%, #7a3208 100%) padding-box;
+  color: #ffe9a0; text-shadow: -1px 0 #3a1602, 1px 0 #3a1602, 0 -1px #3a1602, 0 .12em #2a0e00;
+  box-shadow: none; filter: drop-shadow(0 .18em .12em rgba(30, 10, 0, .6));
+}
+#ui.title .col button:first-child, body.is-mobile #ui.title .col button:first-child, #ui.panel.pausebox .col button[data-act=resume] {
+  background: linear-gradient(#a6e444 0%, #5cae1e 55%, #3c8210 100%) padding-box; color: #fff;
+  text-shadow: -1px 0 #1c4204, 1px 0 #1c4204, 0 -1px #1c4204, 0 .12em #123000;
+}
+#ui.title .col { gap: .5em; min-width: 18em; }
+#ui.title .col button:first-child { font-size: 1.85em; }
+
+/* tạm dừng: bảng nhỏ giữa màn, vẫn thấy sân phía sau */
+#ui.panel.pausebox {
+  inset: 0; margin: auto; width: 20em; height: max-content; max-height: 94%; gap: .5em; padding: .1em .6em .6em;
+  filter: none; box-shadow: 0 0 0 100vmax rgba(12, 6, 0, .55);
+}
+#ui.panel.pausebox::before { border-radius: .4em; }
+#ui.panel.pausebox h3 { font-size: 2.1em; }
+#ui.panel.pausebox .col { width: 100%; min-width: 0; gap: .5em; }
+#ui.panel.pausebox .col button { font-size: 1.35em; }
+
+/* mặt cây to trên thẻ */
+#ui.panel .deck2 canvas[data-art^=face_] { width: 4.5em; height: 4.5em; }
+#ui.panel .deck2 .shelf canvas[data-art^=face_] { width: 3.4em; height: 3.4em; }
+#ui.panel .deck2 .shelf button.pick span { background: #fff3cf; border-radius: .4em; padding: 0 .3em; position: relative; }
+#ui.panel .deck2 .shelf button.pick.on { filter: drop-shadow(0 0 .3em #9bff3a) drop-shadow(0 0 .15em #9bff3a); }
+
+/* cây của sân đặc biệt đang bị khóa */
+#ui.panel .deck2 button.pick.shut:disabled { background: url(assets/ui/tag.png) center / 100% 100% no-repeat; box-shadow: none; color: #4a2208; filter: grayscale(.9) brightness(.62); position: relative; }
+#ui.panel .deck2 button.pick.shut .ico { position: absolute; top: 1.7em; right: .5em; width: 1.6em; height: 1.6em; color: #fff; filter: drop-shadow(0 1px 1px #000); }
+#ui.panel .deck2 .shelf button.pick.shut i { font-size: .58em; white-space: nowrap; }
+#ios-tip { position: fixed; z-index: 20; left: 50%; bottom: 4px; transform: translateX(-50%); font: bold 13px "Segoe UI", Arial, sans-serif; padding: .5em 1em; white-space: nowrap; background: #fff3cf; color: #4a2208; text-shadow: none; border: 2px solid #5a2a08; border-radius: 2em; }
+
+/* quái sắp tới: cả con, có tên */
+.deck2 .foeline { justify-content: safe center; align-items: stretch; gap: .45em; }
+.deck2 .foeline b { align-self: center; }
+#ui.panel .deck2 .enemy { flex: none; width: 6em; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding: .2em .15em; background: #fff3cf; border: .14em solid #e8a428; border-radius: .7em; box-shadow: 0 0 0 .1em #5a2a08; }
+#ui.panel .deck2 .enemy canvas[data-art] { width: 3.9em; height: 3.9em; }
+#ui.panel .deck2 { gap: .3em; }
+#ui .deck2 p.tip, #ui .deck2 p.mode { font-size: .85em; }
+#ui.panel .deck2 .enemy span { font-size: .66em; line-height: 1.15; font-weight: bold; color: #4a2208; text-shadow: none; text-align: center; }
 </style>
 </head>
 <body>
@@ -236,6 +343,9 @@ h3 .star, .earned .star { color: #ffca23; stroke: #884009 }
 <script src="js/art.js"></script>
 <script src="assets/manifest.js"></script>
 <script src="js/sprites.js"></script>
+<script src="assets/art.js"></script>
+<script src="js/rig.js"></script>
+<script src="js/fx.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>
