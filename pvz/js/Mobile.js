@@ -9,6 +9,30 @@
 	// Không còn nút PLAY nên bật tiếng ở lần chạm đầu tiên
 	document.addEventListener("pointerdown", () => audioContext.resume());
 
+	// Bảng gỗ trống ở menu chính: ai đang đăng nhập ptan và đồng bộ ra sao
+	const board = $("dNameDiv1");
+	board.removeAttribute("onclick");
+	const label = document.createElement("div");
+	label.id = "dPtanStatus";
+	label.style.cssText = "position:absolute;left:8px;right:8px;top:10px;height:38px;line-height:38px;pointer-events:none;color:#fff;font:700 17px/38px Arial,sans-serif;text-align:center;white-space:nowrap;overflow:hidden;text-shadow:1px 1px 2px #000";
+	board.appendChild(label);
+	const showStatus = () => {
+		let name = "Chưa đăng nhập";
+		try {
+			const pin = (window.AndroidBridge && AndroidBridge.getSavedPin && AndroidBridge.getSavedPin()) || localStorage.getItem("love_game_acct");
+			const profile = pin && (JSON.parse(localStorage.getItem("love_user_profiles")) || {})[pin];
+			if (pin) name = (profile && profile.name) || "Đã đăng nhập";
+		} catch (e) {}
+		const sync = window.pvzSync;
+		const state = !navigator.onLine ? "🔴 Mất mạng" :
+			sync === "ok" ? "🟢 Đã đồng bộ" :
+			sync === "error" ? "🟠 Lỗi đồng bộ" :
+			sync === "wait" ? "🟡 Đang kết nối" : "⚪ Lưu trên máy";
+		label.textContent = name + "  " + state;
+	};
+	showStatus();
+	setInterval(showStatus, 1000);
+
 	let drag = null;
 	let swallowUntil = 0;
 
