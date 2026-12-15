@@ -14,8 +14,7 @@ oS.Init({
 			a + "SelectorScreen_WoodSign1_" + b + ".png",
 			//      a + "SelectorScreenSurvival_" + b + ".png",
 			a + "SelectorScreen_Almanac_" + b + ".png",
-			a + "Logo.png",
-			b + "LawnCleaner.png",
+						b + "LawnCleaner.png",
 			a + "ZombiesWon.webp",
 			a + "LargeWave.gif",
 			a + "FinalWave.gif",
@@ -116,7 +115,7 @@ oS.Init({
 		"crazydavelong3",
 		"ZombiesOnYourLawn",
 	],
-	backgroundImage: "images/interface/Logo.png",
+	backgroundImage: "images/interface/Surface.jpg",
 	LoadAccess(a) {
 		NewEle(
 			0,
