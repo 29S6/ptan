@@ -304,8 +304,6 @@ h3 .star, .earned .star { color: #ffca23; stroke: #884009 }
   filter: none; box-shadow: 0 0 0 100vmax rgba(12, 6, 0, .55);
 }
 #ui.panel.pausebox::before { border-radius: .4em; }
-#ui.title button.homecorner { position: absolute; left: .6em; top: .6em; z-index: 6; width: auto; min-width: 0; font-size: 1.15em; padding: .45em 1em .5em; }
-body.is-mobile #ui.title button.homecorner { font-size: 1.35em; min-height: 2.4em; }
 #ui.panel.pausebox h3 { font-size: 2.1em; }
 #ui.panel.pausebox .col { width: 100%; min-width: 0; gap: .5em; }
 #ui.panel.pausebox .col button { font-size: 1.35em; }
@@ -4087,7 +4085,7 @@ window.ART2 = {
     title: function () {
       game = null; music('menu');
       show('<img class="biglogo" src="' + asset('assets/menu-logo.png') + '" alt="Giữ Vườn: Đêm Zombie Nổi Dậy"><div class="col">' +
-        btn('levels', 'Chơi') + btn('shop', 'Chợ Làng') + btn('book', 'Bách khoa vườn') + btn('help', 'Cách chơi') + btn('settings', 'Cài đặt') + '</div>' + btn('home', '✕ Trang chính', 'class="wood homecorner"') + '<div id="who"><img alt=""><b></b><small></small></div>', 'clear title');
+        btn('levels', 'Chơi') + btn('shop', 'Chợ Làng') + btn('book', 'Bách khoa vườn') + btn('help', 'Cách chơi') + btn('settings', 'Cài đặt') + '</div><div id="who"><img alt=""><b></b><small></small></div>', 'clear title');
       paintWho();
     },
     levels: function () {
@@ -4268,7 +4266,7 @@ window.ART2 = {
     pause: function () {
       paused = true;
       show('<h3>Tạm dừng</h3><div class="col">' + btn('resume', 'Chơi tiếp') + btn('restart', 'Làm lại') +
-        btn('settings', 'Cài đặt') + btn(levelIdx < 0 ? 'modes' : 'levels', levelIdx < 0 ? 'Chế độ khác' : 'Chọn màn') + btn('home', 'Về trang chính', 'class="wood"') + '</div>', 'panel dim pausebox');
+        btn('settings', 'Cài đặt') + btn(levelIdx < 0 ? 'modes' : 'levels', levelIdx < 0 ? 'Chế độ khác' : 'Chọn màn') + '</div>', 'panel dim pausebox');
     },
     win: function () {
       var last = levelIdx === LV.length - 1, st = save.stars[levelIdx] || 1;
