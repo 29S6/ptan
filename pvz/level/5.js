@@ -1,179 +1,231 @@
 oS.Init(
 	{
-		PName: [oNutBowling, oBoomNutBowling],
-		ZName: [oZombie, oZombie2, oZombie3, oConeheadZombie, oNewspaperZombie, oBucketheadZombie, oPoleVaultingZombie],
-		PicArr: ["images/interface/background1.jpg", "images/interface/Stripe.png"],
+		PName: [oPeashooter, oSunFlower, oCherryBomb, oWallNut],
+		ZName: [oZombie, oZombie2, oZombie3, oConeheadZombie],
+		PicArr: (function () {
+			var a = oPotatoMine.prototype;
+			var b = a.PicArr;
+			return ["images/interface/background1.jpg", "images/interface/crater1.png", b[a.CardGif], b[a.NormalGif]];
+		})(),
 		backgroundImage: "images/interface/background1.jpg",
-		LF: [0, 1, 1, 1, 1, 1],
 		CanSelectCard: 0,
-		DKind: 0,
-		LevelName: "Level 1-5",
-		LvlEName: 5,
-		LargeWaveFlag: {
-			10: $("imgFlag3"),
-			20: $("imgFlag1"),
+		LevelName: "1-5 Special Off: Meteor Crater",
+		LvlClearFunc() {
+			oSym.TimeStep = 10;
 		},
+		LvlEName: 5,
+		LargeWaveFlag: { 10: $("imgFlag1") },
 		StartGameMusic: "LoonSkirmish",
-		StaticCard: 0,
-		StartGame() {
-			NewEle(
-				0,
-				"div",
-				"width:22px;height:502px;margin:75px 0 0 485px;position:absolute;z-index:1;background:url(images/interface/Stripe.png)",
-				0,
-				$("tGround")
-			);
-			StopMusic();
-			PlayMusic((oS.LoadMusic = oS.StartGameMusic));
-			SetHidden($("dSunNum"));
-			oS.InitLawnMower();
-			PrepareGrowPlants(() => {
-				oP.Monitor({
-					f() {
-						(function () {
-							var a = ArCard.length;
-							if (a < 10) {
-								var c = [oNutBowling, oNutBowling, oNutBowling, oNutBowling, oBoomNutBowling];
-								var b = Math.floor(Math.random() * c.length);
-								var e = c[b];
-								var d = e.prototype;
-								var f = "dCard" + Math.random();
-								ArCard[a] = {
-									DID: f,
-									PName: e,
-									PixelTop: 600,
+		LoadAccess(a) {
+			NewImg("dDave", "images/interface/Dave.gif", "left:0;top:81px", EDAll);
+			NewEle("DivTeach", "div", 0, 0, EDAll);
+			(function (d) {
+				var b = arguments.callee;
+				var c = $("DivTeach");
+				switch (d) {
+					case 0:
+						PlaySound2("crazydaveshort1");
+						$("dDave").src = "images/interface/Dave3.gif";
+						oSym.addTask(
+							1,
+							() => {
+								$("dDave").src = "images/interface/Dave.gif";
+								c.onclick = function () {
+									c.onclick = null;
+									oSym.addTask(10, b, [1]);
 								};
-								NewImg(
-									f,
-									d.PicArr[d.CardGif],
-									"top:600px;width:100px;height:120px;cursor:url(images/interface/Pointer.cur),pointer;clip:rect(auto,auto,60px,auto)",
-									$("dCardList"),
-									{
-										onmouseover(g) {
-											ViewPlantTitle(GetChoseCard(f), g);
-										},
-										onmouseout() {
-											SetHidden($("dTitle"));
-										},
-										onclick(g) {
-											ChosePlant(g, oS.ChoseCard, f);
-										},
-									}
-								);
-							}
-							oSym.addTask(500, arguments.callee, []);
-						})();
-						(function () {
-							var b = ArCard.length;
-							var a;
-							var c;
-							while (b--) {
-								(c = (a = ArCard[b]).PixelTop) > 60 * b && ($(a.DID).style.top = (a.PixelTop = c - 1) + "px");
-							}
-							oSym.addTask(5, arguments.callee, []);
-						})();
+							},
+							[]
+						);
+						innerText(c, "Neighbors, we managed to fight off some zombies after all the hard work! congratulations");
+						break;
+					case 1:
+						PlaySound2("crazydavelong" + Math.floor(1 + Math.random() * 3));
+						c.onclick = null;
+						$("dDave").src = "images/interface/Dave3.gif";
+						oSym.addTask(
+							2,
+							() => {
+								$("dDave").src = "images/interface/Dave.gif";
+								c.onclick = function () {
+									c.onclick = null;
+									oSym.addTask(10, b, [2]);
+								};
+							},
+							[]
+						);
+						innerText(c, "Now, I have a surprise for you.");
+						break;
+					case 2:
+						PlaySound2("crazydavelong" + Math.floor(1 + Math.random() * 3));
+						c.onclick = null;
+						$("dDave").src = "images/interface/Dave3.gif";
+						oSym.addTask(
+							2,
+							() => {
+								$("dDave").src = "images/interface/Dave.gif";
+								c.onclick = function () {
+									c.onclick = null;
+									oSym.addTask(10, b, [3]);
+								};
+							},
+							[]
+						);
+						innerText(c, "But first, you must clean your lawn.");
+						break;
+					case 3:
+						PlaySound2("crazydavelong" + Math.floor(1 + Math.random() * 3));
+						c.onclick = null;
+						$("dDave").src = "images/interface/Dave3.gif";
+						oSym.addTask(
+							2,
+							() => {
+								$("dDave").src = "images/interface/Dave.gif";
+								c.onclick = function () {
+									c.onclick = null;
+									oSym.addTask(10, b, [4]);
+								};
+							},
+							[]
+						);
+						innerText(c, "Dig out those plants with your shovel!");
+						break;
+					case 4:
+						PlaySound2("crazydavelong" + Math.floor(1 + Math.random() * 3));
+						c.onclick = null;
+						$("dDave").src = "images/interface/Dave3.gif";
+						oSym.addTask(
+							2,
+							() => {
+								$("dDave").src = "images/interface/Dave.gif";
+								c.onclick = function () {
+									c.onclick = null;
+									oSym.addTask(10, b, [5]);
+								};
+							},
+							[]
+						);
+						innerText(c, "Start digging!");
+						break;
+					case 5:
+						$("dDave").src = "images/interface/Dave2.gif";
+						ClearChild($("DivTeach"));
+						oSym.addTask(
+							5,
+							() => {
+								ClearChild($("dDave"));
+								a(0);
+							},
+							[]
+						);
+				}
+			})(0);
+		},
+		StartGame() {
+			SetHidden($("dSunNum"));
+			SetVisible($("tdShovel"), $("dTop"));
+			NewEle("DivTeachBar", "div", 0, 0, EDAll);
+			oP.Monitor(
+				{
+					ar: [0],
+					f(c) {
+						var d;
+						var a = oGd.$;
+						var b = oS.Chose;
+						switch (c) {
+							case 0:
+								innerText($("DivTeachBar"), "Click on the shovel to pick it up!");
+								NewImg("PointerUD", "images/interface/PointerUP.gif", "top:36px;left:250px", EDAll);
+								oSym.addTask(10, arguments.callee, [++c]);
+								break;
+							case 1:
+								b < 0 && (innerText($("DivTeachBar"), "Click on a plant to remove it!"), ++c);
+								oSym.addTask(10, arguments.callee, [c]);
+								break;
+							case 2:
+								!(a["2_6_1"] && a["3_8_1"] && a["4_7_1"])
+									? (innerText($("DivTeachBar"), "Keep digging until your lawn is clear of plants!"), ++c)
+									: b > -1 && (innerText($("DivTeachBar"), "Click on those plants to remove them!"), (c = 1));
+								oSym.addTask(10, arguments.callee, [c]);
+								break;
+							default:
+								!(a["2_6_1"] || a["3_8_1"] || a["4_7_1"])
+									? (function () {
+											SetHidden($("DivTeachBar"), $("PointerUD"));
+											SetVisible($("dSunNum"), $("dFlagMeter"), $("dTop"));
+											StopMusic();
+											PlayMusic((oS.LoadMusic = oS.StartGameMusic));
+											oS.InitLawnMower();
+											PrepareGrowPlants(() => {
+												BeginCool();
+												AutoProduceSun(25);
+												oSym.addTask(
+													2e3,
+													() => {
+														oP.AddZombiesFlag();
+														SetVisible($("dFlagMeterContent"));
+													},
+													[]
+												);
+											});
+										})()
+									: oSym.addTask(10, arguments.callee, [3]);
+						}
 					},
-					ar: [],
-				});
-				oP.AddZombiesFlag();
-				SetVisible($("dFlagMeter"));
-			});
+				},
+				() => {
+					var c = Math.floor(1 + Math.random() * 5);
+					var f = Math.floor(1 + Math.random() * 9);
+					var g = GetX(f) - 55;
+					var e = GetY(c) - 60;
+					var b = c + "_" + f;
+					var a = oP.FlagZombies;
+					var d;
+					switch (true) {
+						case a > 3:
+							SetStyle((d = $("imgCrater")), {
+								left: g + "px",
+								top: e + "px",
+								zIndex: 3 * c,
+							});
+							delete oGd.$Crater[d.getAttribute("S")];
+							oGd.$Crater[b] = 2;
+							d.setAttribute("S", b);
+							(d = oGd.$[b + "_1"]) && d.Die();
+							break;
+						case a > 2:
+							NewImg("imgCrater", "images/interface/crater1.png", "left:" + g + "px;top:" + e + "px;z-index:" + 3 * c, EDAll).setAttribute(
+								"S",
+								b
+							);
+							(d = oGd.$[b + "_1"]) && d.Die();
+							oGd.$Crater[b] = 2;
+					}
+				}
+			);
+			SetVisible($("dFlagMeter"));
+			CustomPlants(0, 2, 6);
+			CustomPlants(0, 3, 8);
+			CustomPlants(0, 4, 7);
 		},
 	},
 	{
 		AZ: [
-			[oZombie, 4, 1],
+			[oZombie, 3, 1],
 			[oZombie2, 2, 1],
 			[oZombie3, 2, 1],
-			[oConeheadZombie, 4, 1],
-			[oBucketheadZombie, 4, 1],
-			[oNewspaperZombie, 2, 1],
-			[oPoleVaultingZombie, 2, 10],
+			[oConeheadZombie, 3, 1],
 		],
-		FlagNum: 20,
-		FlagToSumNum: {
-			a1: [3, 5, 9, 10, 13, 15, 19],
-			a2: [4, 7, 12, 20, 13, 16, 21, 40],
-		},
-		FlagToMonitor: {
-			9: [ShowLargeWave, 0],
-			19: [ShowFinalWave, 0],
-		},
+		FlagNum: 10,
+		FlagToSumNum: { a1: [3, 5, 9], a2: [1, 2, 3, 10] },
+		FlagToMonitor: { 9: [ShowFinalWave, 0] },
 		FlagToEnd() {
-			NewImg("imgSF", "images/Card/Plants/PotatoMine.png", "left:260px;top:233px", EDAll, {
+			NewImg("imgSF", "images/Card/Plants/PotatoMine.png", "left:587px;top:270px;clip:rect(auto,auto,60px,auto)", EDAll, {
 				onclick() {
 					GetNewCard(this, oPotatoMine, 6);
 				},
 			});
-			NewImg("PointerUD", "images/interface/PointerDown.gif", "top:198px;left:269px", EDAll);
+			NewImg("PointerUD", "images/interface/PointerDown.gif", "top:235px;left:596px", EDAll);
 		},
-	},
-	{
-		GetChoseCard(b) {
-			var a = ArCard.length;
-			while (a--) {
-				ArCard[a].DID === b && ((oS.ChoseCard = a), (a = 0));
-			}
-			return oS.ChoseCard;
-		},
-		ChosePlant(a, b) {
-			PlaySound2("seedlift");
-			a = window.event || a;
-			var f = ArCard[oS.ChoseCard];
-			var e = PvzX(a);
-			var d = PvzY(a);
-			var c = f.PName.prototype;
-			oS.Chose = 1;
-			EditImg(
-				NewImg(
-					"MovePlant",
-					c.PicArr[c.StaticGif],
-					"left:" + e - 0.5 * (c.beAttackedPointL + c.beAttackedPointR) + "px;top:" + d + 20 - c.height + "px;z-index:254",
-					EDAll
-				).cloneNode(false),
-				"MovePlantAlpha",
-				"",
-				{
-					visibility: "hidden",
-					filter: "alpha(opacity=40)",
-					opacity: 0.4,
-					zIndex: 30,
-				},
-				EDAll
-			);
-			SetAlpha($(f.DID), 50, 0.5);
-			SetHidden($("dTitle"));
-			GroundOnmousemove = GroundOnmousemove1;
-		},
-		CancelPlant() {
-			ClearChild($("MovePlant"), $("MovePlantAlpha"));
-			oS.Chose = 0;
-			SetAlpha($(ArCard[oS.ChoseCard].DID), 100, 1);
-			oS.ChoseCard = "";
-			GroundOnmousemove = function () {};
-		},
-		GrowPlant(l, c, b, f, a) {
-			var j = $("DivTeachBar");
-			j && j.parentNode.removeChild(j);
-			if (c > 347) {
-				innerText(NewEle("DivTeachBar", "div", "line-height:40px", 0, EDAll), "Place your wall-nut to the left of the bowling line");
-				return false;
-			}
-			var i = oS.ChoseCard;
-			var g = ArCard[i];
-			var h = g.PName;
-			var k = h.prototype;
-			var d = g.DID;
-			var e;
-			new h().Birth(c, b, f, a, l);
-			ClearChild($("MovePlant"), $("MovePlantAlpha"));
-			$("dCardList").removeChild((e = $(d)));
-			e = null;
-			ArCard.splice(i, 1);
-			oS.ChoseCard = "";
-			oS.Chose = 0;
-			GroundOnmousemove = function () {};
-		},
-		ViewPlantTitle(a) {},
 	}
 );

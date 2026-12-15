@@ -1,39 +1,18 @@
 oS.Init(
 	{
-		PName: [oLilyPad, oThreepeater, oJalapeno, oSpikeweed, oTorchwood, oTangleKlep, oTallNut, oPlantern, oBlover, oStarfruit, oPumpkinHead, oCactus],
-		ZName: [
-			oZombie,
-			oZombie2,
-			oZombie3,
-			oDuckyTubeZombie1,
-			oDuckyTubeZombie2,
-			oDuckyTubeZombie3,
-			oConeheadZombie,
-			oBucketheadZombie,
-			oDancingZombie,
-			oFootballZombie,
-			oSnorkelZombie,
-		],
-		PicArr: ["images/interface/background4.jpg", "images/interface/trophy.png"],
-		Coord: 2,
-		SunNum: 50,
-		DKind: 0,
-		HaveFog: 5,
-		LF: [0, 1, 1, 2, 2, 1, 1],
-		backgroundImage: "images/interface/background4.jpg",
+		PName: [oOxygen, oSeaAnemone, oSeaAnemone, oRepeater],
+		ZName: [oZombie, oConeheadZombie, oXBZombie, oBucketheadZombie, oCXZombie, oJX, oLGBOSS],
+		PicArr: ["images/interface/backgroundLG.jpg"],
+		backgroundImage: "images/interface/backgroundLG.jpg",
+		LF: [0, 3, 3, 3, 3, 3],
 		CanSelectCard: 0,
-		LevelName: "Level 4-10",
-		LvlEName: 40,
-		LargeWaveFlag: {
-			5: $("imgFlag3"),
-			10: $("imgFlag2"),
-			15: $("imgFlag1"),
-		},
+		DKind: 0,
+		LevelName: "4-10 Battle of the Dragon King",
+		LvlEName: "40",
+		InitLawnMower() {},
+		LargeWaveFlag: { 15: $("imgFlag2"), 25: $("imgFlag1") },
+		StartGameMusic: "Zombieboss",
 		StaticCard: 0,
-		UserDefinedFlagFunc(a) {
-			oP.FlagNum === oP.FlagZombies && oP.SetTimeoutWaterZombie(6, 9, 3, [oDuckyTubeZombie1]);
-		},
-		StartGameMusic: "RigorMormist",
 		StartGame() {
 			StopMusic();
 			PlayMusic((oS.LoadMusic = oS.StartGameMusic));
@@ -95,35 +74,101 @@ oS.Init(
 				SetVisible($("dFlagMeterContent"));
 			});
 		},
+		LoadAccess(a) {
+			NewImg("dDave", "images/interface/Dave.gif", "left:0;top:81px", EDAll);
+			NewEle("DivTeach", "div", 0, 0, EDAll);
+			(function (d) {
+				var b = arguments.callee;
+				var c = $("DivTeach");
+				switch (d) {
+					case 0:
+						PlaySound2("crazydavelong" + Math.floor(1 + Math.random() * 3));
+						c.onclick = null;
+						$("dDave").src = "images/interface/Dave3.gif";
+						oSym.addTask(
+							200,
+							() => {
+								$("dDave").src = "images/interface/Dave.gif";
+								c.onclick = function () {
+									c.onclick = null;
+									oSym.addTask(10, b, [1]);
+								};
+							},
+							[]
+						);
+						c.innerHTML = '<span style="font-size:22px">Listen - whats that sound?</span>';
+						break;
+					case 1:
+						PlaySound2("crazydavelong" + Math.floor(1 + Math.random() * 3));
+						c.onclick = null;
+						$("dDave").src = "images/interface/Dave3.gif";
+						oSym.addTask(
+							2,
+							() => {
+								$("dDave").src = "images/interface/Dave.gif";
+								c.onclick = function () {
+									c.onclick = null;
+									oSym.addTask(10, b, [2]);
+								};
+							},
+							[]
+						);
+						c.innerHTML = '<span style="font-size:22px">What seems to be a rumbling mechanical sound.</span>';
+						break;
+					case 2:
+						PlaySound2("crazydavelong" + Math.floor(1 + Math.random() * 3));
+						c.onclick = null;
+						$("dDave").src = "images/interface/Dave3.gif";
+						oSym.addTask(
+							2,
+							() => {
+								$("dDave").src = "images/interface/Dave.gif";
+								c.onclick = function () {
+									c.onclick = null;
+									oSym.addTask(10, b, [3]);
+								};
+							},
+							[]
+						);
+						c.innerHTML = '<span style="font-size:22px">What might happen, you gotta hold on.</span>';
+						break;
+					case 3:
+						$("dDave").src = "images/interface/Dave2.gif";
+						ClearChild($("DivTeach"));
+						oSym.addTask(
+							5,
+							() => {
+								ClearChild($("dDave"));
+								a(0);
+								StopMusic();
+								PlayMusic((oS.LoadMusic = "ChooseYourSeeds"));
+							},
+							[]
+						);
+				}
+			})(0);
+		},
 	},
 	{
 		AZ: [
-			[oZombie, 3, 1],
-			[oZombie2, 4, 1],
-			[oZombie3, 3, 1],
-			[oDuckyTubeZombie1, 1, 6, [6, 7, 8, 10, 15]],
-			[oDuckyTubeZombie2, 1, 6, [5, 10, 15]],
-			[oDuckyTubeZombie3, 1, 6, [10, 15]],
-			[oConeheadZombie, 4, 1],
-			[oBucketheadZombie, 2, 1],
-			[oDancingZombie, 1, 8, [10, 14, 15]],
-			[oFootballZombie, 1, 5, [5, 10, 15]],
-			[oSnorkelZombie, 1, 7, [14, 15]],
+			[oZombie, 5, 1],
+			[oConeheadZombie, 2, 10],
+			[oXBZombie, 2, 10],
+			[oBucketheadZombie, 1, 15],
+			[oCXZombie, 3, 7],
+			[oJX, 1, 1],
+			[oLGBOSS, 1, 25, [25]],
 		],
-		FlagNum: 15,
+		FlagNum: 25,
 		FlagToSumNum: {
-			a1: [3, 5, 9, 10, 13, 15, 19, 20, 23, 25, 29],
-			a2: [3, 6, 12, 20, 18, 24, 30, 40, 36, 42, 48, 60],
+			a1: [3, 5, 9, 10, 13, 15, 19, 30],
+			a2: [4, 7, 12, 20, 13, 16, 21, 30],
 		},
-		FlagToMonitor: {
-			4: [ShowLargeWave, 0],
-			9: [ShowLargeWave, 0],
-			14: [ShowFinalWave, 0],
-		},
+		FlagToMonitor: { 14: [ShowLargeWave, 0], 24: [ShowFinalWave, 0] },
 		FlagToEnd() {
-			NewImg("imgSF", "images/interface/trophy.png", "left:667px;top:330px;clip:rect(auto,auto,60px,auto)", EDAll, {
+			NewImg("imgSF", "images/interface/0.gif", "left:667px;top:330px;clip:rect(auto,auto,237px,auto)", EDAll, {
 				onclick() {
-					StorageUtil.setItem("classicAdventure",1); StorageUtil.setItem("adventureWorld4Complete","1"); SelectModal(0);
+					GetNewCard(this, oGoldenPrize, 41);
 				},
 			});
 		},
@@ -140,8 +185,8 @@ oS.Init(
 			PlaySound2("seedlift");
 			a = window.event || a;
 			var f = ArCard[oS.ChoseCard];
-			var e = PvzX(a);
-			var d = PvzY(a);
+			var e = a.clientX - EDAlloffsetLeft + EBody.scrollLeft || EElement.scrollLeft;
+			var d = a.clientY + EBody.scrollTop || EElement.scrollTop;
 			var c = f.PName.prototype;
 			oS.Chose = 1;
 			EditImg(

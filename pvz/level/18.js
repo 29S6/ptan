@@ -55,7 +55,7 @@ oS.Init(
 		FlagToEnd() {
 			NewImg("imgSF", "images/Card/Plants/DoomShroom.png", "left:587px;top:270px;clip:rect(auto,auto,60px,auto)", EDAll, {
 				onclick() {
-					GetNewCard(this, oDoomShroom, 19);
+					SelectModal(0);
 				},
 			});
 			NewImg("PointerUD", "images/interface/PointerDown.gif", "top:235px;left:596px", EDAll);

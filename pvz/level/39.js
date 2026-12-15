@@ -1,50 +1,99 @@
 oS.Init(
 	{
-		PName: [oPeashooter, oSunFlower, oCherryBomb, oWallNut, oPotatoMine, oSnowPea, oChomper, oRepeater, oPuffShroom, oSunShroom, oFumeShroom, oGraveBuster, oHypnoShroom, oScaredyShroom, oIceShroom, oDoomShroom, oLilyPad, oSquash, oThreepeater, oTangleKlep, oJalapeno, oSpikeweed, oTorchwood, oTallNut, oSeaShroom, oPlantern, oCactus, oBlover, oStarfruit, oPumpkinHead, oMagnetShroom, oCattail],
-		ZName: [oConeheadZombie, oBucketheadZombie, oScreenDoorZombie, oFootballZombie, oDancingZombie, oDiggerZombie, oBalloonZombie, oDuckyTubeZombie3, oDolphinRiderZombie, oZomboni],
+		PName: [
+			oPeashooter,
+			oSunFlower,
+			oCherryBomb,
+			oWallNut,
+			oPotatoMine,
+			oSnowPea,
+			oChomper,
+			oRepeater,
+			oPuffShroom,
+			oSunShroom,
+			oFumeShroom,
+			oGraveBuster,
+			oHypnoShroom,
+			oScaredyShroom,
+			oIceShroom,
+			oDoomShroom,
+			oLilyPad,
+			oSquash,
+			oThreepeater,
+			oTangleKlep,
+			oJalapeno,
+			oSpikeweed,
+			oTorchwood,
+			oTallNut,
+			oOxygen,
+			ostar,
+			oTTS,
+			oGun,
+			oTenManNut,
+			oSeaAnemone,
+			oCactus,
+			oGatlingPea,
+			oTwinSunflower,
+		],
+		ZName: [oZombie, oConeheadZombie, oJackinTheBoxZombie, oXBZombie, oJY, oCXZombie, oJX],
 		PicArr: (function () {
-			return ["images/interface/background4.jpg", "images/interface/trophy.png"];
+			return ["images/interface/backgroundLG.jpg"];
 		})(),
-		Coord: 2,
-		SunNum: 75,
-		LF: [0, 1, 1, 2, 2, 1, 1],
-		backgroundImage: "images/interface/background4.jpg",
+		SunNum: 200,
+		LF: [0, 3, 3, 3, 3, 3, 3],
+		backgroundImage: "images/interface/backgroundLG.jpg",
 		CanSelectCard: 1,
 		DKind: 0,
-		HaveFog: 5,
 		LevelName: "Level 4-9",
 		LvlEName: 39,
-		LargeWaveFlag: { 10: $("imgFlag3"), 20: $("imgFlag2"), 30: $("imgFlag1") },
-		UserDefinedFlagFunc(a) {
-			oP.FlagNum === oP.FlagZombies && oP.SetTimeoutWaterZombie(6, 9, 3, [oDuckyTubeZombie1]);
+		LargeWaveFlag: {
+			10: $("imgFlag4"),
+			20: $("imgFlag3"),
+			30: $("imgFlag2"),
+			50: $("imgFlag1"),
 		},
-		StartGameMusic: "RigorMormist",
+		StartGameMusic: "Lg_pk",
 	},
 	{
 		AZ: [
+			[oZombie, 4, 1],
 			[oConeheadZombie, 2, 1],
-			[oBucketheadZombie, 2, 1],
-			[oScreenDoorZombie, 1, 3],
-			[oFootballZombie, 2, 6],
-			[oDancingZombie, 1, 6],
-			[oDiggerZombie, 1, 8],
-			[oBalloonZombie, 1, 8],
-			[oDuckyTubeZombie3, 1, 6, [6,7,29,30]],
-			[oDolphinRiderZombie, 1, 10, [25,29,30]],
-			[oZomboni, 1, 12],
+			[oXBZombie, 2, 5, [5, 10, 15, 20, 25, 30, 45, 50]],
+			[oJackinTheBoxZombie, 1, 10, [10, 30, 45, 50]],
+			[oJY, 2, 7, [7, 10, 15, 20, 25, 30, 45, 50]],
+			[oCXZombie, 3, 20, [20, 25, 30, 45, 50]],
+			[oJX, 1, 1],
 		],
-		FlagNum: 30,
+		FlagNum: 50,
 		FlagToSumNum: {
-			a1: [3, 5, 9, 10, 13, 15, 19, 20, 23, 25, 29],
-			a2: [1, 2, 3, 10, 4, 5, 6, 15, 7, 8, 9, 25],
+			a1: [3, 4, 5, 9, 9, 13, 15, 19, 20, 23, 25, 30, 50],
+			a2: [1, 2, 3, 4, 4, 5, 6, 7, 7, 8, 9, 10, 20, 30, 45],
 		},
-		FlagToMonitor: { 9: [ShowLargeWave, 0], 19: [ShowLargeWave, 0], 29: [ShowFinalWave, 0] },
+		FlagToMonitor: {
+			9: [ShowLargeWave, 0],
+			19: [ShowLargeWave, 0],
+			29: [ShowLargeWave, 0],
+			49: [ShowFinalWave, 0],
+		},
 		FlagToEnd() {
-			NewImg("imgSF", "images/interface/trophy.png", "left:417px;top:233px;z-index:255", EDAll, {
+			NewImg("imgSF", "images/interface/ZombieNoteSmall.png", "left:667px;top:220px", EDAll, {
 				onclick() {
-					SelectModal(40);
+					PlaySound2("winmusic");
+					SetHidden($("PointerUD"));
+					LoadMenu(
+						"note",
+						"images/interface/NoteBG_DragonPalace.png",
+						{
+							overlayImage: "images/interface/Zombiefinalnote.png",
+							callback: () => {
+								SelectModal(40);
+							},
+						},
+						this
+					);
 				},
 			});
+			NewImg("PointerUD", "images/interface/PointerDown.gif", "top:185px;left:676px", EDAll);
 		},
 	}
 );

@@ -1,6 +1,0 @@
-- World 5 (Roof) missing: no engine support; Adventure ends after 4-10.
-- 4-x levels are reconstructions, not source-exact.
-- 1-1..3-10 not audited against original data; level 30 PName list is short (conveyor level).
-- Zombie/plant animation upgrade (reanim) not started beyond earlier 9 plants.
-- file:// uses <audio> fallback; fetch-based Web Audio only works over http(s).
-- iOS Safari untested.

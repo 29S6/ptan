@@ -1,15 +1,30 @@
 <html>
 	<html lang="en">
-	<head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self' file: data: blob: 'unsafe-inline' 'unsafe-eval'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob: https://www.gstatic.com; connect-src 'self' blob: data: https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://www.gstatic.com; frame-src https://*.firebaseapp.com; object-src 'none'; base-uri 'none'">
-
+	<head>
 		<link rel="stylesheet" href="Custom.css" />
 		<title>Plants vs. Zombies</title>
-		<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-		<meta name="mobile-web-app-capable" content="yes" /><meta name="apple-mobile-web-app-capable" content="yes" /><meta name="theme-color" content="#0f0f1f" />
-		<script src="js/mobile/stage.js"></script>
-		<link rel="stylesheet" href="js/mobile/stage.css" />
-		<link rel="manifest" href="manifest.webmanifest" /><link rel="apple-touch-icon" href="icon-192.png" />
-		<script>if("serviceWorker"in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register("sw.js").catch(function(){});</script>
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<script>
+			// Dien thoai: thu ca khung game (810x540) cho vua man hinh, toa do cham van dung
+			if (matchMedia("(pointer: coarse)").matches) {
+				const fit = () => {
+					const landscape = matchMedia("(orientation: landscape)").matches;
+					const long = Math.max(screen.width, screen.height);
+					const short = Math.min(screen.width, screen.height);
+					const ratio = window.visualViewport && innerHeight ? innerWidth / innerHeight : landscape ? long / short : short / long;
+					const width = Math.ceil(Math.max(810, 540 * ratio));
+					document.querySelector("meta[name=viewport]").content = `width=${width}, user-scalable=no, viewport-fit=cover`;
+				};
+				fit();
+				addEventListener("orientationchange", () => setTimeout(fit, 300));
+			}
+		</script>
+		<style>
+			@media (pointer: coarse) {
+				html, body { touch-action: none; overscroll-behavior: none; -webkit-user-select: none; user-select: none; overflow: hidden; min-height: 0 !important; -webkit-touch-callout: none; }
+			}
+		</style>
+		<script src="js/file-mode.js"></script>
 		<script src="js/pako.js" defer></script>
 		<!-- <script src="js/html2canvas.js" defer></script> -->
 		<script src="js/msgpack.min.js" defer></script>
@@ -102,23 +117,16 @@
 			function initializeFontReplacement() {
 				replaceExistingFontTags();
 
-				/* perf: full-subtree MutationObserver removed */
+				observer.observe(document.body, config);
 
 				console.log("MutationObserver started, watching for new <font> tags and attribute changes.");
 			}
 
 			document.addEventListener("DOMContentLoaded", initializeFontReplacement);
 		</script>
-	<style>#iSurfaceBackground:after{content:"";position:absolute;left:732px;top:500px;width:65px;height:45px;border-radius:50%;background:radial-gradient(ellipse at 30% 42%,#edeec2,#c5c69e 56%,#878b69 84%);pointer-events:none}</style><style>
-#dMenu0{display:none!important}
-#iSurfaceBackground .mini:before{content:'PUZZLE';display:block;position:absolute;left:-4px;top:11px;width:313px;height:76px;transform:rotate(9deg);background:linear-gradient(#bcbeb9,#82818b);border:4px solid #373642;box-shadow:inset 2px 4px #deded1,0 5px #494756;border-radius:48% 46% 8% 8%/55% 60% 16% 16%;font:900 46px/80px Impact,Arial Black,sans-serif;color:#15131d;letter-spacing:5px;text-align:center;text-shadow:1px 2px #c9c7c2}
-#dMini0 table,#dMini0 tbody,#dMini0 tr{display:contents}
-#dMini0{display:flex;justify-content:center;align-items:center;gap:23px}
-#dMini0 td:not([data-puzzle]),#dMini0 td[hidden]{display:none!important}
-#dMini0 td[data-puzzle]{min-height:139px;box-sizing:border-box} </style></head>
+	</head>
 
 	<body id="dBody" topmargin="0" leftmargin="0" oncontextmenu="return false;" ondragstart="return false;" onselectstart="return false">
-		<div id="pvzRotate">Rotate your device to landscape for the best experience</div>
 		<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
 		<!--   <div id="preloader"> -->
 		<!--	    <div id="status" class="WindowFrame"></div> -->
@@ -149,10 +157,17 @@
 					style="position: absolute; left: 641px; top: 466px; width: 83px; height: 61px; cursor: url(images/interface/Pointer.cur), pointer"
 					onclick="ShowOptions()"
 				></div>
-				
+				<div
+					style="position: absolute; left: 718px; top: 512px; width: 72px; height: 46px; cursor: url(images/interface/Pointer.cur), pointer"
+					onmouseenter="PreloadMenu('note')"
+					onclick="ShowHelp(this)"
+				></div>
 				<div
 					style="position: absolute; left: 800px; top: 495px; width: 79px; height: 53px; cursor: url(images/interface/Pointer.cur), pointer"
-					onclick="PlaySound2('tap'); setTimeout(function(){ location.href='../index.html'; }, 120);"
+					onclick="
+						SetNone($('dSurface'));
+						PlaySound2('tap');
+					"
 				></div>
 				<div style="position: absolute; width: 350px; height: 150px; left: 468px; top: 82px"></div>
 				<div
@@ -167,16 +182,19 @@
 					class="mini"
 					onmouseover="this.style.backgroundPosition = 'bottom'"
 					onmouseout="this.style.backgroundPosition = 'top'"
-					onclick="ShowRiddleGame(true)"
+					onclick="ShowMiniGame()"
 				></div>
 				<div style="position: absolute; width: 289px; height: 127px; left: 480px; top: 307px"></div>
 				<div
 	                class="riddle"
                     onmouseover="this.style.backgroundPosition = 'bottom'"
                     onmouseout="this.style.backgroundPosition = 'top'"
-                    onclick="ShowRiddleGame(false)"
+                    onclick="ShowRiddleGame()"
                 ></div>
-				
+				<div class="Sunflower_trophy" title="Love Story" onclick="top.location.href='../index.html'">
+					<img alt="Love Story" src="images/interface/Sunflower_trophy32.png">
+					<span style="position:absolute;left:16px;top:76px;width:126px;height:32px;line-height:32px;border-radius:6px;background:#736750;color:#fff;font:900 19px/32px Arial,sans-serif;text-align:center;text-shadow:1px 1px 0 #000,-1px 1px 0 #000,1px -1px 0 #000,-1px -1px 0 #000">LOVESTORY</span>
+				</div>
 				<div
 					class="handbook"
 					onmouseover="this.style.backgroundPosition = 'bottom'"
@@ -185,7 +203,12 @@
 				></div>
 				<div id="ZombieHand"></div>
 				<div id="dNameDiv0">
-					
+					<div
+						id="dNameDiv1"
+						onmouseover="this.style.backgroundPosition = 'bottom'"
+						onmouseout="this.style.backgroundPosition = 'top'"
+						onclick="ShowLoginDiv()"
+					></div>
 					<div id="dNameDiv2"></div>
 				</div>
 			</div>
@@ -218,12 +241,21 @@
 				<div class="button" onclick="ResetGame($('dMenu0'))">Back To Game</div>
 			</div>
 			<div id="dSurfaceBack">
-
+				<div id="dHelp" onclick="HiddenHelp()"></div>
 				<div id="dOptionsMenuback">
 					<div id="dOptionsMenu">
 						<div class="OMd0">
 							<div class="OMd1">
-								
+								<div>
+									<input type="checkbox" id="cAutoSun" value="1" onchange="CheckAutoSun(this)" />
+									<label for="cAutoSun" id="lAutoSun">
+										Auto Collect<img
+											src="images/interface/icon_sun.png"
+											alt="Sun"
+											style="width: 1.35em; vertical-align: middle; margin-left: 5px"
+										/>
+									</label>
+								</div>
 								<div>
 									<input type="checkbox" id="cSilence" value="1" onchange="PlaySound2('buttonclick')" />
 									<label for="cSilence" id="lSilence">
@@ -236,6 +268,22 @@
 								</div>
 							</div>
 						</div>
+						<div class="BigLevel button" onclick="ShowLevel()">Levels</div>
+
+						<img
+							src="images/interface/icon_sword.png"
+							alt="🎮"
+							style="
+								width: 1.5rem;
+								vertical-align: middle;
+								pointer-events: none;
+								height: 1.5rem;
+								margin-top: -33px;
+								margin-left: calc(50% - 4rem);
+							"
+						/>
+
+
 						<div class="BigLevel button almanacButton" onclick="ViewHandBook()">Almanac</div>
 
 						<img
@@ -301,21 +349,287 @@
 							onmouseup="
 								OptionsMenuUP(this, $('sOptionsMenu'));
 								HiddenOptions();
-								
+								CheckAutoSun($('cAutoSun'));
 								CheckSilence($('cSilence'));
 							"
 						>
 							<span id="sOptionsMenu" class="OptionsMenuButtonSpan">Back To Game</span>
 						</div>
 					</div>
-					<div hidden></div></div><div id="dAdvSmallContainer" hidden></div><div id="dMiniSmallContainer" hidden></div></div>
-<div id="dRiddleSmallContainer" class="Challenge_Background TitleSmallContainer">
+					<script>
+						var ArLvl = {
+								1: "1",
+								2: "2",
+								3: "3",
+								4: "4",
+								5: "5",
+								6: "6",
+								7: "7",
+								8: "8",
+								9: "9",
+								10: "10",
+							},
+							LvlList = function (BLvl, SLvl1, SLvl2) {
+								var s = "",
+									startlvl = BLvl * 10;
+								do {
+									s += '<span class="lvl" onclick="SelectModal(' + (startlvl + SLvl1) + ')">' + ArLvl[SLvl1] + "</span>";
+								} while (SLvl1++ < SLvl2);
+								document.write(s);
+							};
+					</script>
+				</div>
+				<div id="dAdvSmallContainer" class="Challenge_Background TitleSmallContainer">
+					<div id="dAdvSmallTitle">Level Selection</div>
+					<div class="list">
+						<div class="title day-text">Day<style></style></div>
+						<div class="icon">
+							<img
+								class="img1"
+								style="clip: rect(0, 61px, auto, 0); left: 16px"
+								border="0"
+								src="images/interface/Almanac_GroundDay.jpg"
+								width="61"
+								height="61"
+							/>
+							<img class="img2" border="0" src="images/interface/Almanac_ZombieWindow2.png" width="76" height="76" />
+						</div>
+						<div class="lvl2">
+							<script>
+								LvlList(0, 1, 10);
+							</script>
+						</div>
+					</div>
+					<div class="list">
+						<div class="title night-text">Night</div>
+						<div class="icon">
+							<img
+								class="img1"
+								style="clip: rect(0, 61px, auto, 0); left: 16px"
+								border="0"
+								src="images/interface/Almanac_GroundNight.jpg"
+								width="61"
+								height="61"
+							/>
+							<img class="img2" border="0" src="images/interface/Almanac_ZombieWindow2.png" width="76" height="76" />
+						</div>
+						<div class="lvl2">
+							<script>
+								LvlList(1, 1, 10);
+							</script>
+						</div>
+					</div>
+					<div class="list">
+						<div class="title pool-text">Pool</div>
+						<div class="icon">
+							<img
+								class="img1"
+								style="clip: rect(0, 61px, auto, 0); left: 16px"
+								border="0"
+								src="images/interface/Almanac_GroundPool.jpg"
+								width="61"
+								height="61"
+							/>
+							<img class="img2" border="0" src="images/interface/Almanac_ZombieWindow2.png" width="76" height="76" />
+						</div>
+						<div class="lvl2">
+							<script>
+								LvlList(2, 1, 10);
+							</script>
+						</div>
+					</div>
+					<div class="list">
+						<div class="title dragonpalace-text">Dragon Palace</div>
+						<div class="icon">
+							<img
+								class="img1"
+								style="clip: rect(0, 61px, auto, 0); left: 16px"
+								border="0"
+								src="images/interface/Almanac_GroundUndersea.jpg"
+								width="61"
+								height="61"
+							/>
+							<img class="img2" border="0" src="images/interface/Almanac_ZombieWindow2.png" width="76" height="76" />
+						</div>
+						<div class="lvl2">
+							<script>
+								LvlList(3, 1, 10);
+							</script>
+						</div>
+					</div>
+					<div class="list">
+						<div class="title watertown-text">Water Town</div>
+						<div class="icon">
+							<img
+								class="img1"
+								style="clip: rect(0, 61px, auto, 0); left: 16px"
+								border="0"
+								src="images/interface/jiaxing.png"
+								width="61"
+								height="61"
+							/>
+							<img class="img2" border="0" src="images/interface/Almanac_ZombieWindow2.png" width="76" height="76" />
+						</div>
+						<div class="lvl2">
+							<script>
+								LvlList(4, 1, 10);
+							</script>
+						</div>
+					</div>
+					<div
+						class="button"
+						onmouseover="this.style.backgroundPosition = 'bottom'"
+						onmouseout="this.style.backgroundPosition = 'top'"
+						onclick="HiddenLevel()"
+					>
+						CLOSE
+					</div>
+				</div>
+				<div id="dMiniSmallContainer" class="Challenge_Background TitleSmallContainer">
+					<div id="dMiniSmallTitle">China Pavilion - Dave's China Trip</div>
+					<div id="dMini0">
+						<table cellspacing="10" width="100%" style="color: #2a2a5a">
+							<script>
+								(function () {
+									var ar = [
+											"100",
+											"New to China",
+											"wall0.png",
+											"101",
+											"Assassination",
+											"wall1.png",
+											"102",
+											"Night falls",
+											"wall2.png",
+											"103",
+											"Stand out",
+											"wall3.png",
+											"104",
+											"Ancient village",
+											"zhi.png",
+											"105",
+											"Water sports",
+											"zhi1.png",
+											"106",
+											"Grave village",
+											"bai.png",
+											"107",
+											"Ghost night",
+											"bai1.png",
+											"108",
+											"Foot of volcano",
+											"huo.png",
+											"109",
+											"Fueling the fire",
+											"huo1.png",
+											"110",
+											"Devils Palace",
+											"wang.png",
+											"111",
+											"Corpse siege",
+											"wang0.png",
+											"112",
+											"Decisive battle",
+											"wang1.png",
+											"FB",
+											"Battle of the Pass",
+											"FB.png",
+											"WJY",
+											"Meet and Greet",
+											"WJY.png",
+										],
+										v,
+										i = 0,
+										n,
+										l = ar.length,
+										s = "";
+									for (n = 0; n < l; n += 3) {
+										i % 5 == 0 && (s += "<tr>");
+										s +=
+											'<td height="139" valign="top" onclick="SelectModal(\'' +
+											ar[n] +
+											'\')"><div><img src="images/interface/' +
+											ar[n + 2] +
+											'"></div><div class="list">' +
+											ar[n + 1] +
+											"</div></td>";
+										(i + 1) % 5 == 0 ? ((s += "</tr>"), (i = 0)) : ++i;
+									}
+									if (i != 0) {
+										while (--i) s += "<td>　</td>";
+										s += "</tr>";
+									}
+									document.write(s);
+								})();
+							</script>
+						</table>
+						<div
+							class="button"
+							onmouseover="this.style.backgroundPosition = 'bottom'"
+							onmouseout="this.style.backgroundPosition = 'top'"
+							onclick="HiddenMiniGame()"
+						>
+							CLOSE
+						</div>
+					</div>
+				</div>
+			</div>
+			<div id="dRiddleSmallContainer" class="Challenge_Background TitleSmallContainer">
 				<div id="dMiniSmallTitle">Mini-Games</div>
 				<div id="dMini0" style="overflow-y: auto; height: 476px; width: 890px; margin-top: 2px">
 					<table cellspacing="10" width="100%" style="color: #2a2a5a">
 						<script>
 							(function () {
-								var ar = ["WallNutBowling1", "<hr style='visibility: hidden; margin-top: -4px;'>Wall-nut Bowling", "WallNutBowling.png", "WallNutBowling", "<hr style='visibility: hidden; margin-top: -4px;'>Wall-nut Bowling 2", "WallNutBowling.png", "Stargazing", "<hr style='visibility: hidden; margin-top: -4px;'>Stargazing", "Stargazing.png", "CardRain", "<hr style='visibility: hidden; margin-top: -4px;'>It's Raining Seeds", "RainingSeeds.png", "izombiemenu", "<hr style='visibility: hidden; margin-top: -5px;'>I, Zombie", "izombie.png", "btlzombie", "<hr style='visibility: hidden; margin-top: -12px;'>Big Trouble<br>Little Zombie", "btlzombie.png", "vasebreakermenu", "<hr style='visibility: hidden; margin-top: -5px;'>Vasebreaker", "Vasebreaker.png"],
+								var ar = [
+										"WallNutBowling1",
+										"<hr style='visibility: hidden; margin-top: -4px;'>Wall-nut Bowling",
+										"WallNutBowling.png",
+										"WallNutBowling",
+										"<hr style='visibility: hidden; margin-top: -4px;'>Wall-nut Bowling 2",
+										"WallNutBowling.png",
+										"Stargazing",
+										"<hr style='visibility: hidden; margin-top: -4px;'>Stargazing",
+										"Stargazing.png",
+										"HypnoHysteria",
+										"Hypno Hysteria",
+										"HypnoHysteria.png",
+										"ZombieGames",
+										"<hr style='visibility: hidden; margin-top: -4px;'>Zombie Games",
+										"woxinfeixiang.png",
+										"yicixingxiaofei",
+										"<hr style='visibility: hidden; margin-top: -4px;'>Blast Blitz",
+										"yicixingxiaofei.gif",
+										"CardRain",
+										"<hr style='visibility: hidden; margin-top: -4px;'>It's Raining Seeds",
+										"RainingSeeds.png",
+										"unsodded",
+										"<hr style='visibility: hidden; margin-top: -4px;'>Unsodded",
+										"Unsodded.png",
+										"BoxedSurprise",
+										"<hr style='visibility: hidden; margin-top: -4.5px;'>Boxed Surprise",
+										"BoxedSurprise.png",
+										"TripleThreatDefense",
+										"<hr style='visibility: hidden; margin-top: -11px;'>Triple Threat<br>Defense",
+										"TripleThreatDefense.png",
+										"SunPower",
+										"<hr style='visibility: hidden; margin-top: -8px;'>Sun Power",
+										"SunPower.png",
+										"AirRaid",
+										"<hr style='visibility: hidden; margin-top: -5px;'>Air Raid",
+										"AirRaid.png",
+										"izombiemenu",
+										"<hr style='visibility: hidden; margin-top: -5px;'>I, Zombie",
+										"izombie.png",
+										"btlzombie",
+										"<hr style='visibility: hidden; margin-top: -12px;'>Big Trouble<br>Little Zombie",
+										"btlzombie.png",
+										"vasebreakermenu",
+										"<hr style='visibility: hidden; margin-top: -5px;'>Vasebreaker",
+										"Vasebreaker.png",
+										"150",
+										"<hr style='visibility: hidden; margin-top: -5px;'>Evergreen Tower",
+										"evergreentower.png",
+									],
 									v,
 									i = 0,
 									n,
@@ -324,7 +638,7 @@
 								for (n = 0; n < l; n += 3) {
 									i % 5 == 0 && (s += "<tr>");
 										s +=
-											'<td data-puzzle="'+(/menu$/.test(ar[n])?'yes':'no')+'" height="139" valign="top" onclick="SelectModal(\'' +
+											'<td height="139" valign="top" onclick="SelectModal(\'' +
 											ar[n] +
 											'\')"><div><img src="images/interface/' +
 											ar[n + 2] +
@@ -350,8 +664,84 @@
 						CLOSE
 					</div>
 				</div>
-				
-				<div id="dRiddleClose"
+				<!--单机界面已作废，无特殊请勿乱动-->
+				<div id="dRiddle0">
+					<div
+						class="button"
+						onmouseover="this.style.backgroundPosition = 'bottom'"
+						onmouseout="this.style.backgroundPosition = 'top'"
+						onclick="ReturnRiddleInx()"
+					>
+						Puzzle Mode Index
+					</div>
+				</div>
+				<!--对战界面已作废，无特殊请勿乱动-->
+				<div id="dRiddle1">
+					<div style="position: relative; width: 94%; font-size: 12px; margin-top: 10px; margin-left: auto; margin-right: auto; color: #000">
+						<button class="jhp" style="height: 23px" onclick="window.frames['fRiddleAlreadyCreateGame'].SearchLvl(0)">all games</button>
+						<button class="jhp" style="height: 23px" onclick="window.frames['fRiddleAlreadyCreateGame'].SearchLvl(1)">I created</button>
+						<button class="jhp" style="height: 23px" onclick="window.frames['fRiddleAlreadyCreateGame'].SearchLvl(2)">i played</button
+						>&nbsp;&nbsp;&nbsp; <input type="text" id="tRiddleID" size="1" /><button
+							class="jhp"
+							style="height: 23px"
+							onclick="window.frames['fRiddleAlreadyCreateGame'].SearchLvl(3, $('tRiddleID').value)"
+						>
+							Serial number query</button
+						>&nbsp;&nbsp;&nbsp; <input type="text" id="tRiddleUserName" size="3" /><button
+							class="jhp"
+							style="height: 23px"
+							onclick="window.frames['fRiddleAlreadyCreateGame'].SearchLvl(4, $('tRiddleUserName').value)"
+						>
+							Created by query</button
+						>&nbsp;&nbsp;&nbsp; <input type="text" id="tRiddleTitle" size="3" /><button
+							class="jhp"
+							style="height: 23px"
+							onclick="window.frames['fRiddleAlreadyCreateGame'].SearchLvl(5, $('tRiddleTitle').value)"
+						>
+							Title query
+						</button>
+						<div style="border: 1px solid #000; height: 440px; width: 100%; background: #fafafa">
+							<iframe
+								name="fRiddleAlreadyCreateGame"
+								id="fRiddleAlreadyCreateGame"
+								marginwidth="1"
+								marginheight="1"
+								height="100%"
+								width="100%"
+								scrolling="no"
+								border="0"
+								frameborder="0"
+							></iframe>
+						</div>
+					</div>
+					<div
+						class="button"
+						onmouseover="this.style.backgroundPosition = 'bottom'"
+						onmouseout="this.style.backgroundPosition = 'top'"
+						onclick="ReturnRiddleInx()"
+					>
+						Title Rebel Mode Index
+					</div>
+					<div
+						class="button"
+						style="left: 220px"
+						onmouseover="this.style.backgroundPosition = 'bottom'"
+						onmouseout="this.style.backgroundPosition = 'top'"
+						onclick="
+							if (
+								$User.Visitor.UserName != '游客' ||
+								confirm(
+									'Visitors can only experience the creation function and cannot be archived\nPlease use registered users to save your creativity!'
+								)
+							)
+								SelectModal('ImZombieCreateGame');
+						"
+					>
+						Create a new level
+					</div>
+				</div>
+				<div
+					id="dRiddleClose"
 					onmouseover="this.style.backgroundPosition = 'bottom'"
 					onmouseout="this.style.backgroundPosition = 'top'"
 					onclick="HiddenRiddleGame()"
@@ -401,13 +791,21 @@
 		</div>
 		<div id="dMenu">
 			<div
-				id="dMenu0" hidden></div><div id="dMenu1" class="Menu" onclick="ClickMenu()">Menu</div>
+				id="dMenu0"
+				class="Menu"
+				onclick="
+					ShowSpeed();
+				"
+			>
+				X2
+			</div>
+			<div id="dMenu1" class="Menu" onclick="ClickMenu()">Menu</div>
 		</div>
 		<div id="dHandBook" class="WindowFrame">
 			<div class="title">Suburban Almanac - Index</div>
 			<div class="content">
 				<div>
-					<img border="0" src="images/Plants/SunFlower/SunFlower1-HD.webp" width="73" height="74" style="position: relative; left: 10px" /><br />
+					<img border="0" src="images/Plants/SunFlower/SunFlower1.gif" width="73" height="74" style="position: relative; left: 10px" /><br />
 					<input class="button" type="button" value="View Plants" name="btnViewPlant" id="btnViewPlant" onclick="InitHandBookPCard()" />
 				</div>
 				<div style="left: 50%; padding-top: 95px">
@@ -499,7 +897,38 @@
 			</div>
 			<input type="button" value="NEXT LEVEL!" name="btnNextLevel" id="btnNextLevel" />
 		</div>
-		
+		<div id="dProcess">
+			<input class="button" type="button" value="Close" onclick="SetHidden($('dProcess'))" style="margin-top: 310px" />
+			<script>
+				document.write(
+					'<a style="margin-left:50px;cursor:url(images/interface/Pointer.cur),pointer;color:#FF0;font-size:15px;text-decoration:none;font-weight:bold;display:none" target="_blank" ></a>'
+				);
+			</script>
+		</div>
+		<div class="WindowFrame" id="dSpeedContainerContainer">
+			<div id="dSpeedContainer">
+				<div class="speed-header">
+					<h3>Game Speed</h3>
+					<button class="speed-close" onclick="HiddenSpeed()" aria-label="Close">×</button>
+				</div>
+				<div class="speed-selector">
+					<label>Select Speed</label>
+					<div class="speed-buttons">
+						<button onclick="CSpeed(1, 10, 1)" class="speed-btn">1×</button>
+						<button onclick="CSpeed(2, 10, 2)" class="speed-btn">2×</button>
+					</div>
+				</div>
+				<div class="speed-current">Current Speed: <strong id="dDisplaySpeed">1</strong>×</div>
+				<div class="speed-actions">
+					<button onclick="HiddenSpeed()">Close</button>
+					<button onclick="CSpeed(1, 10, 1)">Reset to 1×</button>
+				</div>
+			</div>
+		</div>
+		<div id="debugMenu" class="WindowFrame" style="left: calc(50% + 390px); width: 300px; overflow: visible"></div>
+		<!-- izombie lvl saving stuffs -->
+		<!--本网页来自江南游戏 || pvzweb.usa3v.net-->
+		<button id="changelog" style="z-index: 99999; position: relative; margin-top: 544px; left: 50%; margin-left: -400px; display: none">Changelog</button>
 		<svg style="width: 0; height: 0">
 			<defs>
 				<filter id="cardboard" x="-50%" y="-50%" width="200%" height="200%">
@@ -658,18 +1087,17 @@
 		</svg>
 		<!-- storage utility -->
 		<script src="js/StorageUtil.js"></script>
+		<script src="js/Sync.js"></script>
 		<!-- cfunction -->
 		<script src="js/Cfunction.js"></script>
 		<script src="js/Welcome.js"></script>
 		<script src="js/Menus.js"></script>
 		<script src="js/Custom.js"></script>
-		<script src="js/Sync.js"></script>
-		<script src="js/mobile/drag.js"></script>
-		<script src="js/mobile/status.js"></script>
-		
-		<script src="js/plants.bundle.js" defer></script>
+		<script src="js/Cheatcodes.js"></script>
+		<script src="js/CPlants.js" defer></script>
 		<script src="js/CZombie.js"></script>
 		<script src="js/IZombie.js"></script>
+		<script src="js/Mobile.js"></script>
     <script>
     const __blockedAudios = new Set();
     const __originalPlay = HTMLAudioElement.prototype.play;
@@ -696,9 +1124,11 @@
     document.addEventListener("pointerdown", __unlockAudio);
     document.addEventListener("keydown", __unlockAudio);
 
-    oS.AutoSun=0;
-window.addEventListener("DOMContentLoaded", InitGame);
+    $User.Client.PC && $User.HTTP
+        ? ((oS.AutoSun = Math.floor(getCookie("JSPVZAutoSun"))) && ($("cAutoSun").checked = true),
+            (oS.Silence = Math.floor(getCookie("JSPVZSilence"))) && ($("cSilence").checked = true))
+        : ((oS.AutoSun = 1), ($("cAutoSun").checked = true), (oS.Silence = 0), ($("cSilence").checked = false));
+    InitGame();
 </script>
 	</body>
 </html>
-

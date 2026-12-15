@@ -1,704 +1,78 @@
-<html>
-	<html lang="en">
-	<head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self' file: data: blob: 'unsafe-inline' 'unsafe-eval'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob: https://www.gstatic.com; connect-src 'self' blob: data: https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://www.gstatic.com; frame-src https://*.firebaseapp.com; object-src 'none'; base-uri 'none'">
-
-		<link rel="stylesheet" href="Custom.css" />
-		<title>Plants vs. Zombies</title>
-		<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-		<meta name="mobile-web-app-capable" content="yes" /><meta name="apple-mobile-web-app-capable" content="yes" /><meta name="theme-color" content="#0f0f1f" />
-		<script src="js/mobile/stage.js"></script>
-		<link rel="stylesheet" href="js/mobile/stage.css" />
-		<link rel="manifest" href="manifest.webmanifest" /><link rel="apple-touch-icon" href="icon-192.png" />
-		<script>if("serviceWorker"in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register("sw.js").catch(function(){});</script>
-		<script src="js/pako.js" defer></script>
-		<!-- <script src="js/html2canvas.js" defer></script> -->
-		<script src="js/msgpack.min.js" defer></script>
-		<script src="js/WebComponents.js" defer></script>
-		<link rel="stylesheet" href="UI.css" />
-		<!-- REMOVE THIS SCRIPT AFTER REFACTOR IS DONE -->
-		<script>
-			function replaceSingleFontTag(fontElement) {
-				if (!fontElement || !fontElement.parentNode || fontElement.tagName !== "FONT") {
-					return;
-				}
-
-				const fontSizeMap = {
-					1: "x-small",
-					2: "small",
-					3: "medium",
-					4: "large",
-					5: "x-large",
-					6: "xx-large",
-					7: "xxx-large",
-				};
-
-				const spanElement = document.createElement("span");
-
-				spanElement.innerHTML = fontElement.innerHTML;
-
-				const color = fontElement.getAttribute("color");
-				if (color) {
-					spanElement.style.color = color;
-				}
-				const size = fontElement.getAttribute("size");
-				if (size && fontSizeMap[size]) {
-					spanElement.style.fontSize = fontSizeMap[size];
-				}
-				const face = fontElement.getAttribute("face");
-				if (face) {
-					spanElement.style.fontFamily = face;
-				}
-
-				console.log("Replacing <font> tag:", fontElement);
-				fontElement.replaceWith(spanElement);
-			}
-
-			function replaceExistingFontTags() {
-				const existingFonts = document.querySelectorAll("font");
-				let replacedCount = 0;
-				existingFonts.forEach((font) => {
-					if (font.parentNode) {
-						replaceSingleFontTag(font);
-						replacedCount++;
-					}
-				});
-				if (replacedCount > 0) {
-					console.log(`Replaced ${replacedCount} initially present <font> tag(s).`);
-				} else {
-					console.log("No initial <font> tags found to replace.");
-				}
-			}
-
-			const mutationCallback = (mutationsList, observer) => {
-				for (const mutation of mutationsList) {
-					if (mutation.type === "childList") {
-						mutation.addedNodes.forEach((node) => {
-							if (node.nodeType === Node.ELEMENT_NODE && node.tagName === "FONT") {
-								replaceSingleFontTag(node);
-							} else if (node.nodeType === Node.ELEMENT_NODE && node.querySelectorAll) {
-								const nestedFonts = node.querySelectorAll("font");
-								nestedFonts.forEach(replaceSingleFontTag);
-							}
-						});
-					} else if (mutation.type === "attributes") {
-						if (mutation.target.nodeType === Node.ELEMENT_NODE && mutation.target.tagName === "FONT") {
-							console.log(`Attribute '${mutation.attributeName}' changed on:`, mutation.target);
-							replaceSingleFontTag(mutation.target);
-						}
-					}
-				}
-			};
-
-			const observer = new MutationObserver(mutationCallback);
-
-			const config = {
-				childList: true,
-				subtree: true,
-				attributes: true,
-				attributeFilter: ["color", "size", "face"],
-			};
-
-			// Function to start the process
-			function initializeFontReplacement() {
-				replaceExistingFontTags();
-
-				/* perf: full-subtree MutationObserver removed */
-
-				console.log("MutationObserver started, watching for new <font> tags and attribute changes.");
-			}
-
-			document.addEventListener("DOMContentLoaded", initializeFontReplacement);
-		</script>
-	<style>#iSurfaceBackground:after{content:"";position:absolute;left:732px;top:500px;width:65px;height:45px;border-radius:50%;background:radial-gradient(ellipse at 30% 42%,#edeec2,#c5c69e 56%,#878b69 84%);pointer-events:none}</style><style>
-#dMenu0{display:none!important}
-#iSurfaceBackground .mini:before{content:'PUZZLE';display:block;position:absolute;left:-4px;top:11px;width:313px;height:76px;transform:rotate(9deg);background:linear-gradient(#bcbeb9,#82818b);border:4px solid #373642;box-shadow:inset 2px 4px #deded1,0 5px #494756;border-radius:48% 46% 8% 8%/55% 60% 16% 16%;font:900 46px/80px Impact,Arial Black,sans-serif;color:#15131d;letter-spacing:5px;text-align:center;text-shadow:1px 2px #c9c7c2}
-#dMini0 table,#dMini0 tbody,#dMini0 tr{display:contents}
-#dMini0{display:flex;justify-content:center;align-items:center;gap:23px}
-#dMini0 td:not([data-puzzle]),#dMini0 td[hidden]{display:none!important}
-#dMini0 td[data-puzzle]{min-height:139px;box-sizing:border-box} </style></head>
-
-	<body id="dBody" topmargin="0" leftmargin="0" oncontextmenu="return false;" ondragstart="return false;" onselectstart="return false">
-		<div id="pvzRotate">Rotate your device to landscape for the best experience</div>
-		<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-		<!--   <div id="preloader"> -->
-		<!--	    <div id="status" class="WindowFrame"></div> -->
-		<!--    </div> -->
-		<div id="dFlagMeter">
-			<div id="dFlagMeterTitle">
-				<div id="dFlagMeterTitleB"></div>
-				<div id="sFlagMeterTitleF"></div>
-			</div>
-			<div id="dFlagMeterContent">
-				<img id="imgFlagMeterEmpty" src="images/interface/FlagMeterEmpty.png" />
-				<img id="imgFlagMeterFull" src="images/interface/FlagMeterFull.png" />
-				<img class="flag" id="imgFlag1" src="images/interface/FlagMeterParts2.png" />
-				<img class="flag" id="imgFlag2" src="images/interface/FlagMeterParts2.png" />
-				<img class="flag" id="imgFlag3" src="images/interface/FlagMeterParts2.png" />
-				<img class="flag" id="imgFlag4" src="images/interface/FlagMeterParts2.png" />
-				<img id="imgGQJC" src="images/interface/FlagMeterLevelProgress.png" />
-				<img id="imgFlagHead" src="images/interface/FlagMeterParts1.png" />
-			</div>
-		</div>
-		<div id="dCoinBank">
-			<div id="dCoinBankText">$999,990</div>
-		</div>
-		<div id="dSurface" class="WindowFrame">
-			<div id="iSurfaceBackground">
-				<img src="images/interface/Surface.jpg" border="0" />
-				<div
-					style="position: absolute; left: 641px; top: 466px; width: 83px; height: 61px; cursor: url(images/interface/Pointer.cur), pointer"
-					onclick="ShowOptions()"
-				></div>
-				
-				<div
-					style="position: absolute; left: 800px; top: 495px; width: 79px; height: 53px; cursor: url(images/interface/Pointer.cur), pointer"
-					onclick="PlaySound2('tap'); setTimeout(function(){ location.href='../index.html'; }, 120);"
-				></div>
-				<div style="position: absolute; width: 350px; height: 150px; left: 468px; top: 82px"></div>
-				<div
-					class="adventure0"
-					id="dAdventure"
-					onmouseover="this.style.backgroundPosition = 'bottom'"
-					onmouseout="this.style.backgroundPosition = 'top'"
-					onclick="StartAdventure()"
-				></div>
-				<div style="position: absolute; width: 318px; height: 136px; left: 476px; top: 208px"></div>
-				<div
-					class="mini"
-					onmouseover="this.style.backgroundPosition = 'bottom'"
-					onmouseout="this.style.backgroundPosition = 'top'"
-					onclick="ShowRiddleGame(true)"
-				></div>
-				<div style="position: absolute; width: 289px; height: 127px; left: 480px; top: 307px"></div>
-				<div
-	                class="riddle"
-                    onmouseover="this.style.backgroundPosition = 'bottom'"
-                    onmouseout="this.style.backgroundPosition = 'top'"
-                    onclick="ShowRiddleGame(false)"
-                ></div>
-				
-				<div
-					class="handbook"
-					onmouseover="this.style.backgroundPosition = 'bottom'"
-					onmouseout="this.style.backgroundPosition = 'top'"
-					onclick="ViewHandBook()"
-				></div>
-				<div id="ZombieHand"></div>
-				<div id="dNameDiv0">
-					
-					<div id="dNameDiv2"></div>
-				</div>
-			</div>
-			<div id="dPause">
-				<table border="0" width="434" cellspacing="0" cellpadding="0" height="484">
-					<tr>
-						<td width="107" height="142" valign="bottom">
-							<img border="0" src="images/interface/dialog_topleft.png" width="423" height="401" />
-						</td>
-					</tr>
-				</table>
-				<div class="list">
-					<div class="hidden" onclick="SetNone($('dSurface'), $('dPause'))"></div>
-					<div id="dPauseAD"></div>
-				</div>
-				<div class="button" onclick="ResetGame($('dMenu0'))">Back To Game</div>
-			</div>
-			<div id="dZombieFail">
-				<table border="0" width="434" cellspacing="0" cellpadding="0" height="484">
-					<tr>
-						<td width="107" height="142" valign="bottom">
-							<img border="0" src="images/interface/dialog_topleft.png" width="423" height="401" />
-						</td>
-					</tr>
-				</table>
-				<div class="list">
-					<div class="hidden" onclick="SetNone($('dSurface'), $('dZombieFail'))"></div>
-					<div id="dZombieFailAD"></div>
-				</div>
-				<div class="button" onclick="ResetGame($('dMenu0'))">Back To Game</div>
-			</div>
-			<div id="dSurfaceBack">
-
-				<div id="dOptionsMenuback">
-					<div id="dOptionsMenu">
-						<div class="OMd0">
-							<div class="OMd1">
-								
-								<div>
-									<input type="checkbox" id="cSilence" value="1" onchange="PlaySound2('buttonclick')" />
-									<label for="cSilence" id="lSilence">
-										Mute Audio<img
-											src="images/interface/icon_musicnote.png"
-											alt="🔇"
-											style="width: 1.35em; vertical-align: middle; margin-left: 18.5px"
-										/>
-									</label>
-								</div>
-							</div>
-						</div>
-						<div class="BigLevel button almanacButton" onclick="ViewHandBook()">Almanac</div>
-
-						<img
-							src="images/interface/icon_plant.png"
-							alt="📖"
-							style="
-								width: 1.5rem;
-								vertical-align: middle;
-								pointer-events: none;
-								height: 1.5rem;
-								margin-top: -33px;
-								margin-left: calc(50% - 4rem);
-							"
-						/>
-
-						<div class="trophy" onclick="SelectModal('achievements')" style="display: none"></div>
-						<div class="BigLevel button" onclick="SelectModal(oS.Lvl)">Restart</div>
-
-						<img
-							src="images/interface/icon_exclamation.png"
-							alt="🔁"
-							style="
-								width: 1.5rem;
-								vertical-align: middle;
-								pointer-events: none;
-								height: 1.5rem;
-								margin-top: -33px;
-								margin-left: calc(50% - 4rem);
-							"
-						/>
-
-						<div
-							class="BigLevel button"
-							id="pauseHome"
-							onclick="
-								let oldLv = oS.Lvl;
-								SelectModal(0);
-								SetBlock($('dSurface'), $('iSurfaceBackground'));
-								ShowNameDiv();
-								oS.Lvl = oldLv;
-							"
-						>
-							Home
-						</div>
-
-						<img
-							src="images/interface/icon_house.png"
-							alt="🏠"
-							id="pauseHomeIcon"
-							style="
-								width: 1.5rem;
-								vertical-align: middle;
-								pointer-events: none;
-								height: 1.5rem;
-								margin-top: -33px;
-								margin-left: calc(50% - 4rem);
-							"
-						/>
-						<div
-							class="OptionsMenuButton"
-							style="margin-top: 20px"
-							onmousedown="OptionsMenuDown(this, $('sOptionsMenu'))"
-							onmouseup="
-								OptionsMenuUP(this, $('sOptionsMenu'));
-								HiddenOptions();
-								
-								CheckSilence($('cSilence'));
-							"
-						>
-							<span id="sOptionsMenu" class="OptionsMenuButtonSpan">Back To Game</span>
-						</div>
-					</div>
-					<div hidden></div></div><div id="dAdvSmallContainer" hidden></div><div id="dMiniSmallContainer" hidden></div></div>
-<div id="dRiddleSmallContainer" class="Challenge_Background TitleSmallContainer">
-				<div id="dMiniSmallTitle">Mini-Games</div>
-				<div id="dMini0" style="overflow-y: auto; height: 476px; width: 890px; margin-top: 2px">
-					<table cellspacing="10" width="100%" style="color: #2a2a5a">
-						<script>
-							(function () {
-								var ar = ["WallNutBowling1", "<hr style='visibility: hidden; margin-top: -4px;'>Wall-nut Bowling", "WallNutBowling.png", "WallNutBowling", "<hr style='visibility: hidden; margin-top: -4px;'>Wall-nut Bowling 2", "WallNutBowling.png", "Stargazing", "<hr style='visibility: hidden; margin-top: -4px;'>Stargazing", "Stargazing.png", "CardRain", "<hr style='visibility: hidden; margin-top: -4px;'>It's Raining Seeds", "RainingSeeds.png", "izombiemenu", "<hr style='visibility: hidden; margin-top: -5px;'>I, Zombie", "izombie.png", "btlzombie", "<hr style='visibility: hidden; margin-top: -12px;'>Big Trouble<br>Little Zombie", "btlzombie.png", "vasebreakermenu", "<hr style='visibility: hidden; margin-top: -5px;'>Vasebreaker", "Vasebreaker.png"],
-									v,
-									i = 0,
-									n,
-									l = ar.length,
-									s = "";
-								for (n = 0; n < l; n += 3) {
-									i % 5 == 0 && (s += "<tr>");
-										s +=
-											'<td data-puzzle="'+(/menu$/.test(ar[n])?'yes':'no')+'" height="139" valign="top" onclick="SelectModal(\'' +
-											ar[n] +
-											'\')"><div><img src="images/interface/' +
-											ar[n + 2] +
-											'"></div><div class="list">' +
-											ar[n + 1] +
-											"</div></td>";
-										(i + 1) % 5 == 0 ? ((s += "</tr>"), (i = 0)) : ++i;
-									}
-								if (i != 0) {
-									while (--i) s += "<td>　</td>";
-									s += "</tr>";
-								}
-								document.write(s);
-							})();
-						</script>
-					</table>
-					<div
-						class="button"
-						onmouseover="this.style.backgroundPosition = 'bottom'"
-						onmouseout="this.style.backgroundPosition = 'top'"
-						onclick="HiddenMiniGame()"
-					>
-						CLOSE
-					</div>
-				</div>
-				
-				<div id="dRiddleClose"
-					onmouseover="this.style.backgroundPosition = 'bottom'"
-					onmouseout="this.style.backgroundPosition = 'top'"
-					onclick="HiddenRiddleGame()"
-				>
-					CLOSE
-				</div>
-			</div>
-		</div>
-		<div class="WindowFrame" id="dAll">
-			<div id="tGround"></div>
-			<div id="dCardList"></div>
-			<div id="dZombie"></div>
-			<div
-				id="bShowHandBook"
-				onmouseover="this.style.backgroundPosition = 'bottom'"
-				onmouseout="this.style.backgroundPosition = 'top'"
-				onclick="ViewHandBook()"
-			>
-				Almanac&nbsp;
-			</div>
-			<div id="dSelectCard">
-				<div class="title"></div>
-				<div id="dPCard"></div>
-				<div class="bTitle">
-					<input class="button" onclick="ResetSelectCard()" type="button" value="Clear" name="btnReset" id="btnReset" style="color: #fc6" />
-					<input
-						class="button"
-						onclick="oS.ScrollBack(LetsGO)"
-						type="button"
-						value="Start"
-						disabled="disabled"
-						name="btnOK"
-						id="btnOK"
-						style="color: #888"
-					/>
-				</div>
-			</div>
-			<div id="dTop">
-				<div id="dSunNum">
-					<span id="sSunNum"></span>
-				</div>
-				<div id="tdShovel">
-					<img id="imgShovel" src="images/interface/Shovel/0.gif" onmousedown="ChoseShovel(event)" />
-				</div>
-			</div>
-			<div id="dPZ"></div>
-		</div>
-		<div id="dMenu">
-			<div
-				id="dMenu0" hidden></div><div id="dMenu1" class="Menu" onclick="ClickMenu()">Menu</div>
-		</div>
-		<div id="dHandBook" class="WindowFrame">
-			<div class="title">Suburban Almanac - Index</div>
-			<div class="content">
-				<div>
-					<img border="0" src="images/Plants/SunFlower/SunFlower1-HD.webp" width="73" height="74" style="position: relative; left: 10px" /><br />
-					<input class="button" type="button" value="View Plants" name="btnViewPlant" id="btnViewPlant" onclick="InitHandBookPCard()" />
-				</div>
-				<div style="left: 50%; padding-top: 95px">
-					<img border="0" src="images/Zombies/Zombie/1.gif" width="149" height="130" style="position: relative; right: 40px" /><br />
-					<input class="button" type="button" value="View Zombies" name="btnViewZombie" id="btnViewZombie" onclick="InitHandBookZCard()" />
-				</div>
-			</div>
-			<div
-				class="close"
-				onmouseover="this.style.backgroundPosition = 'bottom'"
-				onmouseout="this.style.backgroundPosition = 'top'"
-				onclick="CloseHandBook()"
-			>
-				CLOSE
-			</div>
-		</div>
-		<div id="dHandBookPZ" class="Almanac_PlantBack WindowFrame">
-			<div id="dHandBookP">
-				<div class="title">Suburban Almanac - Plants</div>
-				<div id="dHandBookPCard"></div>
-				<div id="pPlantBack"></div>
-				<div id="pPlantCard"></div>
-				<div class="list">
-					<div id="pHandBookPlant"></div>
-					<div id="dHandBookPlantName"></div>
-					<div id="dProducePlant"></div>
-					<div class="cost_cool">
-						<span class="cost">Cost: </span><span id="spSunNum"></span><span class="cool">Recharge: </span><span id="spCoolTime"></span>
-					</div>
-				</div>
-			</div>
-			<div id="dHandBookZ">
-				<div class="title">Suburban Almanac - Zombies</div>
-				<div id="dHandBookZCard"></div>
-				<div id="pZombieBack"></div>
-				<div id="pZombieCard"></div>
-				<div class="list">
-					<div id="pHandBookZombie"></div>
-					<div id="dHandBookZombieName"></div>
-					<div id="dProduceZombie"></div>
-				</div>
-			</div>
-			<div class="dButton">
-				<div
-					class="button1"
-					onmouseover="this.style.backgroundPosition = 'bottom'"
-					onmouseout="this.style.backgroundPosition = 'top'"
-					onclick="ReturnHandBookInx()"
-				>
-					ALMANAC INDEX
-				</div>
-				<div
-					class="button2"
-					onmouseover="this.style.backgroundPosition = 'bottom'"
-					onmouseout="this.style.backgroundPosition = 'top'"
-					onclick="CloseHandBook()"
-				>
-					CLOSE
-				</div>
-			</div>
-		</div>
-		<div id="dNewPlant">
-			<div id="dNewPlantTitle">You got a new plant!</div>
-			<div class="card">
-				<img id="iNewPlantCard" border="0" />
-			</div>
-			<div class="card">
-				<img id="iNewTrophy" border="0" />
-			</div>
-			<br />
-			<div id="dNewPlantName"></div>
-			<br /><br /><br />
-			<div id="dNewPlantTooltip"></div>
-			<br /><br /><br /><br /><br /><br />
-			<div
-				id="bMainMenu"
-				onmouseover="this.style.backgroundPosition = 'bottom'"
-				onmouseout="this.style.backgroundPosition = 'top'"
-				onclick="
-					oldLv = oS.Lvl;
-					SelectModal(0);
-					SetBlock($('dSurface'), $('iSurfaceBackground'));
-					oS.Lvl = oldLv;
-					document.querySelector('#btnNextLevel').click();
-				"
-				style="visibility: none; background-position: center top"
-			>
-				MAIN MENU
-			</div>
-			<input type="button" value="NEXT LEVEL!" name="btnNextLevel" id="btnNextLevel" />
-		</div>
-		
-		<svg style="width: 0; height: 0">
-			<defs>
-				<filter id="cardboard" x="-50%" y="-50%" width="200%" height="200%">
-					<feColorMatrix
-						type="matrix"
-						values="
-							1.25  0 0 0 0
-							0     0.788 0 0 0
-							0     0 0.627 0 0
-							0     0 0     1 0
-						"
-						result="coloredImage"
-					></feColorMatrix>
-
-					<feComponentTransfer in="coloredImage" result="brightenedImage">
-						<feFuncR type="linear" slope="0.9"></feFuncR>
-						<feFuncG type="linear" slope="0.9"></feFuncG>
-						<feFuncB type="linear" slope="0.9"></feFuncB>
-						<!-- Keep alpha unchanged -->
-						<feFuncA type="identity"></feFuncA>
-					</feComponentTransfer>
-
-					<feColorMatrix
-						type="matrix"
-						values="
-           					0.9801 0.0199 0.0000 0 0
-           					0.0000 0.9801 0.0199 0 0
-           					0.0000 0.0000 0.9801 0 0
-           					0      0      0      1 0
-        				"
-						in="brightenedImage"
-						result="sepiaEffect"
-					></feColorMatrix>
-
-					<feColorMatrix
-						type="matrix"
-						values="
-               				0.393  0.769  0.189  0  0
-               				0.349  0.686  0.168  0  0
-               				0.272  0.534  0.131  0  0
-               				0      0      0      1  0
-           				"
-						in="SourceGraphic"
-						result="fullSepia"
-					/>
-					<feBlend in="brightenedImage" in2="fullSepia" mode="normal" result="sepiaBlended" style="mix-blend-mode: lighten"></feBlend>
-
-					<feColorMatrix
-						type="matrix"
-						values="
-            				1.25  0 0 0 0
-            				0     0.788 0 0 0
-            				0     0 0.627 0 0
-            				0     0 0     1 0
-        				"
-						in="SourceGraphic"
-						result="coloredImage"
-					></feColorMatrix>
-					<feComponentTransfer in="coloredImage" result="processedImage">
-						<feFuncR type="linear" slope="0.9"></feFuncR>
-						<feFuncG type="linear" slope="0.9"></feFuncG>
-						<feFuncB type="linear" slope="0.9"></feFuncB>
-						<feFuncA type="identity"></feFuncA>
-					</feComponentTransfer>
-
-					<feGaussianBlur in="SourceAlpha" stdDeviation="0" result="blur1" />
-					<feOffset dx="-2" dy="-2" in="blur1" result="offsetBlur1" />
-					<feFlood flood-color="rgb(171, 135, 107)" result="shadowColor1" />
-					<feComposite in="shadowColor1" in2="offsetBlur1" operator="in" result="shadow1" />
-
-					<feGaussianBlur in="SourceAlpha" stdDeviation="0" result="blur2" />
-					<feOffset dx="4" dy="4" in="blur3" result="offsetBlur3" />
-					<feFlood flood-color="rgb(122, 86, 58)" result="shadowColor3" />
-					<feComposite in="shadowColor3" in2="offsetBlur3" operator="in" result="shadow3" />
-
-					<feGaussianBlur in="SourceAlpha" stdDeviation="0" result="blur3" />
-					<feOffset dx="2" dy="2" in="blur2" result="offsetBlur2" />
-					<feFlood flood-color="rgb(171, 135, 107)" result="shadowColor2" />
-					<feComposite in="shadowColor2" in2="offsetBlur2" operator="in" result="shadow2" />
-
-					<feMerge>
-						<feMergeNode in="shadow1" />
-						<feMergeNode in="shadow3" />
-						<feMergeNode in="shadow2" />
-						<feMergeNode in="processedImage" />
-					</feMerge>
-				</filter>
-			</defs>
-		</svg>
-		<svg style="width: 0; height: 0">
-			<defs>
-				<filter id="cardboardNoShadow" x="-50%" y="-50%" width="200%" height="200%">
-					<feColorMatrix
-						type="matrix"
-						values="
-							1.25  0 0 0 0
-							0     0.788 0 0 0
-							0     0 0.627 0 0
-							0     0 0     1 0
-						"
-						result="coloredImage"
-					></feColorMatrix>
-
-					<feComponentTransfer in="coloredImage" result="brightenedImage">
-						<feFuncR type="linear" slope="0.9"></feFuncR>
-						<feFuncG type="linear" slope="0.9"></feFuncG>
-						<feFuncB type="linear" slope="0.9"></feFuncB>
-						<!-- Keep alpha unchanged -->
-						<feFuncA type="identity"></feFuncA>
-					</feComponentTransfer>
-
-					<feColorMatrix
-						type="matrix"
-						values="
-           					0.9801 0.0199 0.0000 0 0
-           					0.0000 0.9801 0.0199 0 0
-           					0.0000 0.0000 0.9801 0 0
-           					0      0      0      1 0
-        				"
-						in="brightenedImage"
-						result="sepiaEffect"
-					></feColorMatrix>
-
-					<feColorMatrix
-						type="matrix"
-						values="
-               				0.393  0.769  0.189  0  0
-               				0.349  0.686  0.168  0  0
-               				0.272  0.534  0.131  0  0
-               				0      0      0      1  0
-           				"
-						in="SourceGraphic"
-						result="fullSepia"
-					/>
-					<feBlend in="brightenedImage" in2="fullSepia" mode="normal" result="sepiaBlended" style="mix-blend-mode: lighten"></feBlend>
-
-					<feColorMatrix
-						type="matrix"
-						values="
-            				1.25  0 0 0 0
-            				0     0.788 0 0 0
-            				0     0 0.627 0 0
-            				0     0 0     1 0
-        				"
-						in="SourceGraphic"
-						result="coloredImage"
-					></feColorMatrix>
-					<feComponentTransfer in="coloredImage" result="processedImage">
-						<feFuncR type="linear" slope="0.9"></feFuncR>
-						<feFuncG type="linear" slope="0.9"></feFuncG>
-						<feFuncB type="linear" slope="0.9"></feFuncB>
-						<feFuncA type="identity"></feFuncA>
-					</feComponentTransfer>
-				</filter>
-			</defs>
-		</svg>
-		<!-- storage utility -->
-		<script src="js/StorageUtil.js"></script>
-		<!-- cfunction -->
-		<script src="js/Cfunction.js"></script>
-		<script src="js/Welcome.js"></script>
-		<script src="js/Menus.js"></script>
-		<script src="js/Custom.js"></script>
-		<script src="js/Sync.js"></script>
-		<script src="js/mobile/drag.js"></script>
-		<script src="js/mobile/status.js"></script>
-		
-		<script src="js/plants.bundle.js" defer></script>
-		<script src="js/CZombie.js"></script>
-		<script src="js/IZombie.js"></script>
-    <script>
-    const __blockedAudios = new Set();
-    const __originalPlay = HTMLAudioElement.prototype.play;
-    HTMLAudioElement.prototype.play = function () {
-        const p = __originalPlay.apply(this, arguments);
-        if (p !== undefined) {
-            p.catch((e) => {
-                if (e && e.name === "NotAllowedError") {
-                    __blockedAudios.add(this);
-                }
-            });
-        }
-        return p;
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<title>Plants vs. Zombies</title>
+<style>
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #000; touch-action: none; overscroll-behavior: none; -webkit-user-select: none; user-select: none; }
+  #stage { position: fixed; left: 0; top: 0; width: 100%; height: 100%; overflow: hidden; }
+  #back { position: absolute; inset: 0; background-repeat: no-repeat; }
+  iframe { position: absolute; border: 0; left: 0; top: 0; width: 100%; height: 100%; }
+</style>
+</head>
+<body>
+<div id="stage">
+<div id="back"></div>
+<iframe id="game" src="index.html" allow="autoplay; fullscreen"></iframe>
+</div>
+<script>
+  // Điện thoại: khung game cố định, xoay + thu phóng cho vừa màn hình ngang (kể cả khi máy khoá xoay)
+  var game = document.getElementById("game");
+  if (matchMedia("(pointer: coarse)").matches) {
+    // Game giữ đúng tỉ lệ 810x540; phần thừa của màn hình được lấp bằng cảnh nền nối tiếp
+    var stage = document.getElementById("stage"), back = document.getElementById("back");
+    var W = 810, H = 540, left = 0, top = 0;
+    var fit = function () {
+      var portrait = innerHeight > innerWidth;
+      var sw = portrait ? innerHeight : innerWidth, sh = portrait ? innerWidth : innerHeight;
+      var s = Math.min(sw / 810, sh / 540);
+      W = sw / s; H = sh / s;
+      // nền sân dư 115px (x0.9) về bên trái, còn lại dư về bên phải
+      left = Math.min(103, (W - 810) / 2); top = (H - 540) / 2;
+      stage.style.cssText = "width:" + W + "px;height:" + H + "px;left:50%;top:50%;transform:translate(-50%,-50%) " +
+        (portrait ? "rotate(90deg) " : "") + "scale(" + s + ")";
+      game.style.cssText = "width:810px;height:540px;left:" + left + "px;top:" + top + "px";
     };
-
-    function __unlockAudio() {
-        document.removeEventListener("pointerdown", __unlockAudio);
-        document.removeEventListener("keydown", __unlockAudio);
-        __blockedAudios.forEach((a) => {
-            __originalPlay.call(a).catch(() => {});
-        });
-        __blockedAudios.clear();
-    }
-    document.addEventListener("pointerdown", __unlockAudio);
-    document.addEventListener("keydown", __unlockAudio);
-
-    oS.AutoSun=0;
-window.addEventListener("DOMContentLoaded", InitGame);
+    var last = "";
+    var paint = function () {
+      var d = game.contentDocument;
+      var menu = d && d.getElementById("dSurface"), ground = d && d.getElementById("tGround");
+      if (!menu || !ground) return;
+      var css;
+      if (d.defaultView.getComputedStyle(menu).display !== "none") {
+        game.style.left = (W - 810) / 2 + "px";
+        // menu chính là tranh cố định: phóng to làm mờ phía sau
+        css = "background-image:url(images/interface/Surface.jpg);background-size:cover;background-position:center;filter:blur(8px) brightness(.8);transform:scale(1.05)";
+      } else {
+        // nền bắt đầu cách mép trái game bao xa (do cuộn hoặc do tGround lệch -115px)
+        var gx = ground.getBoundingClientRect().left;
+        // đặt game sao cho hai bên đều có cảnh thật, không hụt nền
+        left = Math.max(0, W - 1260 - gx, Math.min(103, W - 810, -gx));
+        left = Math.min(left, W - 810);
+        game.style.left = left + "px";
+        var x = Math.min(0, Math.max(W - 1260, left + gx));
+        var img = d.defaultView.getComputedStyle(ground).backgroundImage;
+        css = "background-image:" + img.replace(/"/g, "'") + ";background-size:1260px 540px;background-position:" + x + "px " + top + "px";
+      }
+      if (css !== last) back.style.cssText = last = css;
+    };
+    setInterval(paint, 50);
+    fit();
+    addEventListener("resize", fit);
+    // Trình duyệt chỉ cho full màn hình sau một lần chạm
+    game.addEventListener("load", function () {
+      game.contentDocument.addEventListener("pointerup", function () {
+        var el = document.documentElement;
+        if (document.fullscreenElement || !el.requestFullscreen) return;
+        el.requestFullscreen({ navigationUI: "hide" })
+          .then(function () { return screen.orientation.lock("landscape"); })
+          .catch(function () {});
+      });
+    });
+  }
 </script>
-	</body>
+</body>
 </html>
-

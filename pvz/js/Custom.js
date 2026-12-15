@@ -18,9 +18,186 @@ function waitForElm(selector) {
 		});
 	});
 }
-/* Last Adventure level that exists as real gameplay (World 5 / Roof is not restored yet) */
-window.PVZ_LAST_ADVENTURE_LEVEL = 40;
-const saveWhitelist=Array.from({length:window.PVZ_LAST_ADVENTURE_LEVEL},(_,i)=>i+1).flatMap(i=>[i,String(i)]);
+// wait for #commit to exist
+waitForElm("#commit").then((elm) => {
+});
+
+const saveWhitelist = [
+	1,
+	2,
+	3,
+	4,
+	5,
+	6,
+	7,
+	8,
+	9,
+	10,
+	11,
+	12,
+	13,
+	14,
+	15,
+	16,
+	17,
+	18,
+	19,
+	20,
+	21,
+	22,
+	23,
+	24,
+	25,
+	26,
+	27,
+	28,
+	29,
+	30,
+	31,
+	32,
+	33,
+	34,
+	35,
+	36,
+	37,
+	38,
+	39,
+	40,
+	41,
+	42,
+	43,
+	44,
+	45,
+	46,
+	47,
+	48,
+	49,
+	50,
+	"1",
+	"2",
+	"3",
+	"4",
+	"5",
+	"6",
+	"7",
+	"8",
+	"9",
+	"10",
+	"11",
+	"12",
+	"13",
+	"14",
+	"15",
+	"16",
+	"17",
+	"18",
+	"19",
+	"20",
+	"21",
+	"22",
+	"23",
+	"24",
+	"25",
+	"26",
+	"27",
+	"28",
+	"29",
+	"30",
+	"31",
+	"32",
+	"33",
+	"34",
+	"35",
+	"36",
+	"37",
+	"38",
+	"39",
+	"40",
+	"41",
+	"42",
+	"43",
+	"44",
+	"45",
+	"46",
+	"47",
+	"48",
+	"49",
+	"50",
+];
+
+console.log("Setting up intervals to monitor changes...");
+
+let checkInterval = setInterval(() => {
+	console.log("Checking if oS is defined...");
+	if (typeof oS !== "undefined") {
+		console.log("oS is defined.");
+		let previousValue = oS.Lvl;
+		console.log(`Initial oS.Lvl: ${previousValue}`);
+
+		const checkForChange = () => {
+			// console.log("Checking for change in oS.Lvl...");
+			if (oS.Lvl !== previousValue) {
+				if (String(oS.Lvl).startsWith("[object")) {
+					console.log(`Change detected: ${previousValue} to ${oS.Lvl}`);
+					console.log("Invalid oS.Lvl format detected, reverting...");
+					oS.Lvl = previousValue;
+				} else if (saveWhitelist.includes(oS.Lvl)) {
+					console.log(`Change detected: ${previousValue} to ${oS.Lvl}`);
+					previousValue = oS.Lvl;
+					console.log(`New previousValue set to: ${previousValue}`);
+					if ($ && $("dAdventure")) {
+						let hLvl = oS.Lvl;
+						console.log(`Setting onclick with level: ${hLvl}`);
+						if (saveWhitelist.includes(hLvl)) {
+							$("dAdventure").onclick = function () {
+								console.log(`Starting adventure with level: ${hLvl}`);
+								StartAdventure(hLvl);
+							};
+						} else if (typeof StorageUtil.getItem("level") === "undefined") {
+							$("dAdventure").onclick = function () {
+								console.log("Starting adventure with level: " + StorageUtil.getItem("level") + " (from localStorage)");
+								StartAdventure(StorageUtil.getItem("level"));
+							};
+						} else {
+							$("dAdventure").onclick = function () {
+								console.log("Starting adventure with level: 1");
+								StartAdventure(1);
+							};
+						}
+					}
+					if (saveWhitelist.includes(oS.Lvl)) {
+						console.log(`Saving level ${oS.Lvl} to localStorage.`);
+						StorageUtil.setItem("level", oS.Lvl);
+					} else {
+						console.log(`Level ${oS.Lvl} isn't whitelisted, not saving to localStorage.`);
+					}
+				}
+			}
+		};
+
+		const changeInterval = setInterval(checkForChange, 1);
+		clearInterval(checkInterval);
+	}
+}, 100);
+
+function startInterval2() {
+	let checkInterval2 = setInterval(() => {
+		/*console.log(
+            "Checking if dAdventure is defined and saved level exists & is not blacklisted..."
+        );*/
+		if ($("dAdventure") && StorageUtil.getItem("level") && saveWhitelist.includes(StorageUtil.getItem("level"))) {
+			console.log("dAdventure is defined and level is valid, setting onclick...");
+			$("dAdventure").onclick = function () {
+				console.log(`Starting adventure with level from localStorage: ${StorageUtil.getItem("level")}`);
+				StartAdventure(StorageUtil.getItem("level"));
+			};
+			clearInterval(checkInterval2);
+		}
+	}, 100);
+}
+
+startInterval2();
+
 // Web Audio API-based audio engine
 const audioContext = globalThis.audioContext || new (window.AudioContext || window.webkitAudioContext)();
 globalThis.audioContext = audioContext;
@@ -144,23 +321,33 @@ async function PlaySound2(path, loop, name, tag) {
 		}
 	}
 
+	// file:// khong fetch duoc -> dung the audio
+	if (location.protocol === "file:") {
+		const audio = new Audio(audioPath);
+		audio.loop = Boolean(loop);
+		audio.muted = Boolean(oS.Silence);
+		const obj = { name, tag: tagName, path: audioPath, stopped: false };
+		obj.source = {
+			stop: () => audio.pause(),
+			set loop(v) { audio.loop = v; },
+		};
+		audio.onended = () => {
+			obj.stopped = true;
+			cleanupPlayingSounds();
+		};
+		const mute = setInterval(() => {
+			audio.muted = Boolean(oS.Silence);
+			if (obj.stopped || audio.ended) clearInterval(mute);
+		}, 300);
+		playingSounds.push(obj);
+		audio.play().catch(() => (obj.stopped = true));
+		return obj;
+	}
+
 	// Load audio buffer
 	const buffer = await loadAudioBuffer(audioPath);
 	if (!buffer) {
-		// file:// (or blocked fetch) fallback: plain <audio> element
-		try {
-			const el = new Audio(audioPath);
-			el.loop = Boolean(loop);
-			el.muted = !!oS.Silence;
-			const fake = { source: { stop() { el.pause(); }, loop: Boolean(loop) }, gainNode: null, name, tag: tagName, path: audioPath, stopped: false };
-			el.onended = () => { fake.stopped = true; };
-			const pr = el.play();
-			pr && pr.catch && pr.catch(() => {});
-			playingSounds.push(fake);
-			return fake;
-		} catch (e) {
-			return null;
-		}
+		return null;
 	}
 
 	// Create source node

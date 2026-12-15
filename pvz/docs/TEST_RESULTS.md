@@ -1,1 +1,0 @@
-Manual/browser (Chrome pane, localhost server): main menu loads directly; Adventure starts; levels 1,10,20,30,31-40 initialise with no JS errors; plant placement works at scale 0.65 (844x390). Everything else untested (see KNOWN_ISSUES).

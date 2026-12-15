@@ -17,7 +17,7 @@ oS.Init(
 		backgroundImage: "images/interface/background1unsodded_1.jpg",
 		LF: [0, 0, 1, 1, 1, 0],
 		CanSelectCard: 0,
-		LevelName: "Level 1-2",
+		LevelName: "Recruit training 2",
 		LvlEName: 2,
 		AudioArr: ["dirt_rise"],
 		LargeWaveFlag: { 6: $("imgFlag1") },
@@ -28,7 +28,11 @@ oS.Init(
 			}
 		},
 		StartGame() {
-			
+			NewImg("imgSF", "images/interface/tiaoguo.png", "left:1px;top:150px", EDAll, {
+				onclick() {
+					SelectModal(3);
+				},
+			});
 			NewEle(
 				"sod3row",
 				"div",

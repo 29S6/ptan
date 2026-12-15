@@ -26,7 +26,11 @@ oS.Init(
 		},
 		LargeWaveFlag: { 5: $("imgFlag1") },
 		StartGame() {
-			
+			NewImg("imgSF", "images/interface/tiaoguo.png", "left:1px;top:75px", EDAll, {
+				onclick() {
+					SelectModal(3);
+				},
+			});
 			StopMusic();
 			PlayMusic((oS.LoadMusic = oS.StartGameMusic));
 			NewEle(

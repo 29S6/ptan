@@ -119,9 +119,9 @@ oS.Init(
 			14: [ShowFinalWave, 0],
 		},
 		FlagToEnd() {
-			NewImg("imgSF", "images/interface/trophy.png", "left:667px;top:330px;clip:rect(auto,auto,60px,auto)", EDAll, {
+			NewImg("imgSF", "images/Card/Plants/Oxygen.png", "left:667px;top:330px;clip:rect(auto,auto,60px,auto)", EDAll, {
 				onclick() {
-					SelectModal(31);
+					GetNewCard(this, oOxygen, 31);
 				},
 			});
 		},
@@ -138,8 +138,8 @@ oS.Init(
 			PlaySound2("seedlift");
 			a = window.event || a;
 			var f = ArCard[oS.ChoseCard];
-			var e = PvzX(a);
-			var d = PvzY(a);
+			var e = a.clientX - EDAlloffsetLeft + EBody.scrollLeft || EElement.scrollLeft;
+			var d = a.clientY + EBody.scrollTop || EElement.scrollTop;
 			var c = f.PName.prototype;
 			oS.Chose = 1;
 			EditImg(

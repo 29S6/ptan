@@ -1,6 +1,0 @@
-- Removed PLAY screen; menu shows immediately; audio unlocks on first interaction.
-- New stage scaling + PvzX/PvzY coordinates replace hardcoded 0.9/zoom math in Cfunction.js and level/*.js.
-- CSP connect-src now 'self' blob: data: (audio was blocked before).
-- Added levels 31-40 (Fog), level 30 -> 31 progression, level cap constant.
-- Added manifest.webmanifest, sw.js, icons.
-- Phone held upright: stage auto-rotates 90deg (touch devices), pointer maths handles rotation; blurred level-background backdrop fills side bars of long screens; first tap requests fullscreen + landscape lock where supported; removed full-document MutationObserver (perf).
