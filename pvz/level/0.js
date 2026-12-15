@@ -157,6 +157,8 @@ oS.Init({
 				: console.log("Version", oS.Version) /*$("").innerHTML = 4/* oS.Version */;
 		})();
 		$("dServer") && SetBlock($("dServer"));
+		// Bỏ màn PLAY: tự bấm để vào thẳng menu game
+		setTimeout(() => document.querySelector("#LogoWord span[onclick]")?.click(), 0);
 	},
 });
 $("ZombieHand").style.display = "none";

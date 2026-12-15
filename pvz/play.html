@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<title>Plants vs. Zombies</title>
+<style>
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #000; touch-action: none; overscroll-behavior: none; -webkit-user-select: none; user-select: none; }
+  #stage { position: fixed; left: 0; top: 0; width: 100%; height: 100%; }
+  iframe { position: absolute; border: 0; left: 0; top: 0; width: 100%; height: calc(100% - 22px); }
+  #status { position: absolute; left: 0; right: 0; bottom: 0; height: 22px; font: 12px/22px system-ui, sans-serif; color: #ddd; text-align: center; white-space: nowrap; }
+  #exit { position: absolute; z-index: 2; right: max(4px, env(safe-area-inset-right)); bottom: max(4px, env(safe-area-inset-bottom)); width: 30px; height: 30px; border: 0; border-radius: 50%; background: rgba(0,0,0,.45); color: #fff; font-size: 16px; }
+</style>
+</head>
+<body>
+<div id="stage">
+<iframe id="game" src="index.html" allow="autoplay; fullscreen"></iframe>
+<div id="status"></div>
+<button id="exit" aria-label="Thoát">✕</button>
+</div>
+<script>
+  // Điện thoại: khung game cố định, xoay + thu phóng cho vừa màn hình ngang (kể cả khi máy khoá xoay)
+  var game = document.getElementById("game");
+  if (matchMedia("(pointer: coarse)").matches) {
+    var ratio = Math.max(screen.width, screen.height) / Math.min(screen.width, screen.height);
+    var W = Math.ceil(Math.max(810, 540 * ratio)), H = Math.ceil(W / ratio);
+    var stage = document.getElementById("stage");
+    var fit = function () {
+      var portrait = innerHeight > innerWidth;
+      var sw = portrait ? innerHeight : innerWidth, sh = portrait ? innerWidth : innerHeight;
+      stage.style.cssText = "width:" + sw + "px;height:" + sh + "px;left:50%;top:50%;transform:translate(-50%,-50%)" +
+        (portrait ? " rotate(90deg)" : "");
+      // chừa 22px dưới cùng cho dải tên + trạng thái
+      var s = Math.min(sw / W, (sh - 22) / H);
+      game.style.cssText = "width:" + W + "px;height:" + H + "px;left:50%;top:calc(50% - 11px);transform:translate(-50%,-50%) scale(" + s + ")";
+    };
+    fit();
+    addEventListener("resize", fit);
+    // Trình duyệt chỉ cho full màn hình sau một lần chạm
+    game.addEventListener("load", function () {
+      game.contentDocument.addEventListener("pointerup", function () {
+        var el = document.documentElement;
+        if (document.fullscreenElement || !el.requestFullscreen) return;
+        el.requestFullscreen({ navigationUI: "hide" })
+          .then(function () { return screen.orientation.lock("landscape"); })
+          .catch(function () {});
+      });
+    });
+  }
+  // Dải dưới: ai đang đăng nhập ptan và kết nối/đồng bộ ra sao
+  var statusBar = document.getElementById("status"); // "status" trùng window.status
+  var showStatus = function () {
+    var name = "";
+    try {
+      var pin = (window.AndroidBridge && AndroidBridge.getSavedPin && AndroidBridge.getSavedPin()) || localStorage.getItem("love_game_acct");
+      var profile = pin && (JSON.parse(localStorage.getItem("love_user_profiles")) || {})[pin];
+      name = pin ? (profile && profile.name) || "Đã đăng nhập" : "Chưa đăng nhập";
+    } catch (e) {}
+    var sync = game.contentWindow.pvzSync;
+    var state = !navigator.onLine ? "🔴 Mất mạng" :
+      sync === "ok" ? "🟢 Đã đồng bộ" :
+      sync === "error" ? "🟠 Lỗi đồng bộ" :
+      sync === "wait" ? "🟡 Đang kết nối…" : "⚪ Chỉ lưu trên máy";
+    statusBar.textContent = "👤 " + name + "  ·  " + state;
+  };
+  showStatus();
+  setInterval(showStatus, 1000);
+  document.getElementById("exit").onclick = function () {
+    if (confirm("Thoát game về ptan?")) location.href = "../index.html";
+  };
+</script>
+</body>
+</html>

@@ -21,7 +21,7 @@
 		</script>
 		<style>
 			@media (pointer: coarse) {
-				html, body { touch-action: manipulation; overflow: hidden; min-height: 0 !important; -webkit-touch-callout: none; }
+				html, body { touch-action: none; overscroll-behavior: none; -webkit-user-select: none; user-select: none; overflow: hidden; min-height: 0 !important; -webkit-touch-callout: none; }
 			}
 		</style>
 		<script src="js/file-mode.js"></script>
@@ -191,12 +191,9 @@
                     onmouseout="this.style.backgroundPosition = 'top'"
                     onclick="ShowRiddleGame()"
                 ></div>
-				<div class="Sunflower_trophy">
-					<script>
-                     document.write(
-                  '<img onclick="LoadMenu(\'credits\')" title="Producer" alt="3" src="images/interface/Sunflower_trophy32.png">'
-                   );
-                   </script>
+				<div class="Sunflower_trophy" title="Love Story" onclick="top.location.href='../index.html'">
+					<img alt="Love Story" src="images/interface/Sunflower_trophy32.png">
+					<span style="position:absolute;left:16px;top:76px;width:126px;height:32px;line-height:32px;border-radius:6px;background:#736750;color:#fff;font:900 19px/32px Arial,sans-serif;text-align:center;text-shadow:1px 1px 0 #000,-1px 1px 0 #000,1px -1px 0 #000,-1px -1px 0 #000">LOVESTORY</span>
 				</div>
 				<div
 					class="handbook"
@@ -1113,6 +1110,7 @@
 		</svg>
 		<!-- storage utility -->
 		<script src="js/StorageUtil.js"></script>
+		<script src="js/Sync.js"></script>
 		<!-- cfunction -->
 		<script src="js/Cfunction.js"></script>
 		<script src="js/Welcome.js"></script>
@@ -1122,6 +1120,7 @@
 		<script src="js/CPlants.js" defer></script>
 		<script src="js/CZombie.js"></script>
 		<script src="js/IZombie.js"></script>
+		<script src="js/Mobile.js"></script>
     <script>
     const __blockedAudios = new Set();
     const __originalPlay = HTMLAudioElement.prototype.play;
