@@ -1,0 +1,1 @@
+1 Roof engine (slope, flower pots, roof zombies) then 5-1..5-10. 2 Reanim runtime for remaining plants/zombies. 3 Playwright touch suite + real-device test. 4 Mod audit of Almanac/bundle. 5 Save backup/migration.

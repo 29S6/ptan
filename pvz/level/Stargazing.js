@@ -1,7 +1,7 @@
 oS.Init(
 	{
 		PName: [oStarfruit],
-		ZName: [oZombie, oZombie2, oZombie3, oConeheadZombie, oBucketheadZombie, oScreenDoorZombie, oHeiFootballZombie, oDancingZombie],
+		ZName: [oZombie, oZombie2, oZombie3, oConeheadZombie, oBucketheadZombie, oScreenDoorZombie, oFootballZombie, oDancingZombie],
 		PicArr: ["images/interface/backgroundX2.jpg", "images/interface/trophy.png"],
 		LF: [0, 1, 1, 3, 1, 1, 0],
 		backgroundImage: "images/interface/backgroundX2.jpg",
@@ -75,7 +75,7 @@ oS.Init(
 			[oBucketheadZombie, 1, 3],
 			[oScreenDoorZombie, 1, 2],
 			[oConeheadZombie, 3, 3],
-			[oHeiFootballZombie, 2, 1],
+			[oFootballZombie, 2, 1],
 			[oDancingZombie, 1, 10],
 		],
 		FlagNum: 20,
@@ -108,8 +108,8 @@ oS.Init(
 			PlaySound2("seedlift");
 			a = window.event || a;
 			var f = ArCard[oS.ChoseCard];
-			var e = a.clientX - EDAlloffsetLeft + EBody.scrollLeft || EElement.scrollLeft;
-			var d = a.clientY + EBody.scrollTop || EElement.scrollTop;
+			var e = PvzX(a);
+			var d = PvzY(a);
 			var c = f.PName.prototype;
 			oS.Chose = 1;
 			EditImg(

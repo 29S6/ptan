@@ -1,6 +1,6 @@
 oS.Init({
 	PName: [oPeashooter, oSunFlower, oSnowPea, oSquash, oTorchwood, oSpikeweed, oGarlic],
-	ZName: [oIZombie, oIBucketheadZombie, oIPoleVaultingZombie, oICXZombie],
+	ZName: [oIZombie, oIBucketheadZombie, oIPoleVaultingZombie, oIFootballZombie],
 	PicArr: ["images/interface/background2.jpg", "images/interface/trophy.png", "images/interface/Stripe.png"],
 	backgroundImage: "images/interface/background2.jpg",
 	ShowScroll: false,

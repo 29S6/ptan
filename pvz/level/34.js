@@ -1,80 +1,48 @@
 oS.Init(
 	{
-		PName: [
-			oPeashooter,
-			oSunFlower,
-			oCherryBomb,
-			oWallNut,
-			oPotatoMine,
-			oSnowPea,
-			oChomper,
-			oRepeater,
-			oPuffShroom,
-			oSunShroom,
-			oFumeShroom,
-			oGraveBuster,
-			oHypnoShroom,
-			oScaredyShroom,
-			oIceShroom,
-			oDoomShroom,
-			oLilyPad,
-			oSquash,
-			oThreepeater,
-			oTangleKlep,
-			oJalapeno,
-			oSpikeweed,
-			oTorchwood,
-			oTallNut,
-			oOxygen,
-			ostar,
-			oTTS,
-			oGun,
-		],
-		ZName: [oZombie, oZombie2, oConeheadZombie, oCXZombie, oBucketheadZombie, oXBZombie, oJX],
+		PName: [oPeashooter, oSunFlower, oCherryBomb, oWallNut, oPotatoMine, oSnowPea, oChomper, oRepeater, oPuffShroom, oSunShroom, oFumeShroom, oGraveBuster, oHypnoShroom, oScaredyShroom, oIceShroom, oDoomShroom, oLilyPad, oSquash, oThreepeater, oTangleKlep, oJalapeno, oSpikeweed, oTorchwood, oTallNut, oSeaShroom, oPlantern, oCactus],
+		ZName: [oZombie, oZombie2, oConeheadZombie, oBucketheadZombie, oScreenDoorZombie, oDuckyTubeZombie1, oDuckyTubeZombie3, oSnorkelZombie],
 		PicArr: (function () {
-			return ["images/interface/backgroundLG.jpg"];
+			var a = oBlover.prototype;var b = a.PicArr;return ["images/interface/background4.jpg", "images/interface/trophy.png", b[a.CardGif], b[a.NormalGif]];
 		})(),
-		SunNum: 125,
-		LF: [0, 3, 3, 3, 3, 3, 3],
-		backgroundImage: "images/interface/backgroundLG.jpg",
+		Coord: 2,
+		SunNum: 75,
+		LF: [0, 1, 1, 2, 2, 1, 1],
+		backgroundImage: "images/interface/background4.jpg",
 		CanSelectCard: 1,
 		DKind: 0,
+		HaveFog: 5,
 		LevelName: "Level 4-4",
-		LvlEName: 33,
-		LargeWaveFlag: {
-			10: $("imgFlag3"),
-			20: $("imgFlag2"),
-			30: $("imgFlag1"),
+		LvlEName: 34,
+		LargeWaveFlag: { 10: $("imgFlag3"), 20: $("imgFlag1") },
+		UserDefinedFlagFunc(a) {
+			oP.FlagNum === oP.FlagZombies && oP.SetTimeoutWaterZombie(6, 9, 3, [oDuckyTubeZombie1]);
 		},
-		StartGameMusic: "Lg_pk",
+		StartGameMusic: "RigorMormist",
 	},
 	{
 		AZ: [
-			[oZombie, 4, 1],
-			[oZombie2, 1, 1],
-			[oConeheadZombie, 1, 4],
-			[oCXZombie, 1, 10],
-			[oBucketheadZombie, 1, 15],
-			[oXBZombie, 1, 2],
-			[oJX, 1, 2],
+			[oZombie, 2, 1],
+			[oZombie2, 2, 1],
+			[oConeheadZombie, 2, 1],
+			[oBucketheadZombie, 1, 4],
+			[oScreenDoorZombie, 1, 5],
+			[oDuckyTubeZombie1, 1, 6, [6,7,19,20]],
+			[oDuckyTubeZombie3, 1, 6, [6,7,19,20]],
+			[oSnorkelZombie, 1, 8, [19,20]],
 		],
-		FlagNum: 30,
+		FlagNum: 20,
 		FlagToSumNum: {
-			a1: [3, 4, 5, 9, 13, 15, 19, 20, 23, 25],
-			a2: [1, 2, 3, 4, 4, 5, 6, 7, 7, 8, 9, 10],
+			a1: [3, 5, 9, 10, 13, 15, 19, 20, 23, 25, 29],
+			a2: [1, 2, 3, 10, 4, 5, 6, 15, 7, 8, 9, 25],
 		},
-		FlagToMonitor: {
-			9: [ShowLargeWave, 0],
-			19: [ShowLargeWave, 0],
-			29: [ShowFinalWave, 0],
-		},
+		FlagToMonitor: { 9: [ShowLargeWave, 0], 19: [ShowFinalWave, 0] },
 		FlagToEnd() {
-			NewImg("imgSF", "images/Card/Plants/TenManNut.png", "left:627px;top:325px;clip:rect(auto,auto,60px,auto)", EDAll, {
+			NewImg("imgSF", "images/interface/trophy.png", "left:417px;top:233px;z-index:255", EDAll, {
 				onclick() {
-					GetNewCard(this, oTenManNut, 35);
+					GetNewCard(this, oBlover, 35);
 				},
 			});
-			NewImg("PointerUD", "images/interface/PointerDown.gif", "top:290px;left:636px", EDAll);
 		},
 	}
 );

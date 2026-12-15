@@ -10,9 +10,7 @@ oS.Init({
 			a + "OptionsBackButton" + b + ".png",
 			a + "Sunflower_trophy" + b + ".png",
 			a + "Surface.jpg",
-			a + "Help.png",
 			a + "SelectorScreen_WoodSign3_" + b + ".png",
-			a + "SelectorScreen_WoodSign2_" + b + ".png",
 			a + "SelectorScreen_WoodSign1_" + b + ".png",
 			//      a + "SelectorScreenSurvival_" + b + ".png",
 			a + "SelectorScreen_Almanac_" + b + ".png",
@@ -74,7 +72,6 @@ oS.Init({
 			a + "ZombieNote3.png",
 			a + "ZombieNote4.png",
 			a + "ZombieNoteB.png",
-			a + "ZombieNoteHelp.png",
 			a + "ZombieNoteLG.png",
 		];
 	})(),
@@ -131,12 +128,33 @@ oS.Init({
 		EBody = document.body;
 		$User.Mouse.listener = EBody.addEventListener("mousemove", (event) => {
 			var zoom = parseFloat(document.body.style.zoom) || 1;
-			$User.Mouse.x = Math.floor((event.clientX / zoom - EDAlloffsetLeft) / 0.9);
-			$User.Mouse.y = Math.floor((event.clientY / zoom - EDAlloffsetTop) / 0.9);
+			$User.Mouse.x = Math.floor(PvzX(event));
+			$User.Mouse.y = Math.floor(PvzY(event));
 		});
 		EElement = document.documentElement;
 		EDAll.scrollLeft = 0;
-		EDAll.innerHTML += WordUTF8;
+		/* Classic: no intermediate PLAY screen - go straight to the main menu */
+		SetBlock($("dSurface"), $("iSurfaceBackground"));
+		ShowNameDiv();
+		(function unlockAudio() {
+			var done = false;
+			function go() {
+				if (done) return;
+				done = true;
+				["pointerdown", "touchend", "keydown", "mousedown"].forEach(function (t) {
+					document.removeEventListener(t, go, true);
+				});
+				try {
+					var ctxs = window.__pvzAudioCtxs || [];
+					ctxs.forEach(function (c) { c.state === "suspended" && c.resume(); });
+					StopMusic();
+					PlayMusic(oS.LoadMusic || "MyScrapbook");
+				} catch (e) {}
+			}
+			["pointerdown", "touchend", "keydown", "mousedown"].forEach(function (t) {
+				document.addEventListener(t, go, true);
+			});
+		})();
 		// document.getElementById("changelog").style.display="block";
 		NewAudio({ source: "evillaugh" });
 		(function () {
@@ -157,8 +175,6 @@ oS.Init({
 				: console.log("Version", oS.Version) /*$("").innerHTML = 4/* oS.Version */;
 		})();
 		$("dServer") && SetBlock($("dServer"));
-		// Bỏ màn PLAY: tự bấm để vào thẳng menu game
-		setTimeout(() => document.querySelector("#LogoWord span[onclick]")?.click(), 0);
 	},
 });
 $("ZombieHand").style.display = "none";

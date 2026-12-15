@@ -120,8 +120,8 @@ oS.Init(
 			PlaySound2("seedlift");
 			a = window.event || a;
 			var f = ArCard[oS.ChoseCard];
-			var e = a.clientX - EDAlloffsetLeft + EBody.scrollLeft || EElement.scrollLeft;
-			var d = a.clientY + EBody.scrollTop || EElement.scrollTop;
+			var e = PvzX(a);
+			var d = PvzY(a);
 			var c = f.PName.prototype;
 			oS.Chose = 1;
 			EditImg(

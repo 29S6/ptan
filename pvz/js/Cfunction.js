@@ -48,9 +48,7 @@ var $User = (function () {
 			WebKit: userAgent.includes("AppleWebKit/"),
 			Gecko: userAgent.includes("Gecko") && !userAgent.includes("KHTML"),
 		},
-		Server: {
-			URL: "http://127.0.0.1",
-		},
+		
 		HTML5: (function () {
 			return !!document.createElement("canvas").getContext;
 		})(),
@@ -227,38 +225,11 @@ var oS = {
 		this.BrainsNum = sunNum; // Logic implies sunNum is passed as argument d
 		this.HaveFog = 0;
 
-		// AutoSun Logic
-		const savedAutoSun = StorageUtil.getItem("JSPVZAutoSun");
-		if (savedAutoSun !== null) {
-			this.AutoSun = parseInt(savedAutoSun);
-			if (this.AutoSun) {
-				AutoClickSun();
-			}
-		}
-		const checkbox = document.getElementById("cAutoSun");
-		if (checkbox) {
-			checkbox.checked = !!this.AutoSun;
-		}
-
-		// Load Config into this object
+		this.AutoSun=0;
+// Load Config into this object
 		for (let key in config) {
 			this.SelfVariables.push(key);
 			this[key] = config[key];
-		}
-
-		// Save Position Logic
-		if ($User.isAuthorWebsite && oS.LevelEName !== 0) {
-			ClearChild($("JSPVZAjax"));
-			NewEle(
-				"JSPVZAjax",
-				"script",
-				0,
-				{
-					src: $User.Server.DataURL + "asp/SaveUserPosition.asp?l=" + escape(oS.LevelName),
-					type: "text/javascript",
-				},
-				document.body
-			);
 		}
 
 		// Defaults
@@ -1710,8 +1681,8 @@ var WhichMouseButton = function (e) {
 var GroundOnmousedown = function (e) {
 	e = window.event || e;
 	var zoom = parseFloat(document.body.style.zoom) || 1;
-	const x = (e.clientX / zoom - EDAlloffsetLeft) / 0.9;
-	const y = (e.clientY / zoom - EDAlloffsetTop) / 0.9;
+	const x = PvzX(e);
+	const y = PvzY(e);
 
 	const cellX = ChosePlantX(x);
 	const cellY = ChosePlantY(y);
@@ -1780,7 +1751,7 @@ var KeyBoardGrowPlant = function (e, mode) {
 
 	if (plantIndex !== -1 && mode === 0) {
 		plantIndex = plantIndex === 0 ? 9 : plantIndex - 1;
-		ChosePlant({ clientX: 450, clientY: 300 }, plantIndex.toString());
+		ChosePlant({ clientX: EDAlloffsetLeft + 405, clientY: EDAlloffsetTop + 270 }, plantIndex.toString());
 	}
 };
 
@@ -1789,8 +1760,8 @@ var GroundOnmousemove = function () {};
 var GroundOnmousemove1 = function (e) {
 	e = window.event || e;
 	var zoom = parseFloat(document.body.style.zoom) || 1;
-	const x = (e.clientX / zoom - EDAlloffsetLeft) / 0.9;
-	const y = (e.clientY / zoom - EDAlloffsetTop) / 0.9;
+	const x = PvzX(e);
+	const y = PvzY(e);
 
 	const cardIdx = oS.ChoseCard;
 	const cellX = ChosePlantX(x);
@@ -1822,8 +1793,8 @@ var GroundOnmousemove1 = function (e) {
 var GroundOnmousemove2 = function (e) {
 	e = window.event || e;
 	var zoom = parseFloat(document.body.style.zoom) || 1;
-	const x = (e.clientX / zoom - EDAlloffsetLeft) / 0.9;
-	const y = (e.clientY / zoom - EDAlloffsetTop) / 0.9;
+	const x = PvzX(e);
+	const y = PvzY(e);
 
 	const cellX = ChosePlantX(x);
 	const cellY = ChosePlantY(y);
@@ -1973,25 +1944,7 @@ var InitHandBookZCard = function () {
 		oJackinTheBoxZombie,
 		oBalloonZombie,
 		oImp,
-		oHeiFootballZombie,
-		oCZombie,
-		oCConeheadZombie,
-		oCBucketheadZombie,
-		oEunZombie,
-		othugZombie,
-		oZZ,
-		oEmperor,
-		oCXZombie,
-		oXBZombie,
-		oJX,
-		oJY,
-		oLGBOSS,
-		oWarshipsZombie,
-		oSubZombie,
-		oWJY,
-		oMustacheZombie,
-		oTrashZombie,
-		oLionDanceZombie,
+		oDiggerZombie, oGargantuar,
 	];
 	let i = 0;
 	const len = zombies.length;
@@ -2053,8 +2006,8 @@ var ViewCardTitle = function (plantClass, e, showCooldown = true, showProduce = 
 
 	titleDiv.innerHTML = html;
 	SetStyle(titleDiv, {
-		left: e.clientX / zoom + (EBody.scrollLeft || EElement.scrollLeft) + "px",
-		top: e.clientY / zoom + 18 + (EBody.scrollTop || EElement.scrollTop) + "px",
+		left: PvzX(e) + "px",
+		top: PvzY(e) + 18 + "px",
 		visibility: "visible",
 	});
 };
@@ -2065,8 +2018,8 @@ var ViewGenericMouseover = function (content, e) {
 	const titleDiv = $("dTitle");
 	titleDiv.innerHTML = content;
 	SetStyle(titleDiv, {
-		left: e.clientX / zoom + (EBody.scrollLeft || EElement.scrollLeft) + "px",
-		top: e.clientY / zoom + 18 + (EBody.scrollTop || EElement.scrollTop) + "px",
+		left: PvzX(e) + "px",
+		top: PvzY(e) + 18 + "px",
 		visibility: "visible",
 	});
 };
@@ -2250,7 +2203,7 @@ var ViewPlantTitle = function (index) {
 	titleDiv.innerHTML = html;
 	SetStyle(titleDiv, {
 		top: 60 * index + "px",
-		left: EDAlloffsetLeft + 100 + "px",
+		left: "100px",
 	});
 };
 
@@ -2337,27 +2290,20 @@ var MonitorCard = function (card) {
 
 var DoCoolTimer = function (index, duration) {
 	const ele = $(ArCard[index].DID);
-	// Lop toi phu len the, rut dan tu duoi len nhu ban goc
-	const full = ele.clientHeight;
-	NewEle(
-		"dCD" + index,
-		"div",
-		`position:absolute;left:0;top:0;width:${ele.clientWidth}px;height:${ele.clientHeight}px;background:rgba(0,0,0,0.55);pointer-events:none`,
-		0,
-		ele
-	);
-	const total = Math.round(duration * 10);
+	NewEle("dCD1" + index, "span", "position:absolute;left:22px;top:22px;font-size:18px;font-weight:500;font-family:Verdana;color:#000", "", ele);
+	NewEle("dCD2" + index, "span", "position:absolute;left:20px;top:20px;font-size:18px;font-weight:500;font-family:Verdana;color:#FF0", "", ele);
 
-	(function tick(left, idx) {
-		if (left > 0) {
-			$("dCD" + idx).style.height = (full * left) / total + "px";
-			oSym.addTask(10, tick, [left - 1, idx]);
+	(function tick(timeLeft, idx) {
+		if (timeLeft > 0) {
+			innerText($("dCD1" + idx), timeLeft);
+			innerText($("dCD2" + idx), timeLeft);
+			oSym.addTask(50, tick, [(timeLeft - 0.5).toFixed(1), idx]);
 		} else {
-			ClearChild($("dCD" + idx));
+			ClearChild($("dCD1" + idx), $("dCD2" + idx));
 			ArCard[idx].CDReady = 1;
 			MonitorCard();
 		}
-	})(total, index);
+	})(duration, index);
 };
 
 var ChosePlant = function (e, index) {
@@ -2369,8 +2315,8 @@ var ChosePlant = function (e, index) {
 	PlaySound2("seedlift");
 	e = window.event || e;
 	var zoom = parseFloat(document.body.style.zoom) || 1;
-	const x = (e.clientX / zoom - EDAlloffsetLeft) / 0.9;
-	const y = (e.clientY / zoom - EDAlloffsetTop) / 0.9;
+	const x = PvzX(e);
+	const y = PvzY(e);
 
 	const proto = card.PName.prototype;
 	const len = ArCard.length;
@@ -2429,8 +2375,8 @@ var ChoseShovel = function (e) {
 	PlaySound2("shovel");
 	if (WhichMouseButton(e) < 2) {
 		var zoom = parseFloat(document.body.style.zoom) || 1;
-		const x = (e.clientX / zoom - EDAlloffsetLeft) / 0.9;
-		const y = (e.clientY / zoom - EDAlloffsetTop) / 0.9;
+		const x = PvzX(e);
+		const y = PvzY(e);
 		SetHidden($("imgShovel"));
 		NewImg("tShovel", "images/interface/Shovel/0.gif", `left:${x - 10}px;top:${y - 17}px;z-index:1`, EDAll);
 		oS.Chose = -1;
@@ -2944,33 +2890,8 @@ var deleteCookie = function (key) {
 	document.cookie = key + "=0;";
 };
 
-var WordUTF8 = `<div id="dLogo" style="position:absolute;width:900px;height:600px;z-index:1"><span id="commit" style="position: absolute;color: #ffffff0f;bottom: 0;user-select: none;"></span><div id="LogoWord" style="position:absolute;color:#FF0;top:300px;width:100%;height:100px"><span style="position:absolute;width:305px;height:150px;left:285px;top:5px;cursor:url(images/interface/Pointer.cur),pointer" onclick="PlaySound2('gravebutton');SetBlock($('dSurface'),$('iSurfaceBackground'));ShowNameDiv();CheckIzlParameter();"></span><div style="position:absolute;font-size:14px;left:660px;text-align:center;width:140px;top:185px;line-height:1.5;font-weight:bold"><span style="cursor:url(images/interface/Pointer.cur),pointer"><span id="" style=""></span></span></div></div><div style="position:absolute;width:74px;height:41px;left:807px;top:502px;cursor:url(images/interface/Pointer.cur),pointer;z-index:300" onclick="SetVisible($('dProcess'))"></div><img src="" style="position:absolute;left:550px;top:-40px"></div>`;
+var WordUTF8 = `<div id="dLogo" style="position:absolute;width:900px;height:600px;z-index:1"><div id="LogoWord" style="position:absolute;color:#FF0;top:300px;width:100%;height:100px"><span style="position:absolute;width:305px;height:150px;left:285px;top:5px;cursor:url(images/interface/Pointer.cur),pointer" onclick="PlaySound2('gravebutton');SetBlock($('dSurface'),$('iSurfaceBackground'));ShowNameDiv();"></span><div style="position:absolute;font-size:14px;left:660px;text-align:center;width:140px;top:185px;line-height:1.5;font-weight:bold"><span style="cursor:url(images/interface/Pointer.cur),pointer"><span id="" style=""></span></span></div></div><img src="" style="position:absolute;left:550px;top:-40px"></div>`;
 
-var CheckIzlParameter = function () {
-	// check if izl_id query parameter exists
-	let urlParams = new URLSearchParams(window.location.search);
-	let izlId = urlParams.get("izl_id");
-	if (izlId) {
-		fetch(`${$User.Server.URL}/api/levels/${izlId}/download`, {
-			method: "GET",
-		})
-			.then((response) => response.arrayBuffer())
-			.then(async (arrayBuffer) => {
-				// load the level
-				levelDataToLoad = await decodeBytes(new Uint8Array(arrayBuffer));
-				// load the izombiecustomlevel level
-				if (levelDataToLoad.lfValue[3] === 2) {
-					SelectModal("izombiecustomlevelwater");
-				} else {
-					SelectModal("izombiecustomlevelnormal");
-				}
-			})
-			.catch((e) => {
-				console.error(e);
-				alert("There was an error loading the level. Please try again later.");
-			});
-	}
-};
 var ShowNameDiv = function () {
 	oSym.Start();
 	$("dNameDiv0").className = "";
@@ -2980,7 +2901,7 @@ var ShowNameDiv = function () {
 };
 
 var ShowLoginDiv = function () {
-	$User.isAuthorWebsite ? PlaySound2("tap") : GotoAuthorWebsite("");
+
 };
 
 var CheckLogin = function () {
@@ -2993,6 +2914,7 @@ var CheckLogin = function () {
 };
 
 var SelectModal = function (level) {
+ if(Number.isInteger(+level)&&+level>=1&&+level<=PVZ_LAST_ADVENTURE_LEVEL)StorageUtil.setItem("classicAdventure",+level);
 	HiddenLevel();
 	HiddenMiniGame(1);
 	HiddenRiddleGame(1);
@@ -3033,7 +2955,7 @@ var SelectModal = function (level) {
 	oS.LvlVariables = {};
 	oS.SelfVariables.length = 0;
 
-	SetHidden($("dCardList"), $("tGround"), $("dSelectCard"), $("dTop"), $("dMenu"), $("dHandBook"), $("dNewPlant"), $("dProcess"));
+	SetHidden($("dCardList"), $("tGround"), $("dSelectCard"), $("dTop"), $("dMenu"), $("dHandBook"), $("dNewPlant"));
 	SetNone($("dSurface"), $("iSurfaceBackground"));
 	ClearChild($("dFlagMeterTitleB").firstChild);
 
@@ -3042,37 +2964,7 @@ var SelectModal = function (level) {
 	LoadLvl(level);
 };
 
-var GotoAuthorWebsite = function () {
-	
-};
-
-var InitGame = function () {
-	const serverDiv = NewEle(
-		"dServer",
-		"div",
-		"position:absolute;line-height:28px;left:706px;top:245px;width:700px;height:100px;font-size:16px;color:#040;font-family:Tahoma;font-weight:bold;z-index:2;display:none",
-		0,
-		$("dAll")
-	);
-	const procDiv = $("dProcess");
-
-	if (!$("dText1")) {
-		procDiv.insertBefore(
-			NewEle(
-				"dText1",
-				"div",
-				0,
-				{
-					innerHTML: ""
-				},
-				0
-			),
-			procDiv.firstChild
-		);
-	}
-	LoadLvl();
-};
-
+var InitGame = function(){LoadLvl()};
 var LoadLvl = function (level, startTime) {
 	if (oSym.Timer) {
 		oSym.Stop();
@@ -3081,7 +2973,7 @@ var LoadLvl = function (level, startTime) {
 	const user = $User;
 
 	if (oS.CenterContent && ((level === 0 && isReplay) || level !== 0)) {
-		oS.DisplayAD = true;
+		oS.DisplayAD = false;
 	}
 
 	level = level || 0;
@@ -3156,9 +3048,9 @@ var AppearTombstones = function (minR, maxR, count) {
 var ResetGame = function (menuBtn) {
 	AllAudioPauseCanceled();
 	oSym.Start();
-	innerText(menuBtn, "X2");
+	innerText(menuBtn, "Speed");
 	$("dMenu1").onclick = ClickMenu;
-	$("dMenu0").onclick = ShowSpeed;
+	$("dMenu0").onclick = null;
 	SetNone($("dSurface"), $("dPause"));
 	$("dPauseAD").innerHTML = "";
 };
@@ -3166,7 +3058,7 @@ var ResetGame = function (menuBtn) {
 var PauseGame = function (menuBtn, showAd) {
 	AllAudioPaused();
 	oSym.Stop();
-	innerText(menuBtn, "X2");
+	innerText(menuBtn, "Speed");
 	$("dMenu1").onclick = null;
 	$("dMenu0").onclick = null;
 	if (!showAd) {
@@ -3180,7 +3072,7 @@ var ClickMenu = function (e, btn) {
 		PlaySound2("pause");
 		oSym.Stop();
 		SetBlock($("dSurface"));
-		innerText($("dMenu0"), "X2");
+		innerText($("dMenu0"), "Speed");
 		ShowOptions();
 	}
 	$("sOptionsMenu").textContent = "Back To Game";
@@ -3208,34 +3100,6 @@ var OptionsMenuUP = function (ele, wrapper) {
 	wrapper.style.paddingTop = "0px";
 };
 
-// Nút X2: bấm để tua nhanh, bấm lần nữa về bình thường (không mở bảng)
-var ShowSpeed = function () {
-	const step = oSym.NowStep === 1 ? 2 : 1;
-	CSpeed(step, 10, step);
-	$("dMenu0").classList.toggle("on", step === 2);
-};
-
-var HiddenSpeed = function () {
-	PlaySound2("tap");
-	SetNone($("dSpeedContainer").parentElement);
-	if (oS.Lvl) {
-		ResetGame($("dMenu0"));
-	}
-};
-
-var CSpeed = function (nowStep, timeStep, displayLabel) {
-	$User.Visitor.NowStep = oSym.NowStep = nowStep;
-	$User.Visitor.TimeStep = oSym.TimeStep = timeStep;
-	$("dDisplaySpeed").innerHTML = displayLabel;
-	document.getAnimations().forEach((anim) => (anim.playbackRate = nowStep));
-};
-
-var ShowLevel = function () {
-	PlaySound2("gravebutton");
-	SetNone($("dOptionsMenu"));
-	SetBlock($("dAdvSmallContainer"));
-};
-
 var HiddenLevel = function () {
 	PlaySound2("tap");
 	SetNone($("dOptionsMenuback"), $("dAdvSmallContainer"));
@@ -3257,7 +3121,9 @@ var HiddenMiniGame = function (isSilent) {
 	SetNone($("dMiniSmallContainer"));
 };
 
-var ShowRiddleGame = function () {
+var ShowRiddleGame = function (puzzle) {
+ $("dMiniSmallTitle").textContent=puzzle?"Puzzle":"Mini-Games";
+ document.querySelectorAll("[data-puzzle]").forEach(cell=>cell.hidden=(cell.dataset.puzzle==="yes")!==puzzle);
 	PlaySound2("gravebutton");
 	SetBlock($("dRiddleSmallContainer"));
 };
@@ -3323,25 +3189,6 @@ var CloseHandBook = function () {
 	}
 	SetNone($("dHandBookP"), $("dHandBookZ"));
 	SetHidden($("dHandBookPZ"), $("dHandBook"));
-};
-
-var ShowHelp = function (ele) {
-	LoadMenu(
-		"note",
-		"images/interface/NoteBG.png",
-		{
-			overlayImage: "images/interface/ZombieNoteHelp.png",
-			callback: HiddenHelp,
-		},
-		ele
-	);
-};
-
-var HiddenHelp = function () {
-	PlaySound2("tap");
-	AllAudioPauseCanceled();
-	ShowNameDiv();
-	UnloadMenu("note");
 };
 
 var $ = function (id) {
@@ -3654,6 +3501,8 @@ var PauseMusic = $User.HTML5
 		};
 
 var StartAdventure = function (level) {
+ level=Number(StorageUtil.getItem("classicAdventure") || StorageUtil.getItem("level"))||1;
+ if(!Number.isInteger(level)||level<1||level>PVZ_LAST_ADVENTURE_LEVEL)level=1;
 	const handDiv = $("ZombieHand");
 	const advDiv = $("dAdventure");
 	const handImg = NewImg("", "images/interface/ZombieHand.png", "position:absolute;left:0", handDiv);
@@ -4029,24 +3878,7 @@ const allPlantsStringArray = [
 	"oCoffeeBean",
 	"oGarlic",
 	"oSeaShroom",
-	"oOxygen",
-	"ostar",
-	"oTTS",
-	"oGun",
-	"oSeaAnemone",
-	"oGatlingPea",
-	"oGloomShroom",
-	"oTwinSunflower",
-	"oSpikerock",
-	"oTenManNut",
-	"oSnowRepeater",
-	"oCattail",
-	"oLotusRoot",
-	"oIceFumeShroom",
-	"oLaserBean",
-	"oBigChomper",
-	"oFlamesMushroom",
-	"oBalloon",
+ "oBlover","oMagnetShroom","oGatlingPea","oGloomShroom","oTwinSunflower","oSpikerock","oCattail",
 ];
 
 const allPlantsArray = () => {
@@ -4479,3 +4311,4 @@ function createZombie(zombieClass, row, column) {
 		zombie
 	);
 }
+
