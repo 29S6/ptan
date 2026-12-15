@@ -2915,7 +2915,7 @@ var CheckLogin = function () {
 };
 
 var SelectModal = function (level) {
- if(Number.isInteger(+level)&&+level>=1&&+level<=PVZ_LAST_ADVENTURE_LEVEL)StorageUtil.setItem("classicAdventure",+level);
+ if(Number.isInteger(+level)&&+level>=1&&+level<=PVZ_LAST_ADVENTURE_LEVEL&&+level>(Number(StorageUtil.getItem("classicAdventure"))||0))StorageUtil.setItem("classicAdventure",+level); /* progress only moves forward; replaying keeps your furthest level */
 	HiddenLevel();
 	HiddenMiniGame(1);
 	HiddenRiddleGame(1);
