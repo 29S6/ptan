@@ -2290,16 +2290,17 @@ var MonitorCard = function (card) {
 
 var DoCoolTimer = function (index, duration) {
 	const ele = $(ArCard[index].DID);
-	NewEle("dCD1" + index, "span", "position:absolute;left:22px;top:22px;font-size:18px;font-weight:500;font-family:Verdana;color:#000", "", ele);
-	NewEle("dCD2" + index, "span", "position:absolute;left:20px;top:20px;font-size:18px;font-weight:500;font-family:Verdana;color:#FF0", "", ele);
-
+	const H = ele.offsetHeight || 60;
+	/* dark mask covers the card and retracts upward, so the lit part grows from the bottom up */
+	const mask = NewEle("dCD1" + index, "div", "position:absolute;left:0;top:0;width:100%;height:" + H + "px;background:rgba(0,0,0,.62);pointer-events:none;transition:height .1s linear;z-index:2", "", ele);
+	const total = duration;
 	(function tick(timeLeft, idx) {
 		if (timeLeft > 0) {
-			innerText($("dCD1" + idx), timeLeft);
-			innerText($("dCD2" + idx), timeLeft);
-			oSym.addTask(50, tick, [(timeLeft - 0.5).toFixed(1), idx]);
+			const m = $("dCD1" + idx);
+			m && (m.style.height = Math.max(0, (H * timeLeft) / total) + "px");
+			oSym.addTask(10, tick, [+(timeLeft - 0.1).toFixed(2), idx]);
 		} else {
-			ClearChild($("dCD1" + idx), $("dCD2" + idx));
+			ClearChild($("dCD1" + idx));
 			ArCard[idx].CDReady = 1;
 			MonitorCard();
 		}
