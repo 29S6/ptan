@@ -3156,7 +3156,7 @@ var AppearTombstones = function (minR, maxR, count) {
 var ResetGame = function (menuBtn) {
 	AllAudioPauseCanceled();
 	oSym.Start();
-	innerText(menuBtn, "Speed");
+	innerText(menuBtn, "X2");
 	$("dMenu1").onclick = ClickMenu;
 	$("dMenu0").onclick = ShowSpeed;
 	SetNone($("dSurface"), $("dPause"));
@@ -3166,7 +3166,7 @@ var ResetGame = function (menuBtn) {
 var PauseGame = function (menuBtn, showAd) {
 	AllAudioPaused();
 	oSym.Stop();
-	innerText(menuBtn, "Speed");
+	innerText(menuBtn, "X2");
 	$("dMenu1").onclick = null;
 	$("dMenu0").onclick = null;
 	if (!showAd) {
@@ -3180,7 +3180,7 @@ var ClickMenu = function (e, btn) {
 		PlaySound2("pause");
 		oSym.Stop();
 		SetBlock($("dSurface"));
-		innerText($("dMenu0"), "Speed");
+		innerText($("dMenu0"), "X2");
 		ShowOptions();
 	}
 	$("sOptionsMenu").textContent = "Back To Game";
@@ -3208,11 +3208,11 @@ var OptionsMenuUP = function (ele, wrapper) {
 	wrapper.style.paddingTop = "0px";
 };
 
+// Nút X2: bấm để tua nhanh, bấm lần nữa về bình thường (không mở bảng)
 var ShowSpeed = function () {
-	oSym.Stop();
-	PlaySound2("gravebutton");
-	SetNone($("dOptionsMenuback"), $("dOptionsMenu"));
-	SetBlock($("dSpeedContainer").parentElement);
+	const step = oSym.NowStep === 1 ? 2 : 1;
+	CSpeed(step, 10, step);
+	$("dMenu0").classList.toggle("on", step === 2);
 };
 
 var HiddenSpeed = function () {
