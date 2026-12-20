@@ -1351,6 +1351,7 @@ input,textarea,[contenteditable="true"]{-webkit-user-select:text!important;user-
           <button type="button" class="u252-it" onclick="openCreatePage()" style="transition-delay:.18s"><span class="u252-it-ic"><i class="fas fa-pen-nib"></i></span><span><b>Viết nhật ký hôm nay</b><small>Giữ chuỗi kỷ niệm cùng người ấy</small></span></button>
           <button type="button" class="u252-it" onclick="location.href='games.html'" style="transition-delay:.24s"><span class="u252-it-ic"><i class="fas fa-gamepad"></i></span><span><b>Kho Game Giải Trí</b><small>Chơi game giải trí mọi lúc</small></span></button>
           <button type="button" class="u252-it" onclick="location.href='giu-vuon/index.html'" style="transition-delay:.3s"><span class="u252-it-ic"><img src="giu-vuon/logo.svg" alt="" width="28" height="28"></span><span><b>Giữ Vườn</b><small>Trồng cây chống chuột nổi dậy</small></span></button>
+          <button type="button" class="u252-it" onclick="openPtb()" style="transition-delay:.36s"><span class="u252-it-ic"><i class="fas fa-camera"></i></span><span><b>Photobooth</b><small>Chụp ảnh ghép, khung theo mùa</small></span></button>
         </div>
       </div>
 
@@ -4661,6 +4662,22 @@ html.dark #lock-screen .pin-key{background:rgba(255,255,255,.08)!important}
   setInterval(render,5000); /* bắt cả hàng chờ gửi thay đổi */
   render();
 })();
+</script>
+<!-- Photobooth nhúng trong trang (mở từ thẻ LOVE) -->
+<style>
+#ptb-overlay{position:fixed;inset:0;z-index:10000;display:none;flex-direction:column;background:#fff6fa}
+#ptb-overlay.on{display:flex;animation:ptbIn .4s cubic-bezier(.2,.9,.3,1.1)}
+@keyframes ptbIn{from{opacity:0;transform:translateY(24px) scale(.98)}}
+#ptb-bar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;height:calc(46px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 12px 0;background:#fff;border-bottom:1.5px solid rgba(70,40,58,.18)}
+#ptb-bar b{font:600 15px/1 system-ui,sans-serif;color:#46283a}
+#ptb-close{height:34px;padding:0 14px;border:1.5px solid rgba(70,40,58,.5);border-radius:99px;background:#ffe9a8;color:#46283a;font:700 13px system-ui,sans-serif;cursor:pointer}
+#ptb-frame{flex:1;width:100%;border:0;background:#fff6fa}
+</style>
+<div id="ptb-overlay" role="dialog" aria-label="Photobooth"><div id="ptb-bar"><b>Photobooth</b><button id="ptb-close" type="button" onclick="closePtb()">Đóng ✕</button></div><iframe id="ptb-frame" title="Photobooth" allow="camera; fullscreen; clipboard-write; autoplay"></iframe></div>
+<script>
+function openPtb(){var o=document.getElementById('ptb-overlay'),f=document.getElementById('ptb-frame');if(!f.getAttribute('src')||f.getAttribute('src')==='about:blank')f.src='ptb.html';o.classList.add('on');document.documentElement.style.overflow='hidden'}
+function closePtb(){var o=document.getElementById('ptb-overlay'),f=document.getElementById('ptb-frame');o.classList.remove('on');f.src='about:blank';document.documentElement.style.overflow=''}
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&document.getElementById('ptb-overlay').classList.contains('on'))closePtb()});
 </script>
 </body>
 </html>
