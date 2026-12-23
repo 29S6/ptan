@@ -245,8 +245,9 @@ body{user-select:none;-webkit-user-select:none}#det h2,#det [data-cm] p,.atext,.
 :root{--thr:#cfcfd6}:root[data-theme=dark]{--thr:#ffffff8c}
 [data-cm] li{position:relative}[data-cm] .sub::before{content:"";position:absolute;left:-30px;top:0;width:26px;height:28px;border:solid var(--thr);border-width:0 0 2px 2px;border-bottom-left-radius:14px;pointer-events:none}
 [data-cm] li:has(+.sub)::after{content:"";position:absolute;left:16px;top:48px;bottom:0;width:2px;background:var(--thr);pointer-events:none}[data-cm] .sub:has(+.sub)::after{left:-30px;top:0}
+#wait{display:none;position:fixed;z-index:40;inset:auto 0 calc(120px + var(--vvb,0px));margin:0 auto;width:max-content;max-width:90vw;padding:7px 14px;border:0;border-radius:16px;background:var(--ink);color:var(--card);font-size:14px;font-weight:600;pointer-events:none}#wait:popover-open{display:block}#wait.on{display:block}#wait::before{content:"";display:inline-block;width:7px;height:7px;margin-right:8px;border-radius:50%;background:#ffb340;vertical-align:2px}@media(min-width:900px){#wait{bottom:100px}}
 </style></head><body>
-<div id="bg"></div><main id="page"></main><div class="tab"></div><div id="ov"></div><div id="toast" role="status" popover="manual"></div>
+<div id="bg"></div><main id="page"></main><div class="tab"></div><div id="ov"></div><div id="toast" role="status" popover="manual"></div><div id="wait" role="status" popover="manual"></div>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script>
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -498,7 +499,7 @@ let nf = 'all';
 function drawNotes() {
   const l = notes.filter(n => nf === 'all' || (nf === 'new' ? n.fresh ?? n.n : n.type !== 'post'));
   $('#note .seg').innerHTML = [['all', 'Tất cả'], ['new', 'Chưa đọc'], ['cm', 'Bình luận']].map(([k, t]) => `<button role="tab" aria-selected="${nf === k}" data-act="nf" data-v="${k}">${t}</button>`).join('');
-  $('#note ul').innerHTML = l.map((n, i) => { const p = byId(n.p); return `<li style="--i:${Math.min(i, 10)}"><button data-act="open" data-id="${n.p}" data-c="${n.c || ''}">${ava(n.u)}<span><b>${esc(U[n.u].name)}</b> ${n.x}${n.pv ? `<q>${esc(n.pv)}</q>` : ''}<small>${since(n.at)}</small></span>${p?.img[0] ? `<img src="${src(p.img[0], 160)}" alt="">` : ''}${n.fresh ? '<i aria-label="Chưa đọc"></i>' : ''}</button></li>` }).join('') || `<li class="none">${nf === 'new' ? 'Mày đã xem hết rồi.' : 'Bảy ngày qua chưa có gì mới.'}</li>`;
+  $('#note ul').innerHTML = l.map((n, i) => { const p = byId(n.p); return `<li style="--i:${Math.min(i, 10)}"><button data-act="open" data-id="${n.p}" data-c="${n.c || ''}">${ava(n.u)}<span><b>${esc(U[n.u].name)}</b> ${n.x}${n.pv ? `<q>${esc(n.pv)}</q>` : ''}<small>${since(n.at)}</small></span>${p?.img[0] ? `<img src="${src(p.img[0], 160)}" alt="">` : ''}${n.fresh ? '<i aria-label="Chưa đọc"></i>' : ''}</button></li>` }).join('') || `<li class="none">${nf === 'new' ? 'Đã xem hết rồi.' : 'Bảy ngày qua chưa có gì mới.'}</li>`;
 }
 function jumpTo(c) { const li = $(`#det li[data-c="${c}"]`); if (!li) return; setTimeout(() => { li.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' }); li.classList.add('flash'); setTimeout(() => li.classList.remove('flash'), 2200) }, 450) }
 
@@ -572,8 +573,20 @@ const DRIVE = 'https://script.google.com/macros/s/AKfycbzVbjA3uEz7NjNB-nSE-VwpNS
 const FV = () => firebase.firestore.FieldValue, doc = (c, i) => db.collection(c).doc(i), other = () => ME === 'n' ? 'a' : 'n', fullName = u => RAW.profiles[PINS[u]]?.name || NAMES[u], rawOf = p => RAW.entries.find(e => e.key === p.key), rid = k => `${k}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, now = () => new Date().toISOString();
 const oops = e => { console.warn('[ghi]', e.code || e.message); toast(e.code === 'permission-denied' ? 'Firebase từ chối quyền ghi' : e.say || 'Chưa lưu được, thử lại nhé') };
 const say = s => Object.assign(new Error(s), { say: s });
+/* Dòng "đang chờ gửi": quá 1,5 giây mà máy chủ chưa nhận thì hiện, nhận xong tự ẩn. Cờ nằm trên máy nên tắt app mở lại vẫn biết còn hàng chờ */
+let waitN = 0, waitT, waitOn = false;
+function paintWait(up) {
+  const w = $('#wait'), on = waitOn && !!ME; if (on) w.textContent = navigator.onLine ? 'Đang gửi…' : 'Mất mạng, đang chờ gửi';
+  if (!w.showPopover) return w.classList.toggle('on', on); const open = w.matches(':popover-open'); if (open && (!on || up)) w.hidePopover(); if (on && (!open || up)) w.showPopover();
+}
+function track() {
+  if (!db) return; const n = ++waitN; mem_.set('ls_wait', 1); waitT ||= setTimeout(() => { waitOn = true; paintWait() }, 1500);
+  db.waitForPendingWrites().then(() => { if (n !== waitN) return; mem_.set('ls_wait', ''); clearTimeout(waitT); waitT = 0; waitOn = false; paintWait() }, () => setTimeout(() => n === waitN && track(), 5000));
+}
+addEventListener('online', () => paintWait()); addEventListener('offline', () => paintWait());
+new MutationObserver(l => { if (waitOn && l.some(r => r.target.open)) paintWait(true) }).observe($('#ov'), { subtree: true, attributes: true, attributeFilter: ['open'] });
 /* Mất mạng thì Firestore giữ lệnh ghi trên máy rồi tự gửi lại, nên không bắt người dùng chờ. Trả về true khi máy chủ đã nhận */
-function send(p) { let late; p.catch(e => late && oops(e)); return Promise.race([p.then(() => true), new Promise(r => setTimeout(() => { late = 1; r(false) }, navigator.onLine ? 12000 : 300))]).then(ok => { if (!ok) toast('Chưa có mạng, sẽ tự gửi lại sau'); return ok }) }
+function send(p) { track(); let late; p.catch(e => late && oops(e)); return Promise.race([p.then(() => true), new Promise(r => setTimeout(() => { late = 1; r(false) }, navigator.onLine ? 12000 : 300))]).then(ok => { if (!ok) toast('Chưa có mạng, sẽ tự gửi lại sau'); return ok }) }
 
 /* ---------- Ảnh ---------- */
 class Shot { constructor(file, raw) { this.file = file; this.raw = raw; this.u = raw ? pic(raw) : URL.createObjectURL(file) } toString() { return this.u } }
@@ -646,7 +659,7 @@ function react(p, m) {
   const r = rawOf(p).reactions || {}, F = firebase.firestore.FieldPath, me = PINS[ME], a = []; if (m && r[m]?.[me]) return;
   for (const k in r) if (r[k]?.[me]) a.push(Object.keys(r[k]).length > 1 ? new F('reactions', k, me) : new F('reactions', k), FV().delete());
   if (m) a.push(new F('reactions', m, me), true); if (!a.length) return;
-  doc('entries', p.key).update(...a).then(() => m && !p.mine && push('❤️ ' + fullName(ME), 'Đã thả cảm xúc vào bài viết của hai đứa', `rx_${p.key}_${me}`)).catch(oops);
+  doc('entries', p.key).update(...a).then(() => m && !p.mine && push('❤️ ' + fullName(ME), 'Đã thả cảm xúc vào bài viết của hai đứa', `rx_${p.key}_${me}`)).catch(oops); track();
 }
 /* Bấm Thích là thả tim; giữ tay hoặc rê chuột vào thì 7 cảm xúc hiện ra */
 const likeIn = p => (p.mine && p.mine !== '❤️' ? `<em>${esc(p.mine)}</em>` : ic('heart')) + `<span>${p.rx.length || ''}</span>`;
@@ -702,7 +715,7 @@ async function saveAnn() {
 const delAnn = () => { const a = ann, r = annRaw(a); ask('Xoá ngày kỷ niệm?', a.name, 'Xoá', async () => { try { const ok = await send(doc('anniversaries', a.key).delete()); if (ok) { dropPhotos(r); toast('Đã xoá') } annSaved = true; shut($('#ann')); if ($('#adet').open) $('#adet').close() } catch (e) { oops(e) } }) };
 
 /* ---------- Việc muốn làm: nằm trong config/wishes ---------- */
-const setWish = (id, v) => doc('config', 'wishes').set({ items: { [id]: v } }, { merge: true }).catch(oops);
+const setWish = (id, v) => { doc('config', 'wishes').set({ items: { [id]: v } }, { merge: true }).catch(oops); track() };
 function addWish(f) { const v = f.elements.t.value.trim(); if (!v) return; f.reset(); setWish(rid('w'), { x: v, ok: false, by: ME, at: now() }); setTimeout(() => $('.wish input')?.focus({ preventScroll: true }), 60) }
 
 /* ---------- Hồ sơ: tên, ảnh đại diện ---------- */
@@ -729,7 +742,7 @@ function wireCrop() { const c = $('#crop canvas'); let p = null; c.onpointerdown
 /* ---------- Online, đăng nhập ---------- */
 let pulse;
 const beat = on => ME && authed && db && doc('presence', PINS[ME]).set({ pin: PINS[ME], online: on, lastSeen: now() }, { merge: true }).catch(() => { });
-function signIn() { clearInterval(pulse); connect().then(() => { beat(!document.hidden); flushPush(); pulse = setInterval(() => { flushPush(); document.hidden || beat(true) }, 20000) }).catch(() => { }); mem_.set('love_game_acct', PINS[ME]); try { AndroidBridge.savePin(PINS[ME]) } catch { } try { if (!window.AndroidBridge && Notification.permission === 'default') Notification.requestPermission() } catch { } }
+function signIn() { clearInterval(pulse); connect().then(() => { beat(!document.hidden); flushPush(); if (mem_.get('ls_wait')) track(); pulse = setInterval(() => { flushPush(); document.hidden || beat(true) }, 20000) }).catch(() => { }); mem_.set('love_game_acct', PINS[ME]); try { AndroidBridge.savePin(PINS[ME]) } catch { } try { if (!window.AndroidBridge && Notification.permission === 'default') Notification.requestPermission() } catch { } }
 function signOut() { beat(false); clearInterval(pulse); try { localStorage.removeItem('love_game_acct'); AndroidBridge.clearPin() } catch { } lock() }
 document.addEventListener('visibilitychange', () => beat(!document.hidden)); addEventListener('pagehide', () => beat(false));
 const markSeen = keys => { for (let i = 0; i < keys.length; i += 200) doc('config', 'activities').set({ readActivities: { [PINS[ME]]: FV().arrayUnion(...keys.slice(i, i + 200)) } }, { merge: true }).catch(() => { }) };
@@ -741,7 +754,7 @@ addEventListener('beforeunload', e => { if (busy) e.preventDefault() });
 Object.assign(ACT, {
   idea: b => { const i = $('.wish input'); i.value = b.textContent; i.focus() },
   rx: (b, p) => { showRx(false); const on = p.mine !== b.dataset.m; if (on) { const r = b.getBoundingClientRect(); burst(r.x + r.width / 2, r.y, 8); snd(CHIME.heart); navigator.vibrate?.(12) } react(p, on ? b.dataset.m : null) },
-  save: (b, p) => { const on = !p.save; doc('entries', p.key).update(new firebase.firestore.FieldPath('savedBy', PINS[ME]), on).catch(oops); toast(on ? 'Đã lưu vào Hồ sơ' : 'Đã bỏ lưu') },
+  save: (b, p) => { const on = !p.save; doc('entries', p.key).update(new firebase.firestore.FieldPath('savedBy', PINS[ME]), on).catch(oops); track(); toast(on ? 'Đã lưu vào Hồ sơ' : 'Đã bỏ lưu') },
   del: () => { shut($('#menu')); delPost(cur) }, cdel: b => delComment(b.dataset.c), first: b => { draft.unshift(...draft.splice(+b.dataset.i, 1)); drawDraft() },
   ann: b => openAnn(b.dataset.id), annsave: saveAnn, anndel: delAnn, unann: b => { ashots.splice(+b.dataset.i, 1); annPic() },
   tick: b => { const w = wishes.find(w => w.id === b.dataset.w); navigator.vibrate?.(12); if (!w.ok) { const r = b.getBoundingClientRect(); burst(r.x + 22, r.y + 22, 10); toast('Lại thêm một điều đã làm cùng nhau') } setWish(w.id, { ok: !w.ok }) },
@@ -792,11 +805,13 @@ const memCard = p => `<button class="mem" data-act="open" data-id="${p.id}"><spa
 /* Thứ Hai đến Chủ nhật tuần này, ngày nào có bài thì sáng */
 const week = () => { const t = today(), m = (t.getDay() + 6) % 7; return Array.from({ length: 7 }, (_, i) => days.has(iso(new Date(t.getFullYear(), t.getMonth(), t.getDate() - m + i)))) };
 const STEP = 12; let shown = STEP;
+/* Danh sách dài chỉ dựng phần đang xem. l: cả danh sách, f: cách vẽ một mục, k: mỗi lượt thêm STEP * k mục */
+let more = null; const part = (l, f, k = 1) => { more = { l, f, k }; return l.slice(0, shown * k).map(f).join('') };
 const PAGE = {
   home() {
     const list = sorted();
     return head(WD[today().getDay()] + ', ' + dm(today()), 'Hai đứa mình', `<button class="duo" data-act="go" data-to="me" aria-label="Mở hồ sơ">${avaTo('n')}${avaTo('a')}</button>` + `<button class="round glass ${notes.some(n => n.n) ? 'dot' : ''}" data-act="bell" aria-label="Thông báo">${ic('bell')}</button>`) +
-      (RO ? '<p class="ro">Bản xem thử: dữ liệu thật, chỉ đọc</p>' : '') + `<div class="flow">${list.length ? list.slice(0, shown).map(card).join('') : '<p class="none">Chưa có bài nào.</p>'}</div>`;
+      (RO ? '<p class="ro">Bản xem thử: dữ liệu thật, chỉ đọc</p>' : '') + `<div class="flow">${list.length ? part(list, card) : '<p class="none">Chưa có bài nào.</p>'}</div>`;
   },
   mem() {
     const up = anns.map(a => ({ a, ...next(a) })).sort((x, y) => x.n - y.n), f = up[0], old = onThisDay().slice(0, 4);
@@ -814,8 +829,8 @@ const PAGE = {
   me() {
     const f = sorted().filter(p => p.u === who_), all = f.flatMap(p => p.img.map(k => [p, k])), own = who_ === ME, sv = own ? sorted().filter(p => p.save) : []; /* bài lưu có thể do người kia viết */
     const seg = (n, v, o) => `<div class="seg" role="tablist">${o.map(([k, t]) => `<button role="tab" aria-selected="${v === k}" data-act="seg" data-n="${n}" data-v="${k}">${t}</button>`).join('')}</div>`;
-    const body = tab_ === 'img' ? all.length ? `<div class="grid">${all.map(([p, k]) => `<button data-act="open" data-id="${p.id}" aria-label="${esc(p.x || 'Mở ảnh')}"><img decoding="async" loading="lazy" src="${src(k, 400)}" alt=""></button>`).join('')}</div>` : '<p class="none">Chưa có ảnh nào.</p>'
-      : (l => l.length ? `<div class="flow">${l.map(card).join('')}</div>` : `<p class="none">${tab_ === 'save' ? 'Chưa lưu bài nào. Mở một bài rồi bấm Lưu.' : 'Chưa có bài nào.'}</p>`)(tab_ === 'save' ? sv : f);
+    const body = tab_ === 'img' ? all.length ? `<div class="grid">${part(all, ([p, k]) => `<button data-act="open" data-id="${p.id}" aria-label="${esc(p.x || 'Mở ảnh')}"><img decoding="async" loading="lazy" src="${src(k, 400)}" alt=""></button>`, 3)}</div>` : '<p class="none">Chưa có ảnh nào.</p>'
+      : (l => l.length ? `<div class="flow">${part(l, card)}</div>` : `<p class="none">${tab_ === 'save' ? 'Chưa lưu bài nào. Mở một bài rồi bấm Lưu.' : 'Chưa có bài nào.'}</p>`)(tab_ === 'save' ? sv : f);
     const o2 = who_ === 'n' ? 'a' : 'n', info = `<div class="stat"><span><b data-count="${f.length}">${f.length}</b>bài viết</span><span><b data-count="${all.length}">${all.length}</b>ảnh</span><span><b data-count="${total(f)}">${total(f)}</b>bình luận</span></div>`;
     return `<div class="cover"><canvas></canvas>${own ? `<button class="round" data-act="set" aria-label="Cài đặt">${ic('gear')}</button>` : ''}<div class="lbl"><span class="pair">${ava(who_)}</span><h1>${esc(U[who_].name)}</h1><p>Đã ở bên ${nameTo(o2)} được ${love()} ngày</p>${who_ === ME ? '' : '<p class="pres">' + presText() + '</p>'}</div></div>${info}${seg('tab', tab_, [['post', `Bài viết ${f.length}`], ['img', `Ảnh ${all.length}`], ...(own ? [['save', `Đã lưu ${sv.length}`]] : [])])}${body}`;
   }
@@ -831,7 +846,7 @@ function draw(anim) {
   const pg = $('#page'); if (!anim) { pg.style.minHeight = pg.offsetHeight + 'px'; setTimeout(() => pg.style.minHeight = '', 120) }
   /* Đang gõ dở điều muốn làm thì giữ nguyên chữ và con trỏ */
   const wi = $('.wish input'), typing = wi && { v: wi.value, on: document.activeElement === wi, a: wi.selectionStart, b: wi.selectionEnd };
-  drawnDay = iso(today()); $('#page').innerHTML = PAGE[page]();
+  drawnDay = iso(today()); more = null; $('#page').innerHTML = PAGE[page]();
   if (typing) { const i = $('.wish input'); if (i) { i.value = typing.v; if (typing.on) { i.focus({ preventScroll: true }); i.setSelectionRange(typing.a, typing.b) } } }
   $('#page').className = 'p-' + page; $$('.tab nav button').forEach(b => { const on = b.dataset.to === page; b.classList.toggle('on', on); on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current') });
   $('.side').innerHTML = side(); posts.forEach(p => delete p.fresh); stale = false; fitFlow(); bars(); movePill(); floatHearts($('.cover canvas')); if (anim) enterPage(typeof anim === 'number' ? anim : 0);
@@ -880,12 +895,12 @@ function key(k) {
 const hello = () => { const h = new Date().getHours(); return h < 5 ? 'Khuya rồi đó' : h < 11 ? 'Chào buổi sáng' : h < 14 ? 'Chào buổi trưa' : h < 18 ? 'Chào buổi chiều' : 'Chào buổi tối' };
 function openLock() { const d = $('#lock'); if (calm) return d.close(), bars(); d.classList.add('go'); setTimeout(() => { d.close(); d.classList.remove('go'); bars() }, 640) }
 function enter(u) { ME = who_ = u; tab_ = 'post'; pin = ''; page = 'home'; snd(CHIME.unlock); openLock(); draw(); startData(); signIn(); if (window.AndroidBridge) setTimeout(() => upApk(true), 3500); if (!history.state?.ls) try { history.pushState({ ls: 1 }, '') } catch { } }
-function lock() { stopData(); ME = null; pin = ''; sig = ''; state = 'wait'; cur = null; dots(); $('#lock p').textContent = 'Nhập mã để mở nhật ký'; $('#lock h1').textContent = hello(); $('#lock .days b').textContent = love(); $$('dialog[open]').forEach(d => d.close()); draw(); $('#lock').showModal(); bars() }
+function lock() { stopData(); ME = null; paintWait(); pin = ''; sig = ''; state = 'wait'; cur = null; dots(); $('#lock p').textContent = 'Nhập mã để mở nhật ký'; $('#lock h1').textContent = hello(); $('#lock .days b').textContent = love(); $$('dialog[open]').forEach(d => d.close()); draw(); $('#lock').showModal(); bars() }
 
 Object.assign(ACT, {
   retry: startData,
-  go: b => { if (b.dataset.to === 'me' && who_ !== ME) { who_ = ME; tab_ = 'post'; if (page === 'me') return draw(1), scrollTo(0, 0) } go(b.dataset.to) },
-  who: b => { const u = b.dataset.u, same = page === 'me' && who_ === u; $$('dialog[open]').forEach(d => d.close()); who_ = u; tab_ = 'post'; if (same) return scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); if (page === 'me') { draw(1); scrollTo(0, 0) } else go('me') }, play: b => openExt(b.dataset.g), quit: closeExt, new: () => openNew(), ext: () => toast('Mục này mở được khi ghép vào app thật'),
+  go: b => { if (b.dataset.to === 'me' && who_ !== ME) { who_ = ME; tab_ = 'post'; shown = STEP; if (page === 'me') return draw(1), scrollTo(0, 0) } go(b.dataset.to) },
+  who: b => { const u = b.dataset.u, same = page === 'me' && who_ === u; $$('dialog[open]').forEach(d => d.close()); who_ = u; tab_ = 'post'; if (same) return scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); shown = STEP; if (page === 'me') { draw(1); scrollTo(0, 0) } else go('me') }, play: b => openExt(b.dataset.g), quit: closeExt, new: () => openNew(), ext: () => toast('Mục này mở được khi ghép vào app thật'),
   open: (b, p) => {
     if (!p) return toast('Bài này không còn nữa'); cur = p; const from = $('.pho', b) || (b.matches('button') ? $('img', b) : null);
     const run = () => { if (from) from.style.viewTransitionName = ''; if ($('#note').open) $('#note').close(); fillDet(p); detAt = performance.now(); if (b.dataset.c) jumpTo(b.dataset.c); if (!$('#det').open) $('#det').showModal(); const t = $('#det .strip'); if (t && from) t.style.viewTransitionName = 'shot' };
@@ -895,7 +910,7 @@ Object.assign(ACT, {
   say: () => $('#det .cmf')?.elements.t.focus(),
   more: () => $('#menu').showModal(), edit: () => { shut($('#menu')); $('#det').close(); openNew(cur) },
   reply: b => { const [c] = find(b.dataset.c); setMode({ k: 'reply', id: c.id, to: U[c.u].name, tx: c.x || (c.img ? 'ảnh' : '') }) }, cedit: b => { const [c] = find(b.dataset.c); setMode({ k: 'edit', id: c.id }, c.x) }, cancel: () => setMode(null),
-  seg: b => { tab_ = b.dataset.v; draw(); $(`[data-n=${b.dataset.n}][data-v=${b.dataset.v}]`).focus({ preventScroll: true }) },
+  seg: b => { tab_ = b.dataset.v; shown = STEP; draw(); $(`[data-n=${b.dataset.n}][data-v=${b.dataset.v}]`).focus({ preventScroll: true }) },
   set: () => { $('#nm').value = fullName(ME); nmOk(); $('#set .me img').src = url(U[ME].ava, 160); paint(); $('#set').showModal(); $('#set').scrollTop = 0 }, theme: b => { theme = b.dataset.v; mem_.set('ls_new_theme', theme); paint() },
   month: b => { const m = b.dataset.m, im = sorted().filter(p => p.date.startsWith(m)).flatMap(p => p.img.map(k => [p, k])), d = $('#month'); $('header b', d).textContent = `Tháng ${+m.slice(5)}, ${m.slice(0, 4)}`; $('.grid', d).innerHTML = im.map(([p, k]) => `<button data-act="open" data-id="${p.id}" aria-label="${esc(p.x || 'Mở ảnh')}"><img decoding="async" loading="lazy" src="${src(k, 400)}" alt=""></button>`).join(''); d.showModal(); d.scrollTop = 0 },
   lock: signOut, key: b => key(b.dataset.k)
@@ -920,7 +935,7 @@ wireView(); wireCrop(); $('#det').addEventListener('close', () => { if (stale) d
 /* Đóng mà không lưu: dọn ảnh đã lỡ tải lên Drive */
 $('#new').addEventListener('close', () => { dropPhotos(draft.filter(s => s.up && !posts.some(p => p.img.includes(String(pic(s.raw))))).map(s => s.raw)); draft = [] }); $('#ann').addEventListener('close', () => { if (!annSaved) dropPhotos(ashots.filter(s => s.up).map(s => s.raw)); ashots = [] }); setCalm(calm);
 document.body.classList.toggle('readonly', RO);
-addEventListener('scroll', () => { if (page !== 'home' || state !== 'ok' || shown >= posts.length || innerHeight + scrollY < document.body.scrollHeight - 1400) return; const more = sorted().slice(shown, shown += STEP); const n0 = $('.flow').children.length; $('.flow').insertAdjacentHTML('beforeend', more.map(card).join('')); fitFlow(); reveal([...$('.flow').children].slice(n0)) }, { passive: true });
+addEventListener('scroll', () => { if (!ME || !more || state !== 'ok' || shown * more.k >= more.l.length || innerHeight + scrollY < document.body.scrollHeight - 1400) return; const { l, f, k } = more, box = $('#page .flow,#page .grid'), n0 = box.children.length; box.insertAdjacentHTML('beforeend', l.slice(shown * k, (shown += STEP) * k).map(f).join('')); fitFlow(); if (k === 1) reveal([...box.children].slice(n0)) }, { passive: true });
 /* Chrome cho phím Esc thứ hai đóng dialog dù đã chặn: chưa đăng nhập thì mở lại */
 $('#lock').addEventListener('close', () => { if (!ME) $('#lock').showModal() });
 /* Máy để cỡ chữ lớn: đo mức phóng rồi chia lại cho phần khung (tiêu đề, thanh dưới, bàn phím PIN) khỏi vỡ, chữ nội dung vẫn to theo máy */
